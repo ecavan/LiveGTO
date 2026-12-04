@@ -2,6 +2,7 @@
  * Live table: you and up to five players from a live $1/$2 pool, each a mix of styles. Read them
  * from their stats (VPIP / PFR) or reveal their styles; the coach grades every decision.
  */
+import { fx, fxAction, fxVerdict } from '../fx.js';
 import {
   createTable, startHand, resetStacks, heroToAct, coachNow, coachReady, heroAct, botAct, endHand, summary, HERO, coachTable,
 } from '../../engine/ring/session.js';
@@ -312,7 +313,8 @@ function draw(container) {
     timer = setTimeout(() => {
       timer = null;
       if (!container.isConnected || !t) return;
-      botAct(t);
+      const b = botAct(t);
+      if (!folded) fxAction(b?.type || '');
       after(container);
     }, folded ? 260 : 520);
   } else if (heroTurn && !coachReady(t)) {
@@ -335,12 +337,14 @@ const guarded = (fn) => () => { if (tooSoon()) return; ui.guardAt = performance.
 function choose(container, i) {
   if (tooSoon()) return;
   if (!heroToAct(t) || ui.paused || !coachReady(t)) return;
+  fxAction(container.querySelector(`#controls [data-i="${i}"]`)?.textContent);
   ui.guardAt = performance.now();
   ui.lastState = t.s;
   ui.rangeHtml = null;
   const d = heroAct(t, i);
   ui.last = d;
   if (t.coachMode === 'decision' && (d.verdict === 'mistake' || d.verdict === 'blunder') && !t.s.done) ui.paused = true;
+  if (t.coachMode === 'decision') setTimeout(() => fxVerdict(d.verdict), 240);
   after(container);
 }
 

@@ -2,6 +2,8 @@
  * Puzzles: a real solved spot, your real cards, one right answer, rated like chess puzzles.
  * Graded by EV against the villain's node-locked strategy (or GTO for the baseline).
  */
+import { fx, fxVerdict } from './fx.js';
+import { settings } from '../store.js';
 import {
   PROFILES, candidates, families, pickPuzzle, key, grade, updateRating, explain,
   cellLabel, cellOf, loadStats, saveStats, queueMiss, queueResult, dueItems, dailyPick, dailyStreak, dailyAt, setDaily, today, dayRand, INTERVALS,
@@ -370,7 +372,8 @@ function draw(container) {
       : `<div><div class="text-[10px] uppercase tracking-wide text-ink-400 font-semibold">Rating · L${stats.level}</div><div class="text-lg leading-tight font-semibold num text-emerald-300">${stats.rating}</div></div>
          ${mode === 'drill'
     ? `<div><div class="text-[10px] uppercase tracking-wide text-ink-400 font-semibold">This drill</div><div class="text-lg leading-tight font-semibold num">${drill.right}/${drill.n}</div></div>`
-    : `<div><div class="text-[10px] uppercase tracking-wide text-ink-400 font-semibold">Solved</div><div class="text-lg leading-tight font-semibold num">${acc}%</div></div>`}`;
+    : `<div title="Solved in a row. Best: ${stats.bestRun || 0}"><div class="text-[10px] uppercase tracking-wide text-ink-400 font-semibold">Streak</div><div class="text-lg leading-tight font-semibold num ${stats.run >= 3 ? 'text-amber-300' : ''}">${stats.run || 0}${stats.run >= 3 ? ' 🔥' : ''}</div></div>
+       <div><div class="text-[10px] uppercase tracking-wide text-ink-400 font-semibold">Solved</div><div class="text-lg leading-tight font-semibold num">${acc}%</div></div>`}`;
   // one compact row: the table and the buttons below it have to fit on an iPad screen
   const header = `<div class="flex items-center justify-between gap-x-4 gap-y-2 flex-wrap">
     <div class="flex items-center gap-2 flex-wrap min-w-0">${puzzleTabs(mode)}${mode !== 'review' ? levelSwitch({ blurb: false }) : ''}</div>
@@ -393,6 +396,11 @@ function draw(container) {
     container.innerHTML = `<div class="page space-y-4">${header}${mode === 'rated' ? filterPanel() : ''}${empty}</div>`;
     wire(container);
     return;
+  }
+  // Rated puzzles are one decision each unless "name the hand first" is on (Settings); the bucket
+  // still shows with the answer. The daily puzzle and the drills keep the step.
+  if (!current.bk && !current.answered && (mode === 'rated' || mode === 'review') && settings().bucketStep !== true) {
+    current.bk = gradeBucket(ids(current.puzzle.cards.match(/../g)), ids(current.record.board), 'skip');
   }
   const { record: r, puzzle: p, answered } = current;
   const villainCard = `<div class="panel panel-pad space-y-1.5">
@@ -468,6 +476,9 @@ function answer(container, choice) {
     stats.seen = [...stats.seen, k].slice(-300);
     stats.history = [...stats.history, { id: k, lv: stats.level, v: g.verdict, loss: +g.loss_bb.toFixed(2), d: stats.rating - before }].slice(-500);
     if (!g.correct) queueMiss(stats, cand);
+    // the run of puzzles solved in a row (per device, across levels)
+    stats.run = g.correct ? (stats.run || 0) + 1 : 0;
+    stats.bestRun = Math.max(stats.bestRun || 0, stats.run);
     bumpPuzzle(g.correct);
   } else if (mode === 'daily') {
     setDaily(stats, current.date, current.level ?? getLevel(), { choice, v: g.verdict });
@@ -475,6 +486,7 @@ function answer(container, choice) {
   } else {
     queueResult(stats, k, g.correct);
   }
+  fxVerdict(g.verdict === 'fine' ? 'good' : g.verdict);
   saveStats(stats);
   current.answered = { g, choice };
   window.dispatchEvent(new Event('livegto:ratings'));

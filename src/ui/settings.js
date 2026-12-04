@@ -1,6 +1,8 @@
 /**
  * Settings: appearance, offline download, data reset.
  */
+import { fx } from './fx.js';
+import { settings, saveSettings } from '../store.js';
 import { icon, levelSwitch, wireLevel } from './kit.js';
 import { themePref, setTheme } from '../theme.js';
 
@@ -52,6 +54,16 @@ export async function render(container) {
     <div class="panel panel-pad flex items-center justify-between gap-3 flex-wrap">
       <div><div class="font-semibold text-white">Appearance</div><p class="text-sm text-ink-300">Auto follows your device's light or dark setting.</p></div>
       <div class="seg" id="theme-seg">${[['system', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(([k, l]) => `<button data-theme-pick="${k}" class="${themePref() === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    </div>
+    <div class="panel panel-pad space-y-3">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div><div class="font-semibold text-white">Sounds</div><p class="text-sm text-ink-300">Chips, cards and a chime for the verdict. Vibration too, on devices that have it.</p></div>
+        <div class="seg" id="sound-seg">${[[true, 'On'], [false, 'Off']].map(([k, l]) => `<button data-sound="${k}" class="${(settings().sound !== false) === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      </div>
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div><div class="font-semibold text-white">Rated puzzles</div><p class="text-sm text-ink-300">One tap: just the decision. Or name the kind of hand first (nuts, value, bluff-catcher…), then decide.</p></div>
+        <div class="seg" id="bk-seg">${[[false, 'Decision only'], [true, 'Hand first']].map(([k, l]) => `<button data-bkstep="${k}" class="${(settings().bucketStep === true) === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      </div>
     </div>
     <div class="panel panel-pad space-y-2">
       <div class="font-semibold text-white">Level</div>
@@ -112,6 +124,15 @@ export async function render(container) {
       location.reload();
     } catch { $('bk-msg').textContent = 'That file is not a backup from this app.'; }
   });
+  container.querySelectorAll('[data-sound]').forEach(b => b.addEventListener('click', () => {
+    saveSettings({ ...settings(), sound: b.dataset.sound === 'true' });
+    container.querySelectorAll('[data-sound]').forEach(x => x.classList.toggle('on', x === b));
+    fx('chip');
+  }));
+  container.querySelectorAll('[data-bkstep]').forEach(b => b.addEventListener('click', () => {
+    saveSettings({ ...settings(), bucketStep: b.dataset.bkstep === 'true' });
+    container.querySelectorAll('[data-bkstep]').forEach(x => x.classList.toggle('on', x === b));
+  }));
   container.querySelectorAll('[data-theme-pick]').forEach(b => b.addEventListener('click', () => {
     setTheme(b.dataset.themePick);
     container.querySelectorAll('[data-theme-pick]').forEach(x => x.classList.toggle('on', x === b));

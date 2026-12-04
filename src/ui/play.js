@@ -4,6 +4,7 @@
  *   coach "hand":     silent during the hand, recap at the end of each hand
  *   coach "off":      a straight session, everything in the review
  */
+import { fx, fxAction, fxVerdict } from './fx.js';
 import { nextPlayJob } from '../engine/hu/nextplay.js';
 import {
   createSession, startHand, heroToAct, coachNow, coachReady, heroAct, botAct, endHand, sessionOver, summary, coachAgent, poolRating, MIN_RATED,
@@ -280,7 +281,8 @@ function table(container) {
     timer = setTimeout(() => {
       timer = null;
       if (!container.isConnected || !sess) return;
-      botAct(sess);
+      const b = botAct(sess);
+      fxAction(b?.type || '');
       afterAction(container);
     }, BOT_DELAY);
   } else if (heroTurn && !coachReady(sess)) {
@@ -339,6 +341,7 @@ const guarded = (fn) => () => { if (tooSoon()) return; ui.guardAt = performance.
 function choose(container, i) {
   if (tooSoon()) return;
   if (!heroToAct(sess) || ui.paused || !coachReady(sess)) return;
+  fxAction(container.querySelector(`#controls [data-i="${i}"]`)?.textContent);
   ui.guardAt = performance.now();
   const s0 = sess.s;
   ui.lastState = s0;
@@ -349,6 +352,7 @@ function choose(container, i) {
   ui.lastWeights = !d.preflop && sess.coachMode === 'decision' ? villainRange(s0, 1 - sess.hero, typeof coachAgent(sess, sess.level, s0) === 'string' ? { id: 'reg', kind: 'profile' } : sess.agent) : null;
   const bad = d.verdict === 'mistake' || d.verdict === 'blunder';
   if (sess.coachMode === 'decision' && bad && !sess.s.done) ui.paused = true;
+  if (sess.coachMode === 'decision') setTimeout(() => fxVerdict(d.verdict), 240);
   afterAction(container);
 }
 

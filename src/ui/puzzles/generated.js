@@ -17,6 +17,8 @@ import { bumpPuzzle } from '../../engine/path.js';
 import { puzzleTabs } from './tabs.js';
 import { filterPanel, wireFilters, filters } from './filters.js';
 import { navigate, redirect } from '../../router.js';
+import { settings } from '../../store.js';
+import { fxVerdict } from '../fx.js';
 
 const sets = {};
 const STREET = ['Preflop', 'Flop', 'Turn', 'River'];
@@ -154,6 +156,8 @@ function decisionOf(p, idx) {
 function draw(container, p) {
   const stats = loadStats();
   const h = p.spot;
+  // one decision per puzzle unless "hand first" is on in Settings (the bucket still shows with the answer)
+  if (!p.bk && !p.answered && settings().bucketStep !== true) p.bk = gradeBucket(h.holes[h.hero], h.runout.slice(0, [0, 3, 4, 5][h.street]), 'skip');
   const d = p.answered ? decisionOf(p, p.answered.idx) : null;
   const who = h.kind === 'hu' ? AGENTS[h.opp]?.name ?? 'He' : 'them';
   const evNote = (h.level ?? 2) === 1
@@ -175,6 +179,7 @@ function draw(container, p) {
       <div class="flex items-center gap-2 flex-wrap min-w-0">${puzzleTabs(p.review ? 'review' : 'rated')}${p.review ? '' : levelSwitch({ blurb: false })}</div>
       <div class="flex gap-4 text-right items-end ml-auto">
         ${p.review ? '' : `<div><div class="text-[10px] uppercase tracking-wide text-ink-400 font-semibold">Rating · L${stats.level}</div><div class="text-lg leading-tight font-semibold num text-emerald-300">${stats.rating}</div></div>
+        <div title="Solved in a row. Best: ${stats.bestRun || 0}"><div class="text-[10px] uppercase tracking-wide text-ink-400 font-semibold">Streak</div><div class="text-lg leading-tight font-semibold num ${stats.run >= 3 ? 'text-amber-300' : ''}">${stats.run || 0}${stats.run >= 3 ? ' 🔥' : ''}</div></div>
         <div><div class="text-[10px] uppercase tracking-wide text-ink-400 font-semibold">Solved</div><div class="text-lg leading-tight font-semibold num">${acc}%</div></div>`}
         <div><div class="text-[10px] uppercase tracking-wide text-ink-400 font-semibold">Puzzle</div><div class="text-lg leading-tight font-semibold num text-ink-200">${h.rating}</div></div>
       </div>
@@ -232,9 +237,12 @@ function answer(container, p, idx) {
     if (correct) stats.solved += 1;
     stats.seen = [...(stats.seen || []), k].slice(-300);
     stats.history = [...(stats.history || []), { id: k, lv: stats.level, v: correct ? 'best' : 'mistake', d: stats.rating - before }].slice(-500);
+    stats.run = correct ? (stats.run || 0) + 1 : 0;
+    stats.bestRun = Math.max(stats.bestRun || 0, stats.run);
     if (!correct) queueMiss(stats, { id: `gen:${p.kind}`, file: null, i: h.id, rating: h.rating });
     bumpPuzzle(correct);
   }
+  fxVerdict(correct ? 'best' : 'mistake');
   saveStats(stats);
   p.answered = { idx, before };
   if (p.ref) p.ref.answered = true;
