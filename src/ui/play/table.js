@@ -2,6 +2,8 @@
  * Live table: you and up to five players from a live $1/$2 pool, each a mix of styles. Read them
  * from their stats (VPIP / PFR) or reveal their styles; the coach grades every decision.
  */
+import { coachSheet } from '../kit.js';
+import { tableMotion } from '../motion.js';
 import { resetDeal } from '../kit.js';
 import { fx, fxAction, fxVerdict } from '../fx.js';
 import {
@@ -286,6 +288,8 @@ function draw(container) {
   </div>`;
   container.querySelectorAll('#coach details, #side details').forEach((d, i) => { if (openState[i]) d.open = true; });
   fitSide(container);
+  tableMotion(container);
+  coachSheet(container);
   // your range by bucket for the decision just made (sampled with the coach, off the paint)
   const rv = container.querySelector('details[data-rangeview]');
   if (rv && ui.rangeHtml) { rv.dataset.done = '1'; rv.querySelector('.body').innerHTML = ui.rangeHtml; }

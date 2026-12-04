@@ -2,6 +2,7 @@
  * UI kit: playing cards, the table, buttons, bars, disclosures, icons.
  * Everything returns HTML strings; views wire events after rendering.
  */
+import { resetMotion } from './motion.js';
 import { cardStr } from '../engine/hu/hand.js';
 import { LEVELS, getLevel, setLevel } from '../engine/level.js';
 
@@ -22,7 +23,7 @@ export function dealCls(c) {
   if (!dealt.has(k)) dealt.set(k, now);
   return now - dealt.get(k) < 320 ? 'deal' : '';
 }
-export function resetDeal() { dealt.clear(); }
+export function resetDeal() { dealt.clear(); resetMotion(); }
 
 export function card(c, size = 'md', extra = '') {
   const s = toStr(c);
@@ -44,7 +45,7 @@ export const handText = (list) => list.map(cardText).join('');
  * Heads-up table. top/bottom: { name, sub, stack, cards: [ids] | 'back' | null, folded, dealer }
  * bets: { top, bottom } amounts (bb). acting: 'top' | 'bottom' | null.
  */
-export function pokerTable({ top, bottom, board = [], pot = null, note = '', bets = {}, acting = null, dim = [], spr = null }) {
+export function pokerTable({ top, bottom, board = [], pot = null, note = '', bets = {}, acting = null, dim = [], spr = null, won = null }) {
   const pod = (p, where) => {
     if (!p) return '';
     const cs = p.cards === 'back' ? back('') + back('')
@@ -54,11 +55,11 @@ export function pokerTable({ top, bottom, board = [], pot = null, note = '', bet
       ${p.sub ? `<div class="pod-sub">${p.sub}</div>` : ''}
       <div class="pod-stack">${p.stack}</div></div>`;
     const inner = where === 'top' ? `${plate}<div class="pod-cards">${cs}</div>` : `<div class="pod-cards">${cs}</div>${plate}`;
-    return `<div class="pod ${where} ${acting === where ? 'acting' : ''} ${p.folded ? 'folded' : ''}">${inner}</div>`;
+    return `<div class="pod ${where} ${acting === where ? 'acting' : ''} ${p.folded ? 'folded' : ''}" data-seat="${where}"${won === where ? ` data-won="${where === 'bottom' ? 'hero' : 'them'}"` : ''}>${inner}</div>`;
   };
-  const bet = (amt, where) => (amt > 0 ? `<div class="bet ${where}"><span class="chipstack"></span><b>${fmtBB(amt)}</b></div>` : '');
+  const bet = (amt, where) => (amt > 0 ? `<div class="bet ${where}" data-bet="${where}"><span class="chipstack"></span><b>${fmtBB(amt)}</b></div>` : '');
   const slots = [];
-  for (let i = 0; i < 5; i++) slots.push(board[i] != null ? card(board[i], 'lg', `deal ${dim.includes(i) ? 'dim' : ''}`) : slot('lg'));
+  for (let i = 0; i < 5; i++) slots.push(board[i] != null ? card(board[i], 'lg', `${dealCls(board[i])} ${dim.includes(i) ? 'dim' : ''}`) : slot('lg'));
   return `<div class="tbl">
     <div class="tbl-rail"></div><div class="tbl-felt"></div>
     <div class="tbl-center">
@@ -237,8 +238,8 @@ export function ringTable({ seats, board = [], pot = null, note = '', spr = null
     // a seat along the top edge has its cards and plate below its anchor: its bet goes further in
     const f = y < 20 ? 0.55 : 0.42;
     const bx = x + (center[0] - x) * f, by = y + (center[1] - y) * f;
-    const bet = p.bet > 0 ? `<div class="ring-bet" style="left:${bx}%;top:${by}%"><span class="chipstack"></span><b>${fmt(p.bet)}</b></div>` : '';
-    return `<div class="ring-seat ${p.acting ? 'acting' : ''} ${p.folded ? 'folded' : ''} ${hero ? 'hero' : ''}" style="left:${x}%;top:${y}%">${body}</div>${bet}`;
+    const bet = p.bet > 0 ? `<div class="ring-bet" data-bet="${i}" style="left:${bx}%;top:${by}%"><span class="chipstack"></span><b>${fmt(p.bet)}</b></div>` : '';
+    return `<div class="ring-seat ${p.acting ? 'acting' : ''} ${p.folded ? 'folded' : ''} ${hero ? 'hero' : ''}" data-seat="${i}"${/^Wins/.test(p.tag || '') ? ` data-won="${hero ? 'hero' : 'them'}"` : ''} style="left:${x}%;top:${y}%">${body}</div>${bet}`;
   }).join('');
   const slots = [];
   for (let k = 0; k < 5; k++) slots.push(board[k] != null ? card(board[k], 'md', dealCls(board[k])) : slot(''));
@@ -316,4 +317,32 @@ if (typeof window !== 'undefined') {
 export function showVerdict(root) {
   if (window.innerWidth >= 1024) return;
   root.querySelector('.study-q')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+
+/**
+ * On a narrow screen (portrait iPad, phone) the coach is a sheet at the bottom of the screen: one
+ * line with the verdict, tap to pull it up. In two-column layouts it stays a column. Call after
+ * each redraw; the sheet stays open across redraws of the same verdict and closes on a new one.
+ */
+let sheetOpen = false, sheetKey = '';
+export function coachSheet(root) {
+  const el = root.querySelector('#coach');
+  if (!el || window.innerWidth >= 1024) return;
+  const v = el.querySelector('.verdict');
+  const lines = el.innerText.split('\n').map(x => x.trim()).filter(x => x && !/your last decision$/i.test(x));
+  const title = (v?.firstElementChild?.textContent || lines[0] || 'Coach').trim().replace(/\s+/g, ' ');
+  const sub = (v ? v.children[1]?.textContent : lines[1] || '')?.trim().replace(/\s+/g, ' ') || '';
+  const tone = v ? [...v.classList].find(c => c.startsWith('v-')) || '' : '';
+  if (title !== sheetKey) { sheetKey = title; sheetOpen = false; }
+  const quiet = !v && lines.length <= 2; // nothing to open yet ("Make your decision…")
+  el.classList.add('coach-sheet');
+  el.classList.toggle('open', sheetOpen && !quiet);
+  const h = document.createElement('button');
+  h.type = 'button';
+  h.className = `sheet-handle ${tone}`;
+  h.innerHTML = `<span class="grip"></span><span class="t">${esc(title)}</span>${sub ? `<span class="s">${esc(sub)}</span>` : ''}${quiet ? '' : `<span class="more">${icon('next', 'w-4 h-4')}</span>`}`;
+  if (!quiet) h.addEventListener('click', () => { sheetOpen = !sheetOpen; el.classList.toggle('open', sheetOpen); });
+  el.prepend(h);
+  root.querySelector('.page')?.classList.add('has-sheet');
 }

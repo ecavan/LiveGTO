@@ -243,7 +243,7 @@ function actionButtons(r) {
     ${r.actions_short.map((a, i) => {
       const cls = /fold/.test(a) ? 'act-fold' : /check|call/.test(a) ? 'act-pass' : /all-in/.test(a) ? 'act-shove' : 'act-aggr';
       const detail = r.actions[i] !== a ? r.actions[i].replace(/^(bet|raise to|call|all-in)\s*/i, '') : '';
-      return `<button data-act="${i}" class="act ${cls}">${esc(a)}${detail ? `<small>${esc(detail)}</small>` : ''}<span class="absolute top-1.5 right-2 text-[10px] text-ink-400 hidden lg:block">${i + 1}</span></button>`;
+      return `<button data-act="${i}" class="act ${cls}">${esc(a.replace(/^\w/, c => c.toUpperCase()))}${detail ? `<small>${esc(detail)}</small>` : ''}<span class="absolute top-1.5 right-2 text-[10px] text-ink-400 hidden lg:block">${i + 1}</span></button>`;
     }).join('')}</div>`;
 }
 

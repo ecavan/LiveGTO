@@ -4,12 +4,16 @@
 import { createMatch, startHand, step, scoreboard, agentAt, AGENTS, TYPE_NAME, matchSummary } from '../../engine/hu/watch.js';
 import { AGENT_IDS, eloOf } from '../../engine/hu/agents.js';
 import { board, pot, BTN } from '../../engine/hu/game.js';
-import { pokerTable, fmtBB, seg, wireSeg, icon, esc, handText, stat, disc, optionLabel, fitSide } from '../kit.js';
+import { pokerTable, fmtBB, seg, wireSeg, icon, esc, handText, stat, disc, optionLabel, fitSide, verdict, resetDeal } from '../kit.js';
+import { fx, fxAction, fxVerdict } from '../fx.js';
+import { tableMotion } from '../motion.js';
 import { pct } from '../../engine/potmath.js';
 import { historyHtml } from './views.js';
 
 const SPEED = { slow: 2200, normal: 1200, fast: 450 };
-let st = { a: 'pro', b: 'station', speed: 'normal', running: false };
+let st = { a: 'pro', b: 'station', speed: 'normal', running: false, guess: true, score: { n: 0, right: 0, streak: 0 } };
+// Guess first: before player 1 acts the hand stops and asks what he does. { before, d, pick }
+let pending = null;
 let m = null;
 let timer = null;
 
@@ -30,7 +34,7 @@ function setup(container) {
   container.innerHTML = `<div class="page space-y-6 fade-up">
     <div class="flex items-end justify-between gap-4 flex-wrap">
       <div><div class="h-sec">Watch</div><h1 class="h-title">Watch two bots play</h1>
-        <p class="muted mt-1 text-sm">Every card face up. See how the Pro takes apart a Station, or how a Maniac blows up against a Nit, one explained decision at a time.</p></div>
+        <p class="muted mt-1 text-sm">Every card face up. Before player 1 acts the hand stops and asks you what he does; then the coach shows his play and why. Turn "Guess first" off to just watch.</p></div>
     </div>
     <div class="panel panel-pad grid sm:grid-cols-[1fr_auto_1fr] gap-4 items-end">
       <label class="space-y-1.5 block"><span class="h-sec">Player 1</span><select id="w-a" class="w-full">${opt(st.a)}</select></label>
@@ -59,8 +63,7 @@ function begin(container) {
   draw(container);
 }
 
-function table() {
-  const s = m.s;
+function table(s = m.s) {
   const top = 1 - m.seatOfA, bottom = m.seatOfA; // player 1 at the bottom
   const pod = (seat) => {
     const ag = agentAt(m, seat);
@@ -72,6 +75,7 @@ function table() {
     pot: s.done ? pot(s) : pot(s) - s.streetBet[0] - s.streetBet[1],
     bets: s.done ? {} : { top: s.streetBet[top], bottom: s.streetBet[bottom] },
     acting: s.done ? null : s.toAct === bottom ? 'bottom' : 'top',
+    won: s.done && s.result?.net ? (s.result.net[bottom] > 0 ? 'bottom' : s.result.net[bottom] < 0 ? 'top' : null) : null,
     note: s.done ? (s.result.showdown ? 'Showdown' : `${agentAt(m, s.folded).name} folds`) : '',
   });
 }
@@ -109,27 +113,30 @@ function draw(container) {
   timer = null;
   const sb = scoreboard(m);
   const last = m.feed.at(-1);
+  const asking = pending && pending.pick == null;
+  const view = asking ? pending.before : m.s; // the table waits at the decision until you have guessed
   const a = AGENTS[m.ids[0]], b = AGENTS[m.ids[1]];
   const tone = (x) => (x > 0 ? 'text-emerald-300' : x < 0 ? 'text-rose-300' : '');
   const feed = m.feed.slice(0, -1).reverse().slice(0, 8).map(d => `<div class="text-xs text-ink-300 flex gap-2"><span class="text-ink-500 w-12 shrink-0">${STREET[d.street]}</span><span><b class="text-ink-100">${esc(d.who)}</b> ${esc(d.action)}</span></div>`).join('');
   const openState = [...container.querySelectorAll('details')].map(d => d.open);
   container.innerHTML = `<div class="page">
     <div class="flex items-center justify-between mb-3 gap-3 flex-wrap">
-      <div class="text-sm text-ink-300"><b class="text-white">${a.name}</b> vs <b class="text-white">${b.name}</b> · ${m.s.done ? `hand ${m.handNo} done` : `playing hand ${m.handNo}`}</div>
+      <div class="text-sm text-ink-300"><b class="text-white">${a.name}</b> vs <b class="text-white">${b.name}</b> · ${view.done ? `hand ${m.handNo} done` : `playing hand ${m.handNo}`}${st.guess && st.score.n ? ` · your guesses <b class="text-white">${st.score.right}/${st.score.n}</b>${st.score.streak >= 3 ? ` · ${st.score.streak} in a row 🔥` : ''}` : ''}</div>
       <div class="flex items-center gap-2 flex-wrap max-w-full"><button id="w-new" class="btn btn-quiet text-sm">Change bots</button></div>
     </div>
     <div class="grid lg:grid-cols-[minmax(0,1fr)_400px] gap-5 lg:grid-flow-dense items-start">
       <div class="space-y-4 min-w-0">
-        ${table()}
+        ${table(view)}
         <div class="flex items-center gap-2 flex-wrap">
           <button id="w-toggle" class="btn ${st.running ? '' : 'btn-primary'}">${icon(st.running ? 'pause' : 'play', 'w-4 h-4')} ${st.running ? 'Pause' : 'Play'}</button>
-          <button id="w-step" class="btn" ${st.running ? 'disabled' : ''}>Step ${icon('next', 'w-4 h-4')}</button>
+          <button id="w-step" class="btn" ${st.running || asking ? 'disabled' : ''}>Step ${icon('next', 'w-4 h-4')}</button>
           <button id="w-hand" class="btn" ${st.running ? 'disabled' : ''}>Finish hand</button>
-          <span class="ml-auto">${seg('speed', [{ v: 'slow', label: 'Slow' }, { v: 'normal', label: 'Normal' }, { v: 'fast', label: 'Fast' }], st.speed)}</span>
+          <label class="flex items-center gap-2 text-sm text-ink-300 ml-auto"><input type="checkbox" id="w-guess" ${st.guess ? 'checked' : ''}> Guess first</label>
+          <span>${seg('speed', [{ v: 'slow', label: 'Slow' }, { v: 'normal', label: 'Normal' }, { v: 'fast', label: 'Fast' }], st.speed)}</span>
         </div>
       </div>
       <div class="study-side space-y-4 lg:col-start-2 lg:row-start-1 lg:row-span-2">
-        <div class="panel panel-pad">${explain(last)}${feed ? `<div class="border-t border-ink-700 mt-4 pt-3 space-y-1">${feed}</div>` : ''}</div>
+        <div class="panel panel-pad" id="coach">${pending ? quiz() : explain(last)}${feed ? `<div class="border-t border-ink-700 mt-4 pt-3 space-y-1">${feed}</div>` : ''}</div>
         <div class="panel panel-pad space-y-3">
           <div class="grid grid-cols-2 gap-2">
             ${stat('Hands', sb.hands)}
@@ -148,16 +155,27 @@ function draw(container) {
   fitSide(container);
   container.querySelectorAll('details').forEach((d, i) => { if (openState[i]) d.open = true; });
   container.querySelector('#w-new').addEventListener('click', () => { m = null; st.running = false; setup(container); });
+  container.querySelector('#w-guess')?.addEventListener('change', (e) => { st.guess = e.target.checked; if (!st.guess) pending = null; draw(container); });
+  container.querySelectorAll('[data-guess]').forEach(b => b.addEventListener('click', () => {
+    if (!pending || pending.pick != null) return;
+    const ks = kinds(pending.d), top = ks.slice().sort((x, y) => y.p - x.p)[0];
+    pending.pick = b.dataset.guess;
+    const right = pending.pick === top.k;
+    st.score.n++; if (right) st.score.right++; st.score.streak = right ? st.score.streak + 1 : 0;
+    fxVerdict(right ? 'best' : ks.find(o => o.k === pending.pick).p >= 0.25 ? 'ok' : 'mistake');
+    draw(container);
+  }));
+  tableMotion(container);
   container.querySelector('#w-toggle').addEventListener('click', () => { st.running = !st.running; draw(container); });
   container.querySelector('#w-step')?.addEventListener('click', () => { advance(); draw(container); });
-  container.querySelector('#w-hand')?.addEventListener('click', () => { if (m.s.done) startHand(m); while (!m.s.done) step(m); draw(container); });
+  container.querySelector('#w-hand')?.addEventListener('click', () => { pending = null; if (m.s.done) startHand(m); while (!m.s.done) step(m); draw(container); });
   wireSeg(container, (n, v) => { st.speed = v; draw(container); });
-  if (st.running) {
+  if (st.running && !asking) {
     timer = setTimeout(() => {
       if (!container.isConnected || !m) return;
       advance();
       draw(container);
-    }, m.s.done ? SPEED[st.speed] * 1.6 : SPEED[st.speed]);
+    }, (pending ? 2.2 : m.s.done ? 1.6 : 1) * SPEED[st.speed]); // time to read the answer after a guess
   }
 }
 
@@ -194,6 +212,33 @@ function summaryHtml() {
 }
 
 function advance() {
-  if (m.s.done) startHand(m);
-  else step(m);
+  pending = null;
+  if (m.s.done) { resetDeal(); fx('card'); startHand(m); return; }
+  const before = m.s;
+  const d = step(m);
+  if (st.guess && before.toAct === m.seatOfA && kinds(d || { probs: [] }).length > 1) pending = { before, d, pick: null };
+  else fxAction(d?.action);
+}
+
+/** The question before player 1 acts, and the answer once you have picked. Graded by the kind of
+ * play (fold, check, call, bet or raise), not the exact size: sizes are a detail of the bot. */
+const KIND = (label) => { const w = optionLabel(label).trim().toLowerCase(); return w.startsWith('fold') ? 'Fold' : w.startsWith('check') ? 'Check' : w.startsWith('call') ? 'Call' : w.startsWith('bet') ? 'Bet' : 'Raise'; };
+function kinds(d) {
+  const out = new Map();
+  for (const o of d.probs) out.set(KIND(o.label), (out.get(KIND(o.label)) || 0) + o.p);
+  return [...out].map(([k, p]) => ({ k, p }));
+}
+function quiz() {
+  const { d, pick } = pending;
+  const ks = kinds(d), top = ks.slice().sort((x, y) => y.p - x.p)[0];
+  const hand = `<div class="text-sm text-ink-300">${handText(d.hole)}${d.cls ? ` · ${CLASS[d.cls]}` : ` · ${d.handType}`} · ${STREET[d.street]} · pot ${fmtBB(d.pot)}${d.toCall > 0 ? ` · ${fmtBB(d.toCall)} to call` : ''}</div>`;
+  if (pick == null) {
+    return `<div class="space-y-3"><div class="text-lg font-semibold text-white">What does ${esc(d.who)} do?</div>${hand}
+      <div class="grid gap-2" style="grid-template-columns:repeat(${ks.length},minmax(0,1fr))">${ks.map(o => `<button class="btn btn-lg" data-guess="${o.k}">${o.k}</button>`).join('')}</div>
+      <div class="text-xs text-ink-400">You're right if you pick what he does most often with this hand.</div></div>`;
+  }
+  const mine = ks.find(o => o.k === pick);
+  const kind = pick === top.k ? 'best' : mine.p >= 0.25 ? 'fine' : 'mistake';
+  const title = kind === 'best' ? `Right: ${top.k.toLowerCase()}` : kind === 'fine' ? `Close: he does ${pick.toLowerCase()} ${pct(mine.p)} of the time` : `No: he almost never ${pick === 'Fold' ? 'folds' : pick === 'Check' ? 'checks' : pick === 'Call' ? 'calls' : pick === 'Bet' ? 'bets' : 'raises'} here`;
+  return `${verdict(kind, title, `Mostly he ${top.k === 'Fold' ? 'folds' : top.k === 'Check' ? 'checks' : top.k === 'Call' ? 'calls' : top.k === 'Bet' ? 'bets' : 'raises'} (${pct(top.p)}). This time: <b>${esc(optionLabel(d.action))}</b>.`)}<div class="mt-3">${explain(d)}</div>`;
 }

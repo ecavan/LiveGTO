@@ -4,6 +4,7 @@
 import './styles.css';
 import { register, start, onChange, redirect } from './router.js';
 import { resetDeal } from './ui/kit.js';
+import { autoDownloadLibrary } from './engine/offline.js';
 import { icon } from './ui/kit.js';
 import { renderRatings } from './ui/ratings.js';
 import { applyTheme } from './theme.js';
@@ -70,3 +71,4 @@ document.addEventListener('click', (e) => {
 });
 
 start(document.getElementById('app'));
+autoDownloadLibrary();

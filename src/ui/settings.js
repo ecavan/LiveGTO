@@ -72,7 +72,7 @@ export async function render(container) {
     </div>
     <div class="panel panel-pad space-y-3">
       <div class="flex items-center gap-3">${icon('download', 'w-6 h-6 text-emerald-300')}<div class="font-semibold text-white">Offline</div></div>
-      <p class="text-sm text-ink-300">Add LiveGTO to your home screen (Share → Add to Home Screen), then download the puzzle library once. After that everything works with no connection: Learn, Puzzles and Play.</p>
+      <p class="text-sm text-ink-300">Add LiveGTO to your home screen (Share → Add to Home Screen). From the home screen it downloads the puzzle library by itself in the background; the button does it now. After that everything works with no connection: Learn, Puzzles and Play.</p>
       <div id="off-status" class="text-sm text-ink-300">Checking…</div>
       <div class="h-2 rounded-full bg-ink-700 overflow-hidden"><div id="off-bar" class="h-full bg-emerald-400" style="width:0%"></div></div>
       <button id="off-go" class="btn btn-primary" ${downloading ? 'disabled' : ''}>${icon('download', 'w-4 h-4')} Download puzzle library (~36 MB)</button>

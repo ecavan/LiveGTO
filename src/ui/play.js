@@ -4,6 +4,8 @@
  *   coach "hand":     silent during the hand, recap at the end of each hand
  *   coach "off":      a straight session, everything in the review
  */
+import { coachSheet } from './kit.js';
+import { tableMotion } from './motion.js';
 import { resetDeal } from './kit.js';
 import { fx, fxAction, fxVerdict } from './fx.js';
 import { nextPlayJob } from '../engine/hu/nextplay.js';
@@ -282,6 +284,8 @@ function table(container) {
   const rvEl = container.querySelector('details[data-rangeview]');
   if (rvEl && ui.rangeHtml) { rvEl.dataset.done = '1'; rvEl.querySelector('.body').innerHTML = ui.rangeHtml; }
   wire(container);
+  tableMotion(container);
+  coachSheet(container);
 
   if (botTurn) {
     timer = setTimeout(() => {

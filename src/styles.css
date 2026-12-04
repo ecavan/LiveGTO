@@ -361,3 +361,20 @@
 /* a Learn drill shown inside Puzzles: the Puzzles tabs replace its own back link and picker */
 #pz-sub a[href="#train"].btn-quiet, #pz-sub #dr-pick { display: none; }
 #pz-sub > .page { padding-top: 0.75rem; }
+
+/* the coach as a bottom sheet (narrow screens) */
+@media (max-width: 1023px) {
+  .coach-sheet { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 30; margin: 0 !important; padding: 0 !important; border-radius: 16px; box-shadow: 0 -6px 30px rgba(0,0,0,.35); max-height: 72vh; display: flex; flex-direction: column; overflow: hidden; }
+  .coach-sheet > :not(.sheet-handle) { display: none; }
+  .coach-sheet.open { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 16px 16px !important; }
+  .coach-sheet.open > :not(.sheet-handle) { display: block; }
+  .coach-sheet.open > .sheet-handle { position: sticky; top: 0; z-index: 2; margin: 0 -16px 8px; width: calc(100% + 32px); background: inherit; }
+  .sheet-handle { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; align-items: center; text-align: left; width: 100%; padding: 16px 16px 12px; position: relative; background: var(--sheet-bg, transparent); }
+  .sheet-handle .grip { position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 99px; background: rgba(148,163,184,.5); }
+  .sheet-handle .t { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sheet-handle .s { grid-column: 1; font-size: 13px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sheet-handle .more { grid-column: 2; grid-row: 1 / span 2; transform: rotate(-90deg); transition: transform .2s; opacity: .7; }
+  .coach-sheet.open .sheet-handle .more { transform: rotate(90deg); }
+  .sheet-handle.v-best .t { color: #34d399; } .sheet-handle.v-fine .t { color: #38bdf8; } .sheet-handle.v-mistake .t, .sheet-handle.v-blunder .t { color: #fb7185; }
+  .page.has-sheet { padding-bottom: 96px; }
+}

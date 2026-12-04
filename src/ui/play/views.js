@@ -60,6 +60,7 @@ export function liveTable(sess, { thinking = false } = {}) {
     spr: s.done ? null : sprOf({ street: s.street, stacks: s.stacks, streetBet: s.streetBet, pot: pot(s), live: [0, 1], seat: hero }),
     note: thinking ? `${a.name} is thinking…` : '',
     bets: s.done ? {} : { top: s.streetBet[vil], bottom: s.streetBet[hero] },
+    won: s.done && s.result?.net ? (s.result.net[hero] > 0 ? 'bottom' : s.result.net[hero] < 0 ? 'top' : null) : null,
     acting: s.done ? null : s.toAct === hero ? 'bottom' : 'top',
   });
 }
