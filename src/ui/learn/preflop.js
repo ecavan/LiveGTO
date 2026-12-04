@@ -2,6 +2,7 @@
  * Preflop trainer (live 9-handed, The Course): first in, raise or fold; facing an open, 3-bet,
  * call or fold. Drill mode deals hands; chart mode shows every range.
  */
+import { fxVerdict } from '../fx.js';
 import { RFI_RANGES, FACING_OPEN, comboShare } from '../../engine/ranges.js';
 import { icon, cards, verdict, seg, wireSeg, rangeGrid, GRID, esc } from '../kit.js';
 import { loadRaw, save, KEYS } from '../../store.js';
@@ -105,7 +106,7 @@ function draw(container) {
   }
   container.innerHTML = `<div class="page max-w-3xl space-y-4 fade-up">
     <div class="flex items-center justify-between gap-3 flex-wrap">
-      <a href="#train" class="btn btn-quiet text-sm">${icon('back', 'w-4 h-4')} Train</a>
+      <a href="#train" class="btn btn-quiet text-sm">${icon('back', 'w-4 h-4')} Learn</a>
       ${seg('mode', [{ v: 'drill', label: 'Drill' }, { v: 'charts', label: 'Charts' }], st.mode)}
     </div>
     <div class="flex items-end justify-between gap-3 flex-wrap">
@@ -133,6 +134,7 @@ function answer(container, a) {
   if (st.answered != null) return;
   st.answered = a;
   const ok = a === st.q.correct;
+  fxVerdict(!!ok);
   st.streak = ok ? st.streak + 1 : 0;
   const drills = loadRaw(KEYS.drills, {});
   const rec = drills.preflop || { n: 0, right: 0, best: 0 };

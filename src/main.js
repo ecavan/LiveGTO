@@ -1,8 +1,9 @@
 /**
- * LiveGTO: Home · Play · Watch · Puzzles · Train · Review.
+ * LiveGTO: Home · Puzzles · Play · Watch · Learn · Review.
  */
 import './styles.css';
 import { register, start, onChange, redirect } from './router.js';
+import { resetDeal } from './ui/kit.js';
 import { icon } from './ui/kit.js';
 import { renderRatings } from './ui/ratings.js';
 import { applyTheme } from './theme.js';
@@ -11,10 +12,10 @@ applyTheme();
 
 const TABS = [
   { id: 'home', label: 'Home', icon: 'home' },
+  { id: 'puzzles', label: 'Puzzles', icon: 'puzzle' },
   { id: 'play', label: 'Play', icon: 'play' },
   { id: 'watch', label: 'Watch', icon: 'bot' },
-  { id: 'puzzles', label: 'Puzzles', icon: 'puzzle' },
-  { id: 'train', label: 'Train', icon: 'learn' },
+  { id: 'train', label: 'Learn', icon: 'learn' },
   { id: 'review', label: 'Review', icon: 'review' },
 ];
 
@@ -23,6 +24,7 @@ const lazy = (loader) => async (container, params) => {
   return mod.render(container, params);
 };
 
+onChange(() => resetDeal()); // a new page deals its cards afresh
 register('home', lazy(() => import('./ui/home.js')));
 register('train', lazy(() => import('./ui/learn.js')));
 register('watch', lazy(() => import('./ui/play/watch.js')));

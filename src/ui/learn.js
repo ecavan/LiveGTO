@@ -26,7 +26,7 @@ export async function render(container, params = []) {
   if (sub === 'types') return (await import('./learn/types.js')).render(container, rest);
   if (sub === 'formulas') return (await import('./learn/formulas.js')).render(container, rest);
   if (sub === 'playbook') {
-    container.innerHTML = `<div class="page max-w-4xl space-y-4"><a href="#train" class="btn btn-quiet text-sm">${icon('back', 'w-4 h-4')} Train</a><div id="pb"></div></div>`;
+    container.innerHTML = `<div class="page max-w-4xl space-y-4"><a href="#train" class="btn btn-quiet text-sm">${icon('back', 'w-4 h-4')} Learn</a><div id="pb"></div></div>`;
     return (await import('./playbook.js')).render(container.querySelector('#pb'), rest);
   }
   return home(container);
@@ -36,7 +36,7 @@ async function home(container) {
   const learn = loadRaw(KEYS.learn, { done: {}, last: null });
   const drills = loadRaw(KEYS.drills, {});
   container.innerHTML = `<div class="page space-y-8 fade-up">
-    <div><div class="h-sec">Train</div><h1 class="h-title">Understand it, then drill it.</h1></div>
+    <div><div class="h-sec">Learn</div><h1 class="h-title">Understand it, then drill it.</h1></div>
     <section class="space-y-3">
       <div class="flex items-center justify-between"><h2 class="text-lg font-semibold text-white">Course</h2><span class="text-xs text-ink-400">Boot Camp, corrected against the textbooks</span></div>
       <div id="modules" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"><div class="text-sm text-ink-400">Loading course…</div></div>

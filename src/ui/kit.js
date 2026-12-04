@@ -12,6 +12,18 @@ export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 const toStr = (c) => (typeof c === 'number' ? cardStr(c) : c);
 
 /** One playing card. `c` is "Ah" or a card id. size: sm | md | lg | xl. */
+/**
+ * A card slides in once, when it first appears. The table is redrawn on every action, and without
+ * this every card on it would deal itself again each time. resetDeal() starts a new hand.
+ */
+const dealt = new Map();
+export function dealCls(c) {
+  const k = String(c), now = performance.now();
+  if (!dealt.has(k)) dealt.set(k, now);
+  return now - dealt.get(k) < 320 ? 'deal' : '';
+}
+export function resetDeal() { dealt.clear(); }
+
 export function card(c, size = 'md', extra = '') {
   const s = toStr(c);
   const r = s[0] === 'T' ? '10' : s[0];
@@ -36,7 +48,7 @@ export function pokerTable({ top, bottom, board = [], pot = null, note = '', bet
   const pod = (p, where) => {
     if (!p) return '';
     const cs = p.cards === 'back' ? back('') + back('')
-      : Array.isArray(p.cards) ? p.cards.map(c => card(c, where === 'bottom' ? 'xl' : 'lg', 'deal')).join('') : '';
+      : Array.isArray(p.cards) ? p.cards.map(c => card(c, where === 'bottom' ? 'xl' : 'lg', dealCls(c))).join('') : '';
     const plate = `<div class="pod-plate">
       <div class="flex items-center gap-2 w-full"><span class="pod-name">${esc(p.name)}</span>${p.dealer ? '<span class="dealer ml-auto">D</span>' : ''}</div>
       ${p.sub ? `<div class="pod-sub">${p.sub}</div>` : ''}
@@ -214,7 +226,7 @@ export function ringTable({ seats, board = [], pot = null, note = '', spr = null
     const [x, y] = anchors[i];
     const hero = i === 0;
     const cs = p.cards === 'back' ? `${back('sm')}${back('sm')}`
-      : Array.isArray(p.cards) ? p.cards.map(c => card(c, hero ? 'lg' : 'sm', 'deal')).join('') : '';
+      : Array.isArray(p.cards) ? p.cards.map(c => card(c, hero ? 'lg' : 'sm', dealCls(c))).join('') : '';
     const plate = `<div class="pod-plate ${hero ? '' : '!min-w-[92px] !px-2.5 !py-1.5'}">
       <div class="flex items-center gap-1.5 w-full"><span class="pod-name ${hero ? '' : '!text-[12px]'}">${esc(p.name)}</span>${p.dealer ? '<span class="dealer ml-auto !w-[18px] !h-[18px] !text-[10px]">D</span>' : ''}</div>
       ${p.sub ? `<div class="pod-sub">${p.sub}</div>` : ''}
@@ -229,7 +241,7 @@ export function ringTable({ seats, board = [], pot = null, note = '', spr = null
     return `<div class="ring-seat ${p.acting ? 'acting' : ''} ${p.folded ? 'folded' : ''} ${hero ? 'hero' : ''}" style="left:${x}%;top:${y}%">${body}</div>${bet}`;
   }).join('');
   const slots = [];
-  for (let k = 0; k < 5; k++) slots.push(board[k] != null ? card(board[k], 'md', 'deal') : slot(''));
+  for (let k = 0; k < 5; k++) slots.push(board[k] != null ? card(board[k], 'md', dealCls(board[k])) : slot(''));
   return `<div class="rtable">
     <div class="tbl-rail"></div><div class="tbl-felt"></div>
     <div class="tbl-center" style="top:46%">

@@ -239,7 +239,7 @@ export function coachCard(d, { weights = null, botName = null, live = false, evN
     ${why ? `<div class="space-y-1.5 pt-1 border-t border-ink-700/60">${why}</div>` : ''}`;
   return `<div class="space-y-3">${head}
     ${other}
-    ${playoutHtml(spot, { open: d.verdict === 'mistake' || d.verdict === 'blunder' })}
+    ${playoutHtml(spot, { open: (d.verdict === 'mistake' || d.verdict === 'blunder') && window.innerWidth >= 1024 /* in portrait the coach is under the table: keep it one card, the walkthrough a tap away */ })}
     ${disc('The numbers: what each play is worth', numbers, whyOpen && !spot)}
     ${live ? `<details class="disc" data-rangeview><summary>Your range by bucket: a plan for each kind of hand</summary><div class="body"><div class="text-ink-400 text-sm">Working it out…</div></div></details>` : ''}
     ${his ? disc(`His range${d.buckets?.length ? ' by bucket' : ''} · you have ${pct(d.equity)} against it`, his + (weights ? `<div class="pt-2">${weightGrid(weights, d.hole)}</div>` : '')) : ''}

@@ -42,6 +42,13 @@ export async function render(container, params = []) {
     if (applyPreset(params[1])) cur.rated = null;
     history.replaceState(null, '', '#puzzles/rated');
   }
+  // the two other one-tap loops live here too: preflop by seat, and naming the kind of hand
+  if (m === 'preflop' || m === 'hand') {
+    const { puzzleTabs } = await import('./puzzles/tabs.js');
+    container.innerHTML = `<div class="page !pb-0">${puzzleTabs(m)}</div><div id="pz-sub"></div>`;
+    const sub = container.querySelector('#pz-sub');
+    return m === 'preflop' ? (await import('./learn/preflop.js')).render(sub, params.slice(1)) : (await import('./learn/drills.js')).render(sub, ['bucket']);
+  }
   if (m === 'ranges') return (await import('./puzzles/ranges.js')).render(container, params.slice(1));
   if (m === 'buckets') return (await import('./puzzles/bucketdrill.js')).render(container, params.slice(1));
   if (m === 'flop' || m === 'multiway') {

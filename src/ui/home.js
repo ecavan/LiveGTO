@@ -5,7 +5,7 @@
 import { loadStats, dueItems, dailyStreak, dailyAt, today } from '../engine/puzzles.js';
 import { loadHands, leakReport, sessionsOf, accuracyOf, gradeCounts } from '../engine/history.js';
 import { loadSessions, totals as liveTotals } from '../engine/sessions.js';
-import { loadRaw, KEYS } from '../store.js';
+import { loadRaw, KEYS, settings } from '../store.js';
 import { playRatingInfo } from './ratings.js';
 import { icon, esc, fmtBB, levelSwitch, wireLevel, ratingText, PROVISIONAL_SE } from './kit.js';
 import { getLevel, LEVELS } from '../engine/level.js';
@@ -51,7 +51,8 @@ export async function render(container) {
       <div class="h-sec"><span class="text-emerald-300">Play</span></div>
       <div class="text-2xl font-semibold text-white">Play a rated bot</div>
       <div class="text-sm text-ink-300">Seven bots from ${esc(AGENTS[bots[0]].name)} (${eloOf(bots[0])}) to ${esc(AGENTS[bots.at(-1)].name)} (${eloOf(bots.at(-1))}), or a live 6-max table. The coach grades every decision.</div>
-      <div class="flex gap-2 flex-wrap mt-2"><a href="#play" class="btn btn-primary">Heads-up</a><a href="#play/table" class="btn">Live table</a></div>
+      <div class="flex gap-2 flex-wrap mt-2"><a href="#play/go" class="btn btn-primary">Deal me in · vs ${esc(AGENTS[settings().bot]?.name ?? 'Reg')}</a><a href="#play/table/go" class="btn">Live table · ${esc(LEVELS_TABLE[settings().tableLevel ?? 'medium'])}</a></div>
+      <div class="text-xs text-ink-400"><a href="#play" class="underline underline-offset-2">Change opponent</a> · <a href="#play/table" class="underline underline-offset-2">Change table</a></div>
     </div>`;
 
   // ---- today's path: three steps, in order
@@ -120,7 +121,9 @@ export async function render(container) {
   const places = `<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
     ${go('#watch', 'Watch', 'text-amber-300', 'Bots play, the coach explains', 'Cards face up. See how the Pro takes apart a Station, one decision at a time.')}
     ${go(nextMod >= 0 ? `#train/course/${nextMod}/${Math.max(0, nextStep)}` : '#train', 'Course', 'text-sky-300', doneSteps ? `${doneSteps} of ${steps || '…'} steps done` : 'Boot Camp', nextMod >= 0 && course ? `Next: ${esc(course.modules[nextMod].title)}.` : 'Pot odds, ranges, c-bets, exploiting players: the whole course.')}
-    ${go('#train/preflop', 'Preflop', 'text-sky-300', 'Preflop trainer', 'Raise, call or fold from every seat, against live 9-handed charts.')}
+    <div class="panel panel-pad">
+      <div class="h-sec"><span class="text-emerald-300">Puzzles</span></div><div class="text-white font-semibold mt-1">One spot, one tap</div>
+      <div class="flex flex-wrap gap-1.5 mt-2"><a class="btn btn-sm" href="#puzzles/rated">Decisions</a><a class="btn btn-sm" href="#puzzles/preflop">Ranges</a><a class="btn btn-sm" href="#puzzles/hand">Hand reading</a></div></div>
     ${go('#review/sessions', 'Live results', '', live ? `<span class="${tone(live.net)}">${money(live.net)}</span> over ${live.n} session${live.n === 1 ? '' : 's'}` : 'Track your casino sessions', live ? `${money(live.perHour)} an hour · ${live.hours < 10 ? live.hours.toFixed(1) : Math.round(live.hours)} hours` : 'Start the clock at the table, cash out, see your $ an hour. Log hands too.')}
   </div>`;
 

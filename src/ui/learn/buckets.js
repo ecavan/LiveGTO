@@ -85,7 +85,7 @@ function draw(container) {
   const level = getLevel();
   const b = BOARDS[kind];
   container.innerHTML = `<div class="page max-w-3xl space-y-5 fade-up">
-    <a href="#train" class="btn btn-quiet text-sm">${icon('back', 'w-4 h-4')} Train</a>
+    <a href="#train" class="btn btn-quiet text-sm">${icon('back', 'w-4 h-4')} Learn</a>
     <div><div class="h-sec">Hand reading</div><h1 class="h-title">Hand buckets</h1>
       <p class="text-ink-300 mt-1">After the flop, don't think "I have J♠T♠". Think "I have air with equity". Every hand falls into one of six buckets, and each bucket has a plan that depends on the board. Sort your hand first; the play follows.</p></div>
 

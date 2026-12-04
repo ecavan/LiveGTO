@@ -2,6 +2,7 @@
  * Live table: you and up to five players from a live $1/$2 pool, each a mix of styles. Read them
  * from their stats (VPIP / PFR) or reveal their styles; the coach grades every decision.
  */
+import { resetDeal } from '../kit.js';
 import { fx, fxAction, fxVerdict } from '../fx.js';
 import {
   createTable, startHand, resetStacks, heroToAct, coachNow, coachReady, heroAct, botAct, endHand, summary, HERO, coachTable,
@@ -24,7 +25,8 @@ let keyHandler = null;
 const STREET = ['Preflop', 'Flop', 'Turn', 'River'];
 const byRank = (h) => [...h].sort((a, b) => (b >> 2) - (a >> 2));
 
-export function render(container) {
+export function render(container, params = []) {
+  if (params[0] === 'go') { history.replaceState(null, '', '#play/table'); if (!t) setTimeout(() => { if (container.isConnected) container.querySelector('#start')?.click(); }, 80); }
   if (!t) setup(container);
   else if (ui.over) review(container);
   else draw(container);
@@ -69,7 +71,7 @@ function setup(container) {
         ${seg('reveal', [{ v: 'hide', label: 'Read them' }, { v: 'show', label: 'Show' }], st.reveal ? 'show' : 'hide')}
         <p class="text-xs text-ink-400">"Read them" shows only their stats (VPIP / PFR), like a HUD, until you reveal.</p></div>
     </div>
-    <button id="start" class="btn btn-primary btn-lg btn-block">${icon('play', 'w-5 h-5')} Take a seat</button>
+    <button id="start" class="btn btn-primary btn-lg btn-block sticky bottom-3 z-20 shadow-lg">${icon('play', 'w-5 h-5')} Take a seat</button>
   </div>`;
   wireSeg(container, (name, v) => {
     const cur = settings();
@@ -304,7 +306,7 @@ function draw(container) {
   fill();
   container.querySelectorAll('#controls [data-i]').forEach(b => b.addEventListener('click', () => choose(container, Number(b.dataset.i))));
   container.querySelector('#continue')?.addEventListener('click', guarded(() => { ui.paused = false; draw(container); }));
-  container.querySelector('#next')?.addEventListener('click', guarded(() => { ui.recap = null; ui.last = null; ui.lastState = null; ui.rangeHtml = null; startHand(t); draw(container); }));
+  container.querySelector('#next')?.addEventListener('click', guarded(() => { ui.recap = null; ui.last = null; ui.lastState = null; ui.rangeHtml = null; resetDeal(); fx('card'); startHand(t); draw(container); }));
   container.querySelector('#end')?.addEventListener('click', guarded(() => { ui.over = true; review(container); }));
   container.querySelector('#reveal')?.addEventListener('click', () => { ui.reveal = !ui.reveal; draw(container); });
 

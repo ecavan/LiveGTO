@@ -1,6 +1,7 @@
 /**
  * A table-maths drill: endless questions, streak and accuracy, the formula after every answer.
  */
+import { fxVerdict } from '../fx.js';
 import { DRILLS } from '../../engine/drills.js';
 import { icon, cards, verdict, esc } from '../kit.js';
 import { loadRaw, save, KEYS } from '../../store.js';
@@ -29,7 +30,7 @@ function draw(container, d) {
   const has = answered != null;
   container.innerHTML = `<div class="page max-w-3xl space-y-4 fade-up">
     <div class="flex items-center justify-between gap-3">
-      <a href="#train" class="btn btn-quiet text-sm">${icon('back', 'w-4 h-4')} Train</a>
+      <a href="#train" class="btn btn-quiet text-sm">${icon('back', 'w-4 h-4')} Learn</a>
       <select id="dr-pick">${Object.entries(DRILLS).map(([k, v]) => `<option value="${k}" ${k === state.id ? 'selected' : ''}>${v.name}</option>`).join('')}</select>
     </div>
     <div class="flex items-end justify-between">
@@ -90,6 +91,7 @@ function answer(container, d, i) {
   state.took = d.timed && i >= 0 ? (performance.now() - state.t0) / 1000 : null;
   state.answered = i;
   const ok = i === state.q.correct;
+  fxVerdict(!!ok);
   state.streak = ok ? state.streak + 1 : 0;
   state.session.n++;
   if (ok) state.session.right++;

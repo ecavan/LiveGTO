@@ -4,6 +4,7 @@
  *   coach "hand":     silent during the hand, recap at the end of each hand
  *   coach "off":      a straight session, everything in the review
  */
+import { resetDeal } from './kit.js';
 import { fx, fxAction, fxVerdict } from './fx.js';
 import { nextPlayJob } from '../engine/hu/nextplay.js';
 import {
@@ -31,6 +32,11 @@ const BOT_DELAY = 650;
 
 export async function render(container, params = []) {
   if (params[0] === 'table') return (await import('./play/table.js')).render(container, params.slice(1));
+  if (params[0] === 'go') {
+    // one tap from Home: straight into a hand against the last opponent, with the last settings
+    history.replaceState(null, '', '#play');
+    if (!sess) setTimeout(() => { if (container.isConnected) container.querySelector('#start')?.click(); }, 80);
+  }
   // Watch and Review have their own tabs now; old #play/watch, #play/review/…, #play/sessions links
   if (params[0] === 'watch' || params[0] === 'review' || params[0] === 'sessions') {
     redirect((params[0] === 'sessions' ? ['review', 'sessions'] : params).join('/'));
@@ -184,7 +190,7 @@ function setup(container) {
         <p class="text-xs text-ink-400">${{ 40: 'Short: low SPR, more all-ins. Top pair is often a stack-off.', 100: 'The standard live buy-in.', 200: 'Deep: high SPR, implied odds, and one pair gets expensive.' }[st.huStack ?? 100]}</p>
       </div>
     </div>
-    <button id="start" class="btn btn-primary btn-lg btn-block">${icon('play', 'w-5 h-5')} Play ${AGENTS[st.bot].name}</button>
+    <button id="start" class="btn btn-primary btn-lg btn-block sticky bottom-3 z-20 shadow-lg">${icon('play', 'w-5 h-5')} Play ${AGENTS[st.bot].name}</button>
   </div>`;
   container.querySelectorAll('[data-bot]').forEach(b => b.addEventListener('click', () => {
     saveSettings({ ...settings(), bot: b.dataset.bot });
@@ -357,6 +363,7 @@ function choose(container, i) {
 }
 
 function nextHand(container) {
+  resetDeal(); fx('card');
   if (sessionOver(sess)) {
     ui.over = true;
     recordSession();

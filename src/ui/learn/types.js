@@ -57,7 +57,7 @@ const GUIDE = {
 export function render(container) {
   const stats = TYPES.stats;
   container.innerHTML = `<div class="page max-w-4xl space-y-5 fade-up">
-    <a href="#train" class="btn btn-quiet text-sm">${icon('back', 'w-4 h-4')} Train</a>
+    <a href="#train" class="btn btn-quiet text-sm">${icon('back', 'w-4 h-4')} Learn</a>
     <div><div class="h-sec">Reading players</div><h1 class="h-title">Player types</h1>
       <p class="text-ink-300 mt-1">The eight kinds of player at the live table, with the HUD stats an online player would see. Live you have no HUD, so count: how many hands he plays, how often he raises, whether he shows up at showdown. These are real numbers, from the players the bots are calibrated to.</p></div>
 

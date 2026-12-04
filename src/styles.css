@@ -357,3 +357,7 @@
 .path-n { width: 28px; height: 28px; flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font-weight: 700; font-size: 13px; background: rgb(var(--ink-700)); color: rgb(var(--ink-200)); }
 .path-step.next .path-n { background: #10b981; color: #04130d; }
 .path-step.done .path-n { background: rgba(16,185,129,.18); color: #6ee7b7; }
+
+/* a Learn drill shown inside Puzzles: the Puzzles tabs replace its own back link and picker */
+#pz-sub a[href="#train"].btn-quiet, #pz-sub #dr-pick { display: none; }
+#pz-sub > .page { padding-top: 0.75rem; }

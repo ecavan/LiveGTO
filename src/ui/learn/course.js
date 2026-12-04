@@ -41,7 +41,7 @@ export async function render(container, [mStr = '0', sStr = '0'] = []) {
 
   container.innerHTML = `<div class="page max-w-3xl space-y-4 fade-up">
     <div class="flex items-center justify-between gap-3">
-      <a href="#train" class="btn btn-quiet text-sm">${icon('back', 'w-4 h-4')} Train</a>
+      <a href="#train" class="btn btn-quiet text-sm">${icon('back', 'w-4 h-4')} Learn</a>
       <div class="text-xs text-ink-400 num">Module ${mi + 1} · ${si + 1} / ${mod.steps.length}</div>
     </div>
     <div>
