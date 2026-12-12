@@ -141,8 +141,9 @@ export function heroAct(sess, idx) {
     range: k.range ?? null,
     buckets: k.buckets ?? null,
     heroBucket: k.heroBucket ?? null,
+    first: !s.log.some(e => e.street === s.street), // nobody has acted on this street yet
     preflop: !!k.preflop && !k.evGraded,
-    chart: k.chart,
+    chart: k.chart, chartName: k.chartName ?? null,
     notes: k.notes,
     solid: k.solid ?? null,
     losses: k.losses ?? null,

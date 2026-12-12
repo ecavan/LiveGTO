@@ -39,7 +39,7 @@ export function spotOfDecision(d, { botName = null, fmt = null } = {}) {
     options: d.options.map((o, i) => ({ type: o.type, label: optionLabel(o.label, fmt || fmtBB), ev: o.ev, cost: d.losses?.[i] ?? null, info: o.info || {} })),
     chosen: d.chosen, best: d.best, fine: d.fine || [], verdict: d.verdict, loss: d.loss,
     bucket: d.heroBucket || (d.hole && d.board?.length >= 3 ? bucketOf(d.hole, d.board) : null),
-    equity: d.equity, his: top, who: multiway ? 'they' : (botName || 'he'), multiway,
+    equity: d.equity, his: top, who: multiway ? 'they' : (botName && !/^(them|they|him)$/i.test(botName) ? botName : 'he'), multiway, first: d.first ?? null,
     rule: d.solid?.text || null, exactEv: d.street === 3 && !multiway,
     planLevel: d.level === 2 && PLAN_VILLAINS[src] ? src : 'gto', level: d.level ?? getLevel(), relative: false,
     next: d.next || null, nextJob: d.nextJob || null,
@@ -129,10 +129,11 @@ function branches(sp, i) {
 function treeHtml(sp, i, tone) {
   const o = sp.options[i];
   const { rows, foot } = branches(sp, i);
-  // the model's raw EV for a play the plan rejects can beat the plan's own: it prices one street with
-  // every card seen for free. Label it as that, so it does not read as a second verdict.
-  const paper = !sp.relative && i !== sp.best && !sp.fine.includes(i) && o.ev != null && sp.options[sp.best]?.ev != null && o.ev > sp.options[sp.best].ev + 0.05;
-  const total = sp.relative ? (o.cost > 0.005 ? `${bb(-o.cost)} against the best play` : 'the best play here') : o.ev != null ? `${bb(o.ev)} ${paper ? 'on paper' : 'on average'}` : '';
+  // a play the plan rejects closes on its plan penalty, the same number as the verdict, never on a
+  // raw EV that could read as a second, opposite verdict
+  const offPlan = !sp.relative && sp.rule && i !== sp.best && !sp.fine.includes(i) && o.cost != null;
+  const total = sp.relative ? (o.cost > 0.005 ? `${bb(-o.cost)} against the best play` : 'the best play here')
+    : offPlan ? `off the plan: ${bb(-o.cost)}` : o.ev != null ? `${bb(o.ev)} on average` : '';
   return `<div class="po-tree">
     <div class="po-root ${tone}">You ${o.type === 'allin' ? 'go ' : ''}${esc(o.label.replace(/^\w/, c => c.toLowerCase()))}</div>
     ${rows.map(r => `<div class="po-br${r.p == null ? ' nop' : ''}">
@@ -140,8 +141,7 @@ function treeHtml(sp, i, tone) {
       <div class="min-w-0"><div class="font-semibold text-ink-100">${r.title}</div><div class="text-sm text-ink-300">${r.sub}</div></div>
       <div class="po-bb num ${r.bb == null ? '' : r.bb > 0.005 ? 'text-emerald-300' : r.bb < -0.005 ? 'text-rose-300' : 'text-ink-300'}">${r.bb == null ? '' : bb(r.bb)}</div>
     </div>`).join('')}
-    ${total ? `<div class="po-sum">Comes to <b class="num ${sp.relative ? (o.cost > 0.005 ? 'text-rose-300' : 'text-emerald-300') : o.ev > 0.005 ? 'text-emerald-300' : o.ev < -0.005 ? 'text-rose-300' : 'text-ink-100'}">${total}</b></div>` : ''}
-    ${paper ? `<div class="text-sm text-ink-400 mt-1">On paper only: this counts every card to showdown as free. With this hand you usually give up on a later street, or pay off when you hit second best, and the plan prices that in.</div>` : ''}
+    ${total ? `<div class="po-sum">Comes to <b class="num ${sp.relative ? (o.cost > 0.005 ? 'text-rose-300' : 'text-emerald-300') : offPlan ? 'text-rose-300' : o.ev > 0.005 ? 'text-emerald-300' : o.ev < -0.005 ? 'text-rose-300' : 'text-ink-100'}">${total}</b></div>` : ''}
     ${foot ? `<div class="text-sm text-ink-300">${foot}</div>` : ''}
   </div>`;
 }
@@ -296,7 +296,7 @@ function steps(sp) {
   out.push({
     title: 'The spot',
     body: `<div class="space-y-2 text-ink-200">
-      <p>${STREET[sp.street]} <b>${handText(sp.board.map(cardStr))}</b>${kind ? `, a ${kind} board` : ''}. The pot is <b class="num">${bb(sp.pot, false)}</b>${sp.toCall > 0 ? ` and it costs <b class="num">${bb(sp.toCall, false)}</b> to call` : sp.multiway ? ', and it is on you' : ', and it is checked to you (or you are first)'}.</p>
+      <p>${STREET[sp.street]} <b>${handText(sp.board.map(cardStr))}</b>${kind ? `, a ${kind} board` : ''}. The pot is <b class="num">${bb(sp.pot, false)}</b>${sp.toCall > 0 ? ` and it costs <b class="num">${bb(sp.toCall, false)}</b> to call` : sp.first === true ? ', and you are first to act' : sp.first === false ? ', and it is checked to you' : ', and it is on you'}.</p>
       ${sp.bucket ? `<p>Your ${sp.hole ? handText(sp.hole.map(cardStr)) : 'hand'} is <b class="text-amber-200">${esc(BUCKET[sp.bucket].name)}</b>${why ? `: ${esc(why)}` : ''}.${why && why.toLowerCase() === BUCKET[sp.bucket].desc.toLowerCase() ? '' : ` <span class="text-ink-400">(${esc(cap(BUCKET[sp.bucket].name))}: ${esc(BUCKET[sp.bucket].desc)}.)</span>`}</p>` : ''}
       ${his ? `<p>${sp.multiway ? 'Their ranges are' : (/^he$/i.test(sp.who) ? 'His range is' : `${esc(cap(sp.who))}'s range is`)} mostly: <b>${his}</b>${sp.equity != null ? `. You have <b class="num">${pct(sp.equity)}</b> against ${sp.multiway ? 'them' : 'it'}` : ''}.</p>` : sp.equity != null ? `<p>You have <b class="num">${pct(sp.equity)}</b> against ${sp.multiway ? 'their ranges' : 'his range'}.</p>` : ''}
       <p class="text-sm text-ink-400">One question decides it: with this kind of hand, on this kind of board, what is the play you make every time?</p>

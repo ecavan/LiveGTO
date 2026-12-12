@@ -83,6 +83,8 @@ export function startHand(t, rand = Math.random) {
     t.arrivals.push(i === HERO ? `You rebought for ${buyIn}bb.` : `${t.players[i].name} rebought for ${buyIn}bb.`);
   }
   t.s = newHand({ n: t.n, btn: t.btn, stacks: [...t.chips], rand });
+  // every seat counts the hand as it is dealt, so all the plates agree with the hand number
+  t.players.forEach((p, i) => { if (p && i !== HERO && p.hud) p.hud.hands++; });
   t.snap = { ...t.stats };
   t.decisions = [];
   t.pending = null;
@@ -132,7 +134,8 @@ export function gradeDecision(s, k, idx, seat = HERO) {
     toCall: legal(s).callAmount, options: k.options.map(o => ({ type: o.type, to: o.to, label: o.label, ev: o.ev, info: o.info })),
     best: k.best, fine: k.fine, chosen: idx, loss, verdict, equity: k.equity, need: k.need, range: k.range,
     buckets: k.buckets ?? null, heroBucket: k.heroBucket ?? null,
-    preflop: k.preflop, chart: k.chart, notes: k.notes, opponents: k.opponents, solid: k.solid ?? null, losses: k.losses ?? null,
+    first: !s.log.some(e => e.street === s.street),
+    preflop: k.preflop, chart: k.chart, chartName: k.chartName ?? null, notes: k.notes, opponents: k.opponents, solid: k.solid ?? null, losses: k.losses ?? null,
   };
 }
 
@@ -181,8 +184,7 @@ function track(t, s, seat, o) {
     if (vol) t.stats.vpip++;
     if (raise) t.stats.pfr++;
   } else {
-    const h = t.players[seat].hud;
-    h.hands++;
+    const h = t.players[seat].hud; // hands are counted when they are dealt (startHand)
     if (vol) h.vpip++;
     if (raise) h.pfr++;
   }

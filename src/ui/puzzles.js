@@ -290,7 +290,7 @@ function bothLevels(r, p, choice) {
   }).filter(Boolean);
   if (!rows.length) return '';
   return `<div class="text-sm rounded-lg bg-ink-850 border border-ink-700 px-3 py-2 space-y-1">
-    <div class="text-ink-400">Level 2 · Exploit: with ${esc(B?.name?.toLowerCase() ?? 'this kind of hand')} here, most of the time…</div>
+    <div class="text-ink-400">Level 2 · Exploit: with the hands the solver files as ${esc(B?.name?.toLowerCase() ?? 'this kind of hand')} here (yours is one), most of the time…</div>
     <div class="flex flex-wrap gap-x-4 gap-y-1">${rows.map(x => `<span>vs ${esc(x.name)}: <b class="${x.act === a[p.answer] ? 'text-ink-100' : 'text-amber-200'}">${esc(x.act)}</b></span>`).join('')}</div></div>`;
 }
 

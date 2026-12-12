@@ -107,8 +107,18 @@ export function randomPlayer(rand = Math.random, used = new Set(), tier = null) 
 
 /** "Station / whale" style label. */
 export function styleLabel(p) {
+  // one name when one style clearly leads; a blend says which is the main one ("Nit / Maniac" read
+  // as a contradiction)
   const parts = Object.entries(p.mix).sort((a, b) => b[1] - a[1]);
-  return parts.map(([k]) => ARCHETYPES[k].name).join(' / ');
+  const tot = parts.reduce((x, [, v]) => x + v, 0) || 1;
+  if (parts.length === 1 || parts[0][1] / tot >= 0.65) return ARCHETYPES[parts[0][0]].name;
+  return `Mostly ${ARCHETYPES[parts[0][0]].name}, part ${ARCHETYPES[parts[1][0]].name}`;
+}
+/** The leading style alone, for the small seat plate ("Nit+": a blend led by Nit). */
+export function styleShort(p) {
+  const parts = Object.entries(p.mix).sort((a, b) => b[1] - a[1]);
+  const tot = parts.reduce((x, [, v]) => x + v, 0) || 1;
+  return ARCHETYPES[parts[0][0]].name + (parts.length > 1 && parts[0][1] / tot < 0.65 ? '+' : '');
 }
 
 // ------------------------------------------------------------------ what they know about you

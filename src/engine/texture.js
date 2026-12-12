@@ -68,14 +68,17 @@ export function flopTexture(board) {
   else if (closestGap(flop) <= 3) connect = 'semi';
   else connect = 'dry';
   const height = top === 12 ? 'ace' : top >= 10 ? 'big' : top >= 6 ? 'mid' : 'low';
-  return { suits, connect, paired, height };
+  // `top`: the flop's highest card, for the label ("10-high"); `height` stays the coarse class the filters use
+  const topCard = flop.reduce((m, c) => (rankOf(c) > rankOf(m) ? c : m), flop[0]);
+  return { suits, connect, paired, height, top: topCard[0] === 'T' ? '10' : topCard[0] };
 }
 
 const HEIGHT_LABEL = { ace: 'A-high', big: 'K/Q-high', mid: 'J–8-high', low: 'low' };
 const CONNECT_LABEL = { connected: 'connected', semi: 'semi-connected', dry: 'dry' };
 
 export function textureLabel(t) {
-  const parts = [HEIGHT_LABEL[t.height], t.suits, CONNECT_LABEL[t.connect]];
+  // the actual top card when known: the class name "J–8-high" on a 10-6-5 flop read as the wrong board
+  const parts = [t.top ? `${t.top}-high` : HEIGHT_LABEL[t.height], t.suits, CONNECT_LABEL[t.connect]];
   if (t.paired !== 'unpaired') parts.push(t.paired);
   return parts.join(' · ');
 }

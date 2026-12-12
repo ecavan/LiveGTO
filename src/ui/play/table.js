@@ -11,7 +11,7 @@ import {
 } from '../../engine/ring/session.js';
 import { getLevel } from '../../engine/level.js';
 import { board, pot, potShown, posOf, legal } from '../../engine/ring/game.js';
-import { styleLabel, ARCHETYPES, adjustment, LEVELS } from '../../engine/ring/players.js';
+import { styleLabel, styleShort, ARCHETYPES, adjustment, LEVELS } from '../../engine/ring/players.js';
 import { settings, saveSettings } from '../../store.js';
 import { ringTable, fmtBB, seg, wireSeg, icon, esc, stat, handText, disc, verdict, sprOf, levelSwitch, wireLevel, fitSide } from '../kit.js';
 import { actionBar, coachCard, decisionRow, playTabs, bucketViewHtml, evNoteFor, handName } from './views.js';
@@ -127,7 +127,7 @@ function tableHtml(thinking) {
     const winner = s.done && s.result.winners.includes(i);
     return {
       name: hero ? 'You' : p.name,
-      sub: hero ? pos : `${pos} · ${ui.reveal ? styleLabel(p) : hudLine(p)}`,
+      sub: hero ? pos : `${pos} · ${ui.reveal ? styleShort(p) : hudLine(p)}`,
       stack: fmtBB(s.stacks[i]),
       cards: hero ? byRank(s.holes[i]) : s.folded[i] ? null : reveal ? byRank(s.holes[i]) : 'back',
       folded: s.folded[i],
@@ -178,11 +178,14 @@ function sessionPanel() {
     : 'They are still sizing you up.';
   const learners = t.players.filter(Boolean).map(p => adjustment(p, st)).reduce((a, b) => Math.max(a, b), 0);
   const evNow = sum.evLost + (t.hands.at(-1)?.decisions === t.decisions ? 0 : (t.decisions || []).reduce((x, d) => x + (d.loss || 0), 0));
+  // and the share of good decisions, the hand in progress included
+  const allNow = [...t.hands.flatMap(h => h.decisions), ...(t.hands.at(-1)?.decisions === t.decisions ? [] : t.decisions || [])];
+  const accNow = allNow.length ? allNow.filter(d => d.verdict === 'best' || d.verdict === 'fine').length / allNow.length : sum.accuracy;
   return `<div class="panel panel-pad space-y-3">
     <div class="grid grid-cols-3 gap-2">
       ${stat('Hands', sum.hands, '', '!text-xl')}
-      ${stat('Result', `<span class="${tone(sum.net)}">${fmtBB(Math.abs(sum.net) >= 10 ? Math.round(sum.net) : sum.net, { sign: true })}</span>`, '', '!text-xl')}
-      ${stat('EV lost', evNow >= 0.005 ? fmtBB(evNow).replace('bb', '') : '0', `bb · ${pct(sum.accuracy)} good`, evNow >= 0.05 ? '!text-xl text-rose-300' : '!text-xl')}
+      ${stat('Result', `<span class="${tone(sum.net)}">${fmtBB(sum.net, { sign: true })}</span>`, '', '!text-xl')}
+      ${stat('EV lost', evNow >= 0.005 ? fmtBB(evNow).replace('bb', '') : '0', `bb · ${pct(accNow)} good`, evNow >= 0.05 ? '!text-xl text-rose-300' : '!text-xl')}
     </div>
     <div class="text-xs text-ink-300">You: VPIP <b class="text-white">${pct(sum.vpip)}</b> · PFR <b class="text-white">${pct(sum.pfr)}</b>. ${read}${learners > 0.05 ? ` The sharpest player has adjusted ${pct(learners)} to you.` : ''}</div>
     ${disc('Who is at the table', `<div class="space-y-1.5">${t.players.map((p, i) => (p ? `<div class="flex justify-between gap-2 text-sm"><span class="text-white">${esc(p.name)}</span>
@@ -199,7 +202,14 @@ function recapHtml(h) {
   if (h.showdown) {
     const shown = s.holes.map((x, i) => i).filter(i => !s.folded[i]);
     line = shown.map(i => `${i === HERO ? 'You' : esc(t.players[i].name)}: ${handText(byRank(s.holes[i]).map(cardStr))} ${handName(s.holes[i], s.runout)}`).join(' · ');
-  } else line = s.folded[HERO] ? 'You folded.' : 'Everyone folded to you.';
+  } else if (s.folded[HERO]) line = 'You folded.';
+  else {
+    // who gave up, and to what: "Rosa folded to your bet."
+    const mine = [...s.log].reverse().find(e => e.seat === HERO);
+    const after = mine ? s.log.slice(s.log.indexOf(mine) + 1).filter(e => e.type === 'fold') : [];
+    const what = !mine ? null : mine.type === 'bet' ? 'bet' : mine.type === 'raise' ? 'raise' : mine.type === 'allin' && !mine.callAllIn ? 'shove' : null;
+    line = what ? `${after.length === 1 ? esc(t.players[after[0].seat].name) : 'Everyone'} folded to your ${what}.` : 'Everyone else folded.';
+  }
   const quality = h.evLost > 0.005 ? `<span class="text-rose-300">Your decisions cost ${fmtBB(h.evLost)} of EV.</span>` : (h.decisions.length ? '<span class="text-emerald-300">No EV lost.</span>' : '');
   const why = h.showdown ? showdownWhy(s) : [];
   return `<div class="space-y-3 fade-up">
@@ -242,7 +252,7 @@ function showdownWhy(s) {
     else if (calls.length >= 2 && (weak || cls === 'medium')) what = `called ${calls.length} bets with just ${cards} (${made})`;
     else if (calls.length) what = `called with ${cards} (${made})`;
     else what = `checked it down with ${cards} (${made})`;
-    const style = ui.reveal ? ` He's a <b class="text-amber-200">${esc(styleLabel(p))}</b>: ${esc(A.blurb)}.` : ' Remember it: that is his read.';
+    const style = ui.reveal ? ` His style: <b class="text-amber-200">${esc(styleLabel(p))}</b> (${esc(A.blurb)}).` : ' Remember it: that is his read.';
     out.push(`<b class="text-white">${esc(p.name)}</b> ${what.replace(/\s+/g, ' ')}.${style}`);
   }
   return out;
@@ -261,7 +271,8 @@ function draw(container) {
     controls = `<div class="grid grid-cols-3 gap-2"><button id="end" class="btn btn-lg">Leave table</button>
       <button id="next" class="btn btn-primary btn-lg col-span-2">Next hand ${icon('next', 'w-5 h-5')}</button></div>`;
   } else if (ui.paused) {
-    controls = `<button id="continue" class="btn btn-primary btn-lg btn-block">Continue ${icon('next', 'w-5 h-5')}</button>`;
+    controls = ui.auto ? `<button id="continue" class="btn btn-lg btn-block">Next card… ${icon('next', 'w-5 h-5')}</button>`
+      : `<button id="continue" class="btn btn-primary btn-lg btn-block">Continue ${icon('next', 'w-5 h-5')}</button>`;
   } else {
     const k = heroTurn ? coachReady(t) : null;
     controls = k ? actionBar(k.options)
@@ -312,7 +323,7 @@ function draw(container) {
   rv?.addEventListener('toggle', fill);
   fill();
   container.querySelectorAll('#controls [data-i]').forEach(b => b.addEventListener('click', () => choose(container, Number(b.dataset.i))));
-  container.querySelector('#continue')?.addEventListener('click', guarded(() => { ui.paused = false; draw(container); }));
+  container.querySelector('#continue')?.addEventListener('click', guarded(() => { clearTimeout(holdTimer); ui.auto = false; ui.paused = false; draw(container); }));
   container.querySelector('#next')?.addEventListener('click', guarded(() => { ui.recap = null; ui.last = null; ui.lastState = null; ui.rangeHtml = null; resetDeal(); fx('card'); startHand(t); draw(container); }));
   container.querySelector('#end')?.addEventListener('click', guarded(() => { ui.over = true; review(container); }));
   container.querySelector('#reveal')?.addEventListener('click', () => { ui.reveal = !ui.reveal; draw(container); });
@@ -332,7 +343,7 @@ function draw(container) {
 }
 
 function after(container) {
-  if (t.s.done) { ui.recap = endHand(t); ui.paused = false; addHand(packTable(t, ui.recap, styleLabel)); }
+  if (t.s.done) { ui.recap = endHand(t); ui.paused = false; ui.auto = false; addHand(packTable(t, ui.recap, styleLabel)); }
   draw(container);
 }
 
@@ -343,6 +354,7 @@ function after(container) {
 const tooSoon = () => performance.now() - (ui.guardAt || 0) < 400;
 const guarded = (fn) => () => { if (tooSoon()) return; ui.guardAt = performance.now(); fn(); };
 
+let holdTimer = null;
 function choose(container, i) {
   if (tooSoon()) return;
   if (!heroToAct(t) || ui.paused || !coachReady(t)) return;
@@ -353,6 +365,12 @@ function choose(container, i) {
   const d = heroAct(t, i);
   ui.last = d;
   if (t.coachMode === 'decision' && (d.verdict === 'mistake' || d.verdict === 'blunder') && !t.s.done) ui.paused = true;
+  // a good play that ends the street: the next card waits a moment (see play.js)
+  else if (t.coachMode === 'decision' && !t.s.done && t.s.street > d.street) {
+    ui.paused = true; ui.auto = true;
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => { if (!ui.auto) return; ui.auto = false; ui.paused = false; if (container.isConnected) draw(container); }, 1700);
+  }
   if (t.coachMode === 'decision') setTimeout(() => fxVerdict(d.verdict), 240);
   after(container);
 }

@@ -235,7 +235,9 @@ function table(container) {
       <button id="end" class="btn btn-lg">End session</button>
       <button id="next" class="btn btn-primary btn-lg col-span-2">${over ? 'See the review' : 'Next hand'} ${icon('next', 'w-5 h-5')}</button></div>`;
   } else if (ui.paused) {
-    controls = `<button id="continue" class="btn btn-primary btn-lg btn-block">Continue ${icon('next', 'w-5 h-5')}</button>`;
+    // after a mistake you continue when you have read it; after a good play the next card follows by itself
+    controls = ui.auto ? `<button id="continue" class="btn btn-lg btn-block">Next card… ${icon('next', 'w-5 h-5')}</button>`
+      : `<button id="continue" class="btn btn-primary btn-lg btn-block">Continue ${icon('next', 'w-5 h-5')}</button>`;
   } else {
     const opts = heroTurn ? (coachReady(sess)?.options ?? null) : null;
     controls = heroTurn && opts ? actionBar(opts)
@@ -311,14 +313,14 @@ function afterAction(container) {
     ui.recap = endHand(sess);
     addHand(packHU(sess, ui.recap, AGENTS[sess.botId].name));
     recordSession();
-    ui.paused = false;
+    ui.paused = false; ui.auto = false;
   }
   table(container);
 }
 
 function wire(container) {
   container.querySelectorAll('#controls [data-i]').forEach(b => b.addEventListener('click', () => choose(container, Number(b.dataset.i))));
-  container.querySelector('#continue')?.addEventListener('click', guarded(() => { ui.paused = false; table(container); }));
+  container.querySelector('#continue')?.addEventListener('click', guarded(() => { clearTimeout(holdTimer); ui.auto = false; ui.paused = false; table(container); }));
   const rv = container.querySelector('details[data-rangeview]');
   const fill = () => {
     if (!rv || !rv.open || rv.dataset.done) return;
@@ -362,8 +364,18 @@ function choose(container, i) {
   ui.lastWeights = !d.preflop && sess.coachMode === 'decision' ? villainRange(s0, 1 - sess.hero, typeof coachAgent(sess, sess.level, s0) === 'string' ? { id: 'reg', kind: 'profile' } : sess.agent) : null;
   const bad = d.verdict === 'mistake' || d.verdict === 'blunder';
   if (sess.coachMode === 'decision' && bad && !sess.s.done) ui.paused = true;
+  // a good play that ends the street: hold the next card for a moment, so the verdict you are shown
+  // is about the board you are looking at (tap to go on at once)
+  else if (sess.coachMode === 'decision' && !sess.s.done && sess.s.street > d.street) holdNext(() => table(container), container);
   if (sess.coachMode === 'decision') setTimeout(() => fxVerdict(d.verdict), 240);
   afterAction(container);
+}
+
+let holdTimer = null;
+function holdNext(redraw, container) {
+  ui.paused = true; ui.auto = true;
+  clearTimeout(holdTimer);
+  holdTimer = setTimeout(() => { if (!ui.auto) return; ui.auto = false; ui.paused = false; if (container.isConnected) redraw(); }, 1700);
 }
 
 function nextHand(container) {

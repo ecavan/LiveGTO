@@ -11,7 +11,7 @@
  *   Draw            real outs: flush draws, open-enders, combo draws, or a weak pair with one
  *   Air with equity no pair, no real draw, but live: a gutshot, two overcards, or on the flop a
  *                   backdoor flush or straight draw. Where your bluffs come from
- *   Air             nothing to improve to: give up unless you have a reason
+ *   Air             no pair and no draw: give up unless you have a reason
  *
  * The same hand moves between buckets as the board changes (a set is Nuts on K-7-2 and Value on
  * J-T-9 with two hearts), and so does the plan: see boardKind and plans.js.
@@ -28,7 +28,7 @@ export const BUCKETS = [
   { key: 'catcher', name: 'Bluff-catcher', desc: 'a pair that beats bluffs, not value' },
   { key: 'draw', name: 'Draw', desc: 'flush draws, open-enders, a pair with a draw' },
   { key: 'eqair', name: 'Air with equity', desc: 'gutshots, two overcards, backdoor draws' },
-  { key: 'air', name: 'Air', desc: 'nothing to improve to' },
+  { key: 'air', name: 'Air', desc: 'no pair and no draw' },
 ];
 export const BUCKET_KEYS = BUCKETS.map(b => b.key);
 

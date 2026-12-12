@@ -11,6 +11,7 @@
  * exact range-vs-range engine; multiway pots a seeded Monte Carlo. Preflop is graded against The
  * Course charts, with these EVs sizing the mistake.
  */
+import { PREFLOP_RANK } from '../hu/preflopRank.js';
 import { act, legal, board, pot, live, posOf, replay, menu } from './game.js';
 import { playerPolicyAll, probOfAction, context, keyedMenu } from './players.js';
 import { ALL_COMBOS, handType, classify, CLASSES } from '../hu/hand.js';
@@ -20,7 +21,7 @@ import { requiredEquity } from '../potmath.js';
 import { bestNatural, slimRows } from '../hu/coach.js';
 import { composition, bucketOf, plan, bucketsOn, BUCKET_KEYS } from '../buckets.js';
 import { solidPlan, gradeWithPlan, planSentence, planDetail } from '../solid.js';
-import { streetRole, facingRole } from '../hu/bots.js';
+import { streetRole, facingRole, gaveUpTo } from '../hu/bots.js';
 import { PLAN_VILLAINS } from '../plans.js';
 
 /** The villain type to exploit at Level 2 with one opponent left: his main archetype, when the solver has a plan for it. */
@@ -248,7 +249,8 @@ export function ringCoach(s, hero, table, stats, extra = null, cache = null) {
   const level = table.baseline ? 1 : 2;
   let solid = null;
   if (bd.length) {
-    const sp = solidPlan({ board: bd, hole: s.holes[hero], facing: L.facing, role: L.facing ? facingRole(s) : streetRole(s, hero), level, villain: level === 2 ? tableVillain(table, opps) : null, opponents: opps.length });
+    // the last street's bettor checking to you is not in the plan library (see gaveUpTo): the EV model grades it
+    const sp = !L.facing && gaveUpTo(s, hero) ? null : solidPlan({ board: bd, hole: s.holes[hero], facing: L.facing, role: L.facing ? facingRole(s) : streetRole(s, hero), level, villain: level === 2 ? tableVillain(table, opps) : null, opponents: opps.length });
     const g = sp && gradeWithPlan(options, sp, { myBet, pot: P, facing: L.facing, natural: (i) => options[i].type !== 'allin' || options[i].to - myBet <= 2.5 * P + 1e-9, nominal: Math.max(0.25, 0.05 * P) });
     if (g) {
       best = g.best; fine = g.fine; losses = g.losses;
@@ -281,7 +283,7 @@ export function ringCoach(s, hero, table, stats, extra = null, cache = null) {
     street: s.street, options, best, fine, tol, equity: eq, buckets, heroBucket: bd.length ? bucketOf(s.holes[hero], bd) : null,
     need: L.facing ? requiredEquity(P, L.callAmount) : null,
     range: bd.length ? byClass : null,
-    preflop, chart, notes, nominal: round2(Math.max(0.25, 0.15 * P)),
+    preflop, chart, chartName: preflop ? `the live charts (Ed Miller, The Course)${s.n <= 6 ? ', seats matched to a six-handed table' : ''}` : null, notes, nominal: round2(Math.max(0.25, 0.15 * P)),
     opponents: opps.length,
     level, solid, losses: bd.length ? losses : null,
   };
@@ -337,11 +339,17 @@ export function ringBucketView(s, hero, table, stats, perBucket = 4) {
   return { rows, options, hero: bucketOf(s.holes[hero], bd), board: bd, sampled: perBucket };
 }
 
+const RANK_CUM = new Map(PREFLOP_RANK.map(r => [r[0], r[2]]));
+
 /** The Course chart for the hero's preflop spot, when there is one. */
 export function preflopChart(s, hero) {
   const key = handType(s.holes[hero]);
   const pos = posOf(s, hero);
-  const chartPos = pos === 'HJ' ? 'MP' : pos;
+  // The Course's charts are for a nine-handed table. With six seats there are fewer players behind:
+  // the first seat (five behind) is the nine-handed middle position, not under the gun.
+  const short = s.n <= 6;
+  const cp = (x) => (x === 'HJ' || (short && x === 'UTG') ? 'MP' : x);
+  const chartPos = cp(pos);
   const raises = s.log.filter(e => e.street === 0 && (e.type === 'raise' || (e.type === 'allin' && !e.callAllIn)));
   const limps = s.log.filter(e => e.street === 0 && e.type === 'call' && raises.length === 0);
   const L = legal(s);
@@ -355,9 +363,14 @@ export function preflopChart(s, hero) {
     // a short stack's shove or an oversized raise isn't an "open": the price decides (EV)
     if (raises[0].type === 'allin' || raises[0].to >= 12) return null;
     const opener = posOf(s, raises[0].seat);
-    const fo = FACING_OPEN[`${chartPos}|${opener === 'HJ' ? 'MP' : opener}`];
+    const fo = FACING_OPEN[`${chartPos}|${cp(opener)}`];
     if (!fo) return null;
-    const a = fo.raise.has(key) ? 'raise' : fo.call.has(key) ? 'call' : 'fold';
+    let a = fo.raise.has(key) ? 'raise' : fo.call.has(key) ? 'call' : 'fold';
+    // Big blind against a small-blind open: you have position for the rest of the hand, so you defend
+    // wider than against the other seats: the better half of all hands (the same ranking the bots use).
+    if (a === 'fold' && pos === 'BB' && opener === 'SB' && (RANK_CUM.get(key) ?? 1) <= 0.55) {
+      return { action: 'call', note: `BB vs a SB open: you have position after the flop, so you defend wide. ${key} is a call.` };
+    }
     return { action: a, note: `${pos} vs a ${opener} open: ${key} is a ${a === 'raise' ? '3-bet' : a}.` };
   }
   return null; // 3-bets and beyond: graded by EV

@@ -30,7 +30,7 @@ describe('flop texture classes', () => {
     expect(t('Td9d6c').height).toBe('mid');
     expect(t('8s5h2d').height).toBe('mid');
     expect(t('7h5d3c').height).toBe('low');
-    expect(textureLabel(t('Jh5h9s'))).toBe('J–8-high · two-tone · semi-connected');
+    expect(textureLabel(t('Jh5h9s'))).toBe('J-high · two-tone · semi-connected');
   });
 });
 

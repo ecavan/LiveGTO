@@ -177,6 +177,20 @@ export function streetRole(s, seat) {
 }
 
 /**
+ * Checked to you by the player who bet the street before (he c-bet the flop and checks the turn).
+ * streetRole files this under 'free' for the bots; for grading it is its own spot, and the plan
+ * library (built for streets that were checked through) does not cover it.
+ */
+export function gaveUpTo(s, seat) {
+  const aggressive = (e) => e.type === 'bet' || e.type === 'raise' || (e.type === 'allin' && !e.callAllIn);
+  if (s.street < 2) return false;
+  const prev = s.log.filter(e => e.street === s.street - 1 && aggressive(e)).pop();
+  if (!prev || prev.seat === seat) return false;
+  const folded = Array.isArray(s.folded) ? s.folded[prev.seat] : s.folded === prev.seat;
+  return !folded && s.log.some(e => e.street === s.street && e.seat === prev.seat && e.type === 'check');
+}
+
+/**
  * Facing a bet, what kind (profiles use it like streetRole, e.g. `role = ["vs_cbet"]`):
  *   vs_cbet   the c-bet: the first bet of the street, made by the previous street's aggressor
  *   vs_bet    the first bet of the street by anyone else (a donk bet, a stab, a probe)

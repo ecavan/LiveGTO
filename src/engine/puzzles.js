@@ -221,8 +221,10 @@ export function explain(record, puzzle) {
       .map(([w, lab]) => `${lab} ${pct(w)}`);
     if (parts.length) {
       pts.push({
-        title: `Your ${CLASS_LABELS[puzzle.class]} here`,
-        body: `One action each: ${parts.join(', ')} of the combos.`,
+        // the solver's own classes (six of them: no "air with equity"), in this exact spot: named as
+        // that, so it is not read against the rule of thumb for your bucket, which covers all such boards
+        title: `This exact spot: the solver's ${CLASS_LABELS[puzzle.class]}`,
+        body: `Your hand is in that group in the solve. One action each: ${parts.join(', ')} of its combos. The rule of thumb above is the average over every board of this kind, so the two can differ.`,
       });
     }
   }

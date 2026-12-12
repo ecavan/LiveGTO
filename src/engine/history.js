@@ -36,12 +36,17 @@ export function packDecision(d) {
   };
   if (d.range) out.range = Object.fromEntries(Object.entries(d.range).map(([k, v]) => [k, r3(v)]));
   if (d.chart) out.chart = d.chart;
+  if (d.chartName) out.chartName = d.chartName;
   if (d.notes?.length) out.notes = d.notes;
   if (d.opponents) out.opponents = d.opponents;
   if (d.buckets) out.buckets = d.buckets;
   if (d.heroBucket) out.heroBucket = d.heroBucket;
   if (d.other) out.other = d.other;
   if (d.level) out.level = d.level;
+  // what the coach showed in the hand: the cost of every play and the plan it was graded against
+  if (d.losses) out.losses = d.losses.map(r2);
+  if (d.solid) out.solid = { ...d.solid, share: Object.fromEntries(Object.entries(d.solid.share || {}).map(([k, v]) => [k, r3(v)])) };
+  if (d.first != null) out.first = d.first;
   return out;
 }
 
@@ -128,7 +133,9 @@ export function grade(d) {
   if (d.verdict === 'fine') return 'good';
   // from the loss, not the stored verdict, so hands stored before a rule change grade the same way
   if (isBlunder(d.loss, d.pot)) return 'blunder';
-  return d.loss < 1 && d.loss < 0.1 * Math.max(1, d.pot) ? 'inaccuracy' : 'mistake';
+  // one table, every street and every mode: under 1bb is an inaccuracy, from there a mistake, and a
+  // blunder is 10bb or a quarter of the pot (isBlunder)
+  return d.loss < 1 ? 'inaccuracy' : 'mistake';
 }
 export const GRADES = {
   best: { label: 'Best', glyph: '★', tone: 'text-emerald-300', bg: 'bg-emerald-500/15 border-emerald-500/40' },

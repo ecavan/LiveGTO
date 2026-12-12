@@ -133,15 +133,15 @@ export function evBars(options, { best, fine = [], chosen = -1, tags = null }) {
   const evs = options.map(o => o.ev);
   // measured from the best play, as the verdict is (an overbet shove can show more EV: a model
   // artifact that is never the benchmark, see bestNatural)
-  const mx = options[best] ? options[best].ev : Math.max(...evs), mn = Math.min(...evs, 0);
+  const mx = options[best] ? options[best].ev : Math.max(...evs.filter(Number.isFinite)), mn = Math.min(...evs.filter(Number.isFinite), 0);
   return `<div class="space-y-2">${options.map((o, i) => {
-    const w = Math.max(3, (100 * (Math.min(o.ev, mx) - mn)) / Math.max(0.01, mx - mn));
+    const w = !Number.isFinite(o.ev) ? 3 : Math.max(3, (100 * (Math.min(o.ev, mx) - mn)) / Math.max(0.01, mx - mn));
     const col = i === best ? 'bg-emerald-400' : fine.includes(i) ? 'bg-sky-400' : 'bg-ink-400';
     const loss = Math.max(0, mx - o.ev);
     return `<div class="evrow">
       <div class="truncate ${i === chosen ? 'text-white font-semibold' : 'text-ink-300'}">${i === chosen ? '▸ ' : ''}${esc(optionLabel(o.label))}${tags?.[i] ? `<span class="block text-[10px] font-normal text-ink-400">${esc(tags[i])}</span>` : ''}</div>
       <div class="evbar"><i class="${col}" style="width:${w}%"></i></div>
-      <div class="text-right num text-xs ${i === best ? 'text-emerald-300 font-semibold' : 'text-ink-300'}">${i === best ? 'best' : `−${loss.toFixed(loss >= 10 ? 1 : 2)}`}</div>
+      <div class="text-right num text-xs ${i === best ? 'text-emerald-300 font-semibold' : 'text-ink-300'}">${i === best ? 'best' : !Number.isFinite(o.ev) ? '—' : loss < 0.005 ? 'fine' : `−${loss.toFixed(loss >= 10 ? 1 : 2)}`}</div>
     </div>`;
   }).join('')}</div>`;
 }

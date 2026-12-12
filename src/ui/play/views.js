@@ -112,7 +112,7 @@ export function historyHtml(s, hero, names = null, botName = null) {
     if (e.type === 'allin') a = `all-in ${e.to}`;
     lines.at(-1).acts.push(`<span class="${e.seat === hero ? 'text-ink-100' : 'text-amber-200/90'}">${who} ${a}</span>`);
   }
-  if (!lines.length) return '<div class="text-sm text-ink-400">Blinds 0.5/1 posted. SB folded (0.5 dead).</div>';
+  if (!lines.length) return '<div class="text-sm text-ink-400">Button against big blind. A 0.5bb small blind is in the pot as dead money (as if a third player had folded it), so the pot starts at 1.5bb.</div>';
   return `<div class="space-y-1 text-sm">${lines.map(l => `<div class="flex gap-2 flex-wrap items-baseline">
     <span class="text-ink-400 w-14 shrink-0">${l.head}</span>${l.cards.length ? `<span class="mr-1">${handText(l.cards.map(cardStr))}</span>` : ''}
     <span class="text-ink-300">${l.acts.join(', ')}</span></div>`).join('')}</div>`;
@@ -220,11 +220,8 @@ export function coachCard(d, { weights = null, botName = null, live = false, evN
     const mine = sol?.share && sol.cats ? sol.share[sol.cats[d.chosen]] || 0 : 0;
     // a play the solver also makes, just not often: say so, it is why the cost is small
     const mixed = mine >= 0.1 ? ` The solver does make your play here, ${pct(mine)} of the time, so it is a small one.` : '';
-    // the EV model prefers your play to the plan's: say which one the verdict follows, and why
-    const paper = sol && chosen.ev != null && best.ev != null && chosen.ev > best.ev + 0.05
-      ? ` The pot-odds math alone likes your play (${fmtBB(chosen.ev, { sign: true })} against ${fmtBB(best.ev, { sign: true })}), but it assumes you see every card for free and never pay off later. The plan does not, and the verdict follows the plan.` : '';
-    if (d.preflop) head += verdict(d.verdict, `Off the chart: ${esc(chosen.label)}`, `Chart: <b>${d.chart}</b>. Counted as ${fmtBB(d.loss)} of EV.`);
-    else if (sol) head += verdict(d.verdict, `${word}: ${esc(chosen.label)}, off the plan`, `Plan: <b>${esc(best.label)}</b>. ${planLine} Counted as ${fmtBB(d.loss)} of EV.${mixed}${paper}`);
+    if (d.preflop) head += verdict(d.verdict, `Off the chart: ${esc(chosen.label)}`, `Chart: <b>${d.chart}</b>. Chart penalty: ${fmtBB(d.loss)}.${d.chartName ? ` Graded against ${esc(d.chartName)}.` : ''}`);
+    else if (sol) head += verdict(d.verdict, `${word}: ${esc(chosen.label)}, off the plan`, `Plan: <b>${esc(best.label)}</b>. ${planLine} Plan penalty: ${fmtBB(d.loss)}.${mixed}`);
     else head += verdict(d.verdict, `${word}: ${esc(chosen.label)} costs ${fmtBB(d.loss)}`, `Best: <b>${esc(best.label)}</b>.`);
   }
   if (d.preflop) {
@@ -242,18 +239,22 @@ export function coachCard(d, { weights = null, botName = null, live = false, evN
   // after the flop the list shows what each play is graded to cost (the plan's verdict, sized by
   // the model), not the raw model EVs: those can rank a shove above the plan's fold and read as
   // "all the same" next to a verdict that says otherwise
-  const graded = d.losses && d.losses.length === d.options.length ? d.options.map((o, i) => ({ ...o, ev: -d.losses[i] })) : d.options;
+  // (a hand stored before the costs were kept: the play made shows its stored cost, the plays that
+  // were fine show 0, the rest are not known)
+  const graded = d.losses && d.losses.length === d.options.length ? d.options.map((o, i) => ({ ...o, ev: -d.losses[i] }))
+    : d.verdict === 'best' || d.verdict === 'fine' || d.loss == null ? d.options
+    : d.options.map((o, i) => ({ ...o, ev: i === d.best || (d.fine || []).includes(i) ? 0 : i === d.chosen ? -d.loss : NaN }));
   // one verdict, then the walkthrough; the numbers and the ranges open on request
   const spot = spotOfDecision(d, { botName });
   const numbers = `${d.heroBucket ? `<div class="text-sm text-ink-300">Your hand: <b class="text-amber-200">${esc(bucketName(d.heroBucket))}</b>${d.board?.length ? ` on ${handText(d.board.map(cardStr))}` : ''}</div>` : ''}
-    ${evBars(graded, { best: d.best, fine: d.fine, chosen: d.chosen, tags: sol?.share && sol.cats ? sol.cats.map(c => `solver ${pct(sol.share[c] || 0)}`) : null })}
-    <div class="text-xs text-ink-400">${evNote ?? evNoteFor(d, { botName })}${sol ? ' The verdict is the plan for your kind of hand: a play on it costs nothing, one off it costs what the EV model says, at least a little.' : ''}</div>
+    ${evBars(graded, { best: d.best, fine: d.fine, chosen: d.chosen, tags: sol?.share && sol.cats ? sol.cats.map((c, i) => ((sol.share[c] || 0) >= 0.25 && d.losses?.[i] > 0 ? 'right play, wrong size' : `solver ${pct(sol.share[c] || 0)}`)) : null })}
+    <div class="text-xs text-ink-400">${sol ? `Plan penalties in bb, not EVs. A play on the plan for your kind of hand costs 0. A play off it costs what the EV model says it gives up against the plan's play, and never less than ${fmtBB(Math.max(0.25, 0.05 * (d.pot || 0)))} here (5% of the pot), so an off-plan play the model happens to like still counts a little. The verdict, the penalty above and Review all read these same numbers.` : (evNote ?? evNoteFor(d, { botName }))}</div>
     ${modelNote}
     ${why ? `<div class="space-y-1.5 pt-1 border-t border-ink-700/60">${why}</div>` : ''}`;
   return `<div class="space-y-3">${head}
     ${other}
     ${playoutHtml(spot, { open: (d.verdict === 'mistake' || d.verdict === 'blunder') && window.innerWidth >= 1024 /* in portrait the coach is under the table: keep it one card, the walkthrough a tap away */ })}
-    ${disc('The numbers: what each play is worth', numbers, whyOpen && !spot)}
+    ${disc(sol ? 'The numbers: what each play costs against the plan' : 'The numbers: what each play is worth', numbers, whyOpen && !spot)}
     ${live ? `<details class="disc" data-rangeview><summary>Your range by bucket: a plan for each kind of hand</summary><div class="body"><div class="text-ink-400 text-sm">Working it out…</div></div></details>` : ''}
     ${his ? disc(`His range${d.buckets?.length ? ' by bucket' : ''} · you have ${pct(d.equity)} against it`, his + (weights ? `<div class="pt-2">${weightGrid(weights, d.hole)}</div>` : '')) : ''}
   </div>`;

@@ -14,7 +14,7 @@
 import { ALL_COMBOS, classify, handType, CLASSES } from './hand.js';
 import { menu, legal, act, board, pot, replay, BTN, BB } from './game.js';
 import { villainRange, equities, rangeByClass } from './range.js';
-import { preflopProbs } from './bots.js';
+import { preflopProbs, gaveUpTo } from './bots.js';
 import { policyAll, actionProb } from './agents.js';
 import { probOf } from './policy.js';
 import { equityVsRange } from './equity.js';
@@ -24,6 +24,7 @@ import { plan, bucketOf, composition, bucketsOn, BUCKET_KEYS } from '../buckets.
 import { alpha, requiredEquity } from '../potmath.js';
 import { solidPlan, gradeWithPlan, planSentence, planDetail } from '../solid.js';
 import { HU_BTN_OPEN, RFI_RANGES, FACING_OPEN, comboShare } from '../ranges.js';
+const RANK_CUM = new Map();
 import { BOT_TYPES, streetRole, facingRole } from './bots.js';
 
 const round2 = (x) => Math.round(x * 100) / 100;
@@ -117,7 +118,8 @@ export function coach(s, hero, agentOrId, opts = {}) {
   let losses = options.map(o => round2(Math.max(0, options[best].ev - o.ev)));
   let solid = null;
   // graded against the solver's plan for this bucket (solid.js); the model's EVs size the mistakes
-  const sp = solidPlan({ board: bd, hole: s.holes[hero], facing: L.facing, role: L.facing ? facingRole(s) : streetRole(s, hero), level, villain: level === 2 ? (opts.villain ?? planVillain(agent)) : null });
+  // the last street's bettor checking to you is not in the plan library (see gaveUpTo): the EV model grades it
+  const sp = !L.facing && gaveUpTo(s, hero) ? null : solidPlan({ board: bd, hole: s.holes[hero], facing: L.facing, role: L.facing ? facingRole(s) : streetRole(s, hero), level, villain: level === 2 ? (opts.villain ?? planVillain(agent)) : null });
   const g = sp && gradeWithPlan(options, sp, { myBet, pot: P, facing: L.facing, natural: (i) => options[i].type !== 'allin' || options[i].to - myBet <= 2.5 * P + 1e-9, nominal: Math.max(0.25, 0.05 * P) });
   if (g) {
     best = g.best; fine = g.fine; losses = g.losses;
@@ -158,6 +160,7 @@ export function bestNatural(options, myBet, P) {
 // ------------------------------------------------------------------ preflop
 
 const PCT = Object.fromEntries(PREFLOP_RANK.map(([h, , cum]) => [h, cum]));
+for (const [h, , cum] of PREFLOP_RANK) RANK_CUM.set(h, cum);
 const COMBOS = (k) => (k.length === 2 ? 6 : k.endsWith('s') ? 4 : 12);
 
 /**
@@ -191,15 +194,22 @@ function preflopCoach(s, hero, agent) {
   const raisesSoFar = s.log.filter(e => e.street === 0 && (e.type === 'raise' || e.type === 'allin')).length;
   const btnLimped = hero === BB && raisesSoFar === 0 && L.facing === false;
   let chart;
+  let chartName = 'the solid regular\'s preflop ranges';
   if (hero === BTN && raisesSoFar === 0) {
-    chart = HU_BTN_OPEN.has(key) ? 'raise' : 'fold';
-    notes.push(`The button opens about half of all hands against the big blind alone: ${key} is ${chart === 'raise' ? 'in' : 'out'}.`);
+    // Button against the big blind alone, 1.5bb of dead money: a wide open, about 70% of hands by
+    // the same preflop ranking the bots open by (so the coach and the Pro in Watch agree), and
+    // never tighter than the written button range.
+    chart = HU_BTN_OPEN.has(key) || (RANK_CUM.get(key) ?? 1) <= 0.7 ? 'raise' : 'fold';
+    chartName = 'the heads-up button chart (about 70% of hands)';
+    notes.push(`The button opens about 70% of hands against the big blind alone: ${key} is ${chart === 'raise' ? 'in' : 'out'}.`);
   } else if (btnLimped) {
     chart = RFI_RANGES.CO.has(key) ? 'raise' : 'check';
+    chartName = 'the cutoff opening chart (The Course)';
     notes.push(`He limped: raise the hands you would open from the cutoff, check the rest. ${key} is ${chart === 'raise' ? 'a raise' : 'a check'}.`);
   } else if (hero === BB && raisesSoFar === 1 && L.facing) {
     const bb = FACING_OPEN['BB|BTN'];
     chart = bb.raise.has(key) ? 'raise' : bb.call.has(key) ? 'call' : 'fold';
+    chartName = 'the big blind against a button open (The Course)';
     notes.push(`Big blind against a button open (The Course): 3-bet ${Math.round(100 * comboShare(bb.raise))}% of hands, call another ${Math.round(100 * comboShare(bb.call))}%. ${key}: ${chart}.`);
   } else {
     // the chart never folds when checking is free
@@ -292,7 +302,7 @@ function preflopCoach(s, hero, agent) {
   const best = m.findIndex(o => kind(o) === chart);
   return {
     street: 0,
-    preflop: true,
+    preflop: true, chartName,
     chart,
     options,
     best: best >= 0 ? best : 0,
