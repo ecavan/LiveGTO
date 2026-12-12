@@ -70,8 +70,9 @@ function draw(container) {
   if (st.mode === 'drill') {
     const q = st.q;
     const has = st.answered != null;
-    const labels = q.kind === 'rfi' ? [['raise', 'Raise'], ['fold', 'Fold']]
-      : q.call.size ? [['raise', '3-bet'], ['call', 'Call'], ['fold', 'Fold']] : [['raise', '3-bet'], ['fold', 'Fold']];
+    // the same order, and so the same number keys, as the table: fold, call, raise
+    const labels = q.kind === 'rfi' ? [['fold', 'Fold'], ['raise', 'Raise']]
+      : q.call.size ? [['fold', 'Fold'], ['call', 'Call'], ['raise', '3-bet']] : [['fold', 'Fold'], ['raise', '3-bet']];
     const situation = q.kind === 'rfi' ? `Folded to you in the <b>${q.hero}</b>.` : `<b>${q.opener}</b> opens to 3bb. You are in the <b>${q.hero}</b>.`;
     const share = Math.round(100 * (comboShare(q.raise) + comboShare(q.call)));
     main = `<div class="panel panel-pad space-y-5">

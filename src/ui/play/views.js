@@ -7,6 +7,7 @@ import { evaluate, category, cardStr, ALL_COMBOS, handType } from '../../engine/
 import { AGENTS, eloOf, readOfYou } from '../../engine/hu/agents.js';
 import { MIN_RATED } from '../../engine/hu/session.js';
 import { pct } from '../../engine/potmath.js';
+import { grade, GRADES } from '../../engine/history.js';
 import { spotOfDecision, playoutHtml } from '../playout.js';
 import { bucketPlanHtml, bucketBarsHtml, bucketName } from '../buckets.js';
 import { optionLabel,
@@ -40,11 +41,12 @@ export function handName(hole, bd) {
 /** The table for the live hand. */
 const byRank = (h) => [...h].sort((a, b) => (b >> 2) - (a >> 2));
 
-export function liveTable(sess, { thinking = false } = {}) {
+export function liveTable(sess, { thinking = false, holdBoard = null } = {}) {
   const s = sess.s;
   const hero = sess.hero, vil = 1 - hero;
   const a = AGENTS[sess.botId];
-  const bd = s.done ? s.runout.slice(0, s.result?.showdown ? 5 : board(s).length) : board(s);
+  // holdBoard: while the coach has stopped the hand on your last decision, the next street's card waits
+  const bd = s.done ? s.runout.slice(0, s.result?.showdown ? 5 : board(s).length) : holdBoard != null ? board(s).slice(0, holdBoard) : board(s);
   const reveal = s.done && s.result.showdown;
   const inPot = s.done ? pot(s) : pot(s) - s.streetBet[0] - s.streetBet[1];
   return pokerTable({
@@ -212,9 +214,19 @@ export function coachCard(d, { weights = null, botName = null, live = false, evN
   const planLine = sol ? esc(maskType(sol.text, hideType)) : '';
   if (d.verdict === 'best') head += verdict('best', `Best move: ${esc(chosen.label)}`, planLine);
   else if (d.verdict === 'fine') head += verdict('fine', `Good: ${esc(chosen.label)}`, d.preflop ? `On the chart too. The coach's pick: ${esc(best.label)}.` : sol ? `On the plan too; the first play there is ${esc(best.label)}. ${planLine}` : d.loss >= 0.05 ? `Best was ${esc(best.label)}, within ${fmtBB(d.loss)}.` : `Best was ${esc(best.label)}; the difference is tiny.`);
-  else if (d.preflop) head += verdict(d.verdict, `Off the chart: ${esc(chosen.label)}`, `Chart: <b>${d.chart}</b>. Counted as ${fmtBB(d.loss)} of EV.`);
-  else if (sol) head += verdict(d.verdict, `${d.verdict === 'blunder' ? 'Blunder' : 'Mistake'}: ${esc(chosen.label)}, off the plan`, `Plan: <b>${esc(best.label)}</b>. ${planLine} Counted as ${fmtBB(d.loss)} of EV.`);
-  else head += verdict(d.verdict, `${d.verdict === 'blunder' ? 'Blunder' : 'Mistake'}: ${esc(chosen.label)} costs ${fmtBB(d.loss)}`, `Best: <b>${esc(best.label)}</b>.`);
+  else {
+    // the same word and the same number as Review gives this decision (history.js grade)
+    const word = GRADES[grade(d)].label;
+    const mine = sol?.share && sol.cats ? sol.share[sol.cats[d.chosen]] || 0 : 0;
+    // a play the solver also makes, just not often: say so, it is why the cost is small
+    const mixed = mine >= 0.1 ? ` The solver does make your play here, ${pct(mine)} of the time, so it is a small one.` : '';
+    // the EV model prefers your play to the plan's: say which one the verdict follows, and why
+    const paper = sol && chosen.ev != null && best.ev != null && chosen.ev > best.ev + 0.05
+      ? ` The pot-odds math alone likes your play (${fmtBB(chosen.ev, { sign: true })} against ${fmtBB(best.ev, { sign: true })}), but it assumes you see every card for free and never pay off later. The plan does not, and the verdict follows the plan.` : '';
+    if (d.preflop) head += verdict(d.verdict, `Off the chart: ${esc(chosen.label)}`, `Chart: <b>${d.chart}</b>. Counted as ${fmtBB(d.loss)} of EV.`);
+    else if (sol) head += verdict(d.verdict, `${word}: ${esc(chosen.label)}, off the plan`, `Plan: <b>${esc(best.label)}</b>. ${planLine} Counted as ${fmtBB(d.loss)} of EV.${mixed}${paper}`);
+    else head += verdict(d.verdict, `${word}: ${esc(chosen.label)} costs ${fmtBB(d.loss)}`, `Best: <b>${esc(best.label)}</b>.`);
+  }
   if (d.preflop) {
     return `<div class="space-y-3">${head}
       ${disc('Why', `<div class="space-y-1.5">${(d.notes || []).map(n => `<p>${n}</p>`).join('')}</div>`, whyOpen)}</div>`;
@@ -234,7 +246,7 @@ export function coachCard(d, { weights = null, botName = null, live = false, evN
   // one verdict, then the walkthrough; the numbers and the ranges open on request
   const spot = spotOfDecision(d, { botName });
   const numbers = `${d.heroBucket ? `<div class="text-sm text-ink-300">Your hand: <b class="text-amber-200">${esc(bucketName(d.heroBucket))}</b>${d.board?.length ? ` on ${handText(d.board.map(cardStr))}` : ''}</div>` : ''}
-    ${evBars(graded, { best: d.best, fine: d.fine, chosen: d.chosen })}
+    ${evBars(graded, { best: d.best, fine: d.fine, chosen: d.chosen, tags: sol?.share && sol.cats ? sol.cats.map(c => `solver ${pct(sol.share[c] || 0)}`) : null })}
     <div class="text-xs text-ink-400">${evNote ?? evNoteFor(d, { botName })}${sol ? ' The verdict is the plan for your kind of hand: a play on it costs nothing, one off it costs what the EV model says, at least a little.' : ''}</div>
     ${modelNote}
     ${why ? `<div class="space-y-1.5 pt-1 border-t border-ink-700/60">${why}</div>` : ''}`;
@@ -253,6 +265,8 @@ export function sessionPanel(sess, sum) {
   const a = AGENTS[sess.botId];
   const read = readOfYou(sess.agent);
   const tone = (x) => (x > 0 ? 'text-emerald-300' : x < 0 ? 'text-rose-300' : '');
+  // counts the hand in progress too, so the tile moves with the coach's verdict
+  const evNow = sum.evLost + (sess.hands.at(-1)?.decisions === sess.decisions ? 0 : (sess.decisions || []).reduce((x, d) => x + (d.loss || 0), 0));
   return `<div class="panel panel-pad space-y-3">
     <div class="flex items-start gap-3">
       <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-300 flex items-center justify-center">${icon('bot', 'w-6 h-6')}</div>
@@ -264,7 +278,7 @@ export function sessionPanel(sess, sum) {
     ${read ? `<div class="text-xs rounded-lg bg-ink-850 border border-ink-700 px-3 py-2 text-ink-200">He reads you as <b class="text-amber-200">${read.name}</b> (${pct(read.p)})${read.adapt < 0.999 ? ` and has shifted ${pct(read.adapt)} of his play to exploit it` : ''}.</div>` : ''}
     <div class="grid grid-cols-3 gap-2">
       ${stat('Hands', `${sum.hands}${sess.length ? `<span class="text-ink-400 text-base">/${sess.length}</span>` : ''}`)}
-      ${stat('EV lost', sum.evLost >= 0.05 ? sum.evLost.toFixed(1) : '0', 'bb, by your decisions', sum.evLost > 0 ? 'text-rose-300' : '')}
+      ${stat('EV lost', evNow >= 0.005 ? fmtBB(evNow).replace('bb', '') : '0', 'bb, by your decisions', evNow > 0 ? 'text-rose-300' : '')}
       ${stat('Rating', sum.rating ? ratingText(sum.rating, sum.ratingSe, 'text-base') : '—', sum.rating ? `${sum.edge >= 0 ? '+' : ''}${Math.round(sum.edge)}bb/100 vs him on your cards` : `after ${MIN_RATED} hands`)}
     </div>
     <div class="grid grid-cols-2 gap-2">

@@ -143,14 +143,31 @@ function outsOf(hole, bd) {
   const cur = category(evaluate([...hole, ...bd]));
   if (cur >= CAT.STRAIGHT) return null;
   const dead = new Set([...hole, ...bd]);
-  let n = 0;
+  const outs = [];
   for (let c = 0; c < 52; c++) {
     if (dead.has(c)) continue;
     const v = category(evaluate([...hole, ...bd, c]));
     const b = category(evaluate([...bd, c]));
-    if (v >= CAT.STRAIGHT && b < CAT.STRAIGHT) n++;
+    if (v >= CAT.STRAIGHT && b < CAT.STRAIGHT) outs.push(c);
   }
-  return n;
+  return outs;
+}
+/** The outs in words: "any heart (9) and the 9♠ 9♦ 9♣". */
+function outsText(outs) {
+  const SUIT = ['club', 'diamond', 'heart', 'spade'], SYM = ['♣', '♦', '♥', '♠'], RK = '23456789TJQKA';
+  const bySuit = [0, 1, 2, 3].map(x => outs.filter(c => (c & 3) === x));
+  const fl = bySuit.findIndex(a => a.length >= 7); // a flush draw: nine of one suit
+  const rest = outs.filter(c => fl < 0 || (c & 3) !== fl);
+  const byRank = {};
+  for (const c of rest) (byRank[c >> 2] ||= []).push(c);
+  const parts = [];
+  if (fl >= 0) parts.push(`any ${SUIT[fl]} (${bySuit[fl].length})`);
+  for (const r of Object.keys(byRank).map(Number).sort((a, b) => b - a)) {
+    const cs = byRank[r];
+    const nm = RK[r] === 'T' ? '10' : RK[r];
+    parts.push(cs.length === 4 ? `any ${nm} (4)` : cs.map(c => `${nm}${SYM[c & 3]}`).join(' '));
+  }
+  return parts.join(', ');
 }
 
 function outsQ(rand) {
@@ -158,14 +175,15 @@ function outsQ(rand) {
     const hole = deal(rand, 2);
     const bd = deal(rand, 3, hole);
     if (category(evaluate([...hole, ...bd])) >= CAT.PAIR) continue;
-    const n = outsOf(hole, bd);
+    const list = outsOf(hole, bd);
+    const n = list?.length;
     if (!n || n < 4) continue;
     const r = mc(rand, String(n), [String(n + 2), String(Math.max(2, n - 2)), String(n + 4), String(n - 1)]);
     return {
       prompt: `You hold these cards on this flop. How many clean outs to a straight or flush?`,
       hole, board: bd,
       ...r,
-      explain: `<b>${n} outs</b>. Flush draw 9, open-ended 8, gutshot 4, both a flush draw and an open-ender 15 (the overlap counts once).`,
+      explain: `<b>${n} outs</b>: ${outsText(list)}. As a guide: flush draw 9, open-ended 8, gutshot 4, both a flush draw and an open-ender 15 (the overlap counts once).`,
     };
   }
   return potOdds(rand);

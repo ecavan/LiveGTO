@@ -378,3 +378,11 @@
   .sheet-handle.v-best .t { color: #34d399; } .sheet-handle.v-fine .t { color: #38bdf8; } .sheet-handle.v-mistake .t, .sheet-handle.v-blunder .t { color: #fb7185; }
   .page.has-sheet { padding-bottom: 96px; }
 }
+
+/* the sheet's handle only exists for the sheet: after a resize to a wide layout it must not show */
+@media (min-width: 1024px) { .sheet-handle { display: none; } }
+/* under 768px the tab bar is at the bottom: the sheet sits on top of it, not behind it */
+@media (max-width: 767px) {
+  .coach-sheet { bottom: calc(64px + env(safe-area-inset-bottom)); max-height: 62vh; }
+  .page.has-sheet { padding-bottom: 170px; }
+}

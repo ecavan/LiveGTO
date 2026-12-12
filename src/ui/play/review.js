@@ -98,7 +98,7 @@ function insights(hands, sessions) {
   const bigHtml = big.length ? big.map(({ h, d }) => `<a href="#review/h/${h.id}/${d.at + 1}" class="flex items-center gap-2 text-sm rounded-lg bg-ink-850 border border-ink-700 px-3 py-2 hover:border-ink-500">
       ${glyph(d)}<span>${handText(byRank(d.hole).map(cardStr))}</span><span class="text-ink-400 whitespace-nowrap">${d.board.length ? 'on ' + handText(d.board.map(cardStr)) : STREET[d.street]}</span>
       <span class="truncate text-ink-300">· ${esc(optionLabel(d.options[d.chosen].label))} <span class="text-ink-500">(best: ${esc(optionLabel(d.options[d.best].label))})</span></span>
-      <span class="ml-auto text-rose-300 text-xs font-semibold num">−${d.loss.toFixed(1)}</span></a>`).join('')
+      <span class="ml-auto text-rose-300 text-xs font-semibold num">−${fmtBB(d.loss).replace('bb', '')}</span></a>`).join('')
     : '<p class="text-sm text-ink-400">No real mistakes yet.</p>';
 
   const summary = ws ? `You lose the most EV on the <b class="text-white">${ws.n.toLowerCase()}</b> (${fmtBB(lost(ws.list))} over ${ws.list.length} decisions).`
@@ -142,7 +142,7 @@ function home(container, page = '') {
      <div class="space-y-1.5 pt-1">${l.examples.map(e => `<a href="#review/h/${e.id}/${e.at + 1}" class="flex items-center gap-2 text-sm rounded-lg bg-ink-850 border border-ink-700 px-3 py-2 hover:border-ink-500">
        <span>${handText(byRank(e.hole).map(cardStr))}</span><span class="text-ink-400">${e.board.length ? 'on ' + handText(e.board.map(cardStr)) : STREET[e.street]}</span>
        <span class="truncate text-ink-300">· ${esc(e.label)} <span class="text-ink-500">(best: ${esc(e.best)})</span></span>
-       <span class="ml-auto text-rose-300 text-xs font-semibold num">−${e.loss.toFixed(1)}</span></a>`).join('')}</div>`)).join('')
+       <span class="ml-auto text-rose-300 text-xs font-semibold num">−${fmtBB(e.loss).replace('bb', '')}</span></a>`).join('')}</div>`)).join('')
     : '<p class="text-sm text-ink-400">No leaks found yet. Play more hands.</p>';
 
   const header = (title, sub, tab) => `<div class="flex items-end justify-between gap-4 flex-wrap">
@@ -278,7 +278,7 @@ function sessionView(container, sid) {
           ${glyph(d)}<span class="text-xs text-ink-400 w-14">Hand ${h.no}</span>
           <span class="text-sm">${handText(byRank(d.hole).map(cardStr))}</span>
           <span class="text-sm text-ink-400 truncate">${d.board.length ? handText(d.board.map(cardStr)) : 'preflop'}</span>
-          <span class="ml-auto text-xs text-rose-300 num">−${d.loss.toFixed(1)}bb</span>${icon('next', 'w-4 h-4 text-ink-400')}</a>`).join('')
+          <span class="ml-auto text-xs text-rose-300 num">−${fmtBB(d.loss)}</span>${icon('next', 'w-4 h-4 text-ink-400')}</a>`).join('')
           : '<p class="text-sm text-ink-400">No mistakes this session. Clean.</p>'}
       </div>
       <div class="space-y-2"><div class="h-sec">Every hand</div>

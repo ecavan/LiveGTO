@@ -165,7 +165,7 @@ function setup(container) {
       ${bots.map(id => {
         const a = AGENTS[id];
         const on = id === st.bot;
-        return `<button data-bot="${id}" class="text-left panel panel-pad transition hover:border-ink-500 ${on ? 'ring-2 ring-emerald-400/80 border-emerald-500/40' : ''}">
+        return `<button data-bot="${id}" class="text-left panel panel-pad transition hover:border-ink-500 ${on ? 'ring-2 ring-emerald-400 border-emerald-500/60 bg-emerald-500/10' : ''}">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2"><span class="text-lg font-semibold text-white">${a.name}</span>
               ${a.kind === 'thinker' ? '<span class="tag text-violet-200 border-violet-500/40 bg-violet-500/10">thinks</span>' : ''}</div>
@@ -177,7 +177,7 @@ function setup(container) {
         </button>`;
       }).join('')}
     </div>
-    <div class="panel panel-pad space-y-2"><div class="h-sec">Graded at</div>${levelSwitch()}</div>
+    <div class="panel panel-pad space-y-2"><div class="h-sec">The coach grades you at</div>${levelSwitch()}</div>
     <div class="panel panel-pad grid md:grid-cols-3 gap-5">
       <div class="space-y-2"><div class="h-sec">Coach</div>
         ${seg('coach', [{ v: 'decision', label: 'Every decision' }, { v: 'hand', label: 'After each hand' }, { v: 'off', label: 'Session review only' }], st.coach)}
@@ -261,14 +261,14 @@ function table(container) {
     <div class="flex items-center justify-between mb-3 gap-3">
       <div class="flex items-center gap-2 text-sm text-ink-300">
         <span class="font-semibold text-white">Hand ${sess.handNo}${sess.length ? ` / ${sess.length}` : ''}</span>
-        <span>·</span><span>${sess.stack ?? 100}bb</span>
+        <span>·</span><span>${sess.stack ?? 100}bb stacks</span>
         <span>·</span><span>${sess.coachMode === 'decision' ? 'Coach on' : sess.coachMode === 'hand' ? 'Coach after hands' : 'Coach off'}</span>
       </div>
       <a href="#play/new" class="btn btn-quiet text-sm">${icon('back', 'w-4 h-4')} Opponents</a>
     </div>
     <div class="grid lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] gap-5 lg:grid-flow-dense items-start">
       <div class="space-y-4 min-w-0">
-        ${liveTable(sess, { thinking: botTurn })}
+        ${liveTable(sess, { thinking: botTurn, holdBoard: ui.paused && ui.last?.board ? ui.last.board.length : null })}
         <div id="controls">${controls}</div>
       </div>
       <div class="study-side space-y-4 lg:col-start-2 lg:row-start-1 lg:row-span-2">

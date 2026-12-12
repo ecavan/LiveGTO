@@ -229,10 +229,10 @@ function tableHtml(r, view) {
 }
 
 function lineHtml(r, view) {
-  const street = r.street === 'turn' ? 'Turn' : 'River';
+  const street = { flop: 'Flop', turn: 'Turn', river: 'River' }[r.street] ?? 'Now';
   return `<div class="text-sm space-y-1">
     <div class="flex gap-2"><span class="text-ink-400 w-16 shrink-0">Preflop</span><span class="text-ink-200">${esc(r.history.preflop)}</span></div>
-    <div class="flex gap-2"><span class="text-ink-400 w-16 shrink-0">Before</span><span class="text-ink-200">${esc(view.prior.join(', '))}</span></div>
+    ${view.prior?.length ? `<div class="flex gap-2"><span class="text-ink-400 w-16 shrink-0">Before</span><span class="text-ink-200">${esc(view.prior.join(', '))}</span></div>` : ''}
     <div class="flex gap-2"><span class="text-ink-400 w-16 shrink-0">${street}</span><span class="text-ink-200">${esc(r.history.street.join(', ') || '—')}</span></div>
     <div class="flex gap-2 flex-wrap text-xs text-ink-400 pt-1"><span>Flop: ${textureLabel(flopTexture(view.board))}</span>${boardTags(view.board).map(t => `<span class="tag">${t}</span>`).join('')}</div>
   </div>`;

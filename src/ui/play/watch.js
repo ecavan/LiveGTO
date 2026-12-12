@@ -81,9 +81,9 @@ function table(s = m.s) {
 }
 
 function explain(d) {
-  if (!d) return `<div class="text-sm text-ink-400">Press play, or step through one decision at a time.</div>`;
+  if (!d) return `<div class="text-sm text-ink-400">${st.running ? 'Dealing…' : 'Press play, or step through one decision at a time.'}</div>`;
   const head = `<div class="flex items-baseline justify-between gap-2"><div class="text-lg font-semibold text-white">${esc(d.who)}: ${esc(d.action)}</div>
-    <div class="text-xs text-ink-400">${STREET[d.street]} · pot ${fmtBB(d.pot)}${d.toCall > 0 ? ` · ${fmtBB(d.toCall)} to call` : ''}</div></div>
+    <div class="text-xs text-ink-400">${STREET[d.street]} · ${fmtBB(d.pot)} with the bets${d.toCall > 0 ? ` · ${fmtBB(d.toCall)} to call` : ''}</div></div>
     <div class="text-sm text-ink-300">${handText(d.hole)}${d.cls ? ` · ${CLASS[d.cls]}` : ` · ${d.handType}`}</div>`;
   const rows = d.probs.slice().sort((a, b) => (b.ev ?? b.p) - (a.ev ?? a.p)).map(o => {
     const chosen = o.label === d.action;
@@ -149,7 +149,7 @@ function draw(container) {
           ${summaryHtml()}
         </div>
       </div>
-      <div class="panel panel-pad min-w-0">${historyHtml(m.s, -1, [agentAt(m, 0).name, agentAt(m, 1).name])}</div>
+      <div class="panel panel-pad min-w-0">${historyHtml(view, -1, [agentAt(m, 0).name, agentAt(m, 1).name])}</div>
     </div>
   </div>`;
   fitSide(container);
@@ -231,7 +231,7 @@ function kinds(d) {
 function quiz() {
   const { d, pick } = pending;
   const ks = kinds(d), top = ks.slice().sort((x, y) => y.p - x.p)[0];
-  const hand = `<div class="text-sm text-ink-300">${handText(d.hole)}${d.cls ? ` · ${CLASS[d.cls]}` : ` · ${d.handType}`} · ${STREET[d.street]} · pot ${fmtBB(d.pot)}${d.toCall > 0 ? ` · ${fmtBB(d.toCall)} to call` : ''}</div>`;
+  const hand = `<div class="text-sm text-ink-300">${handText(d.hole)}${d.cls ? ` · ${CLASS[d.cls]}` : ` · ${d.handType}`} · ${STREET[d.street]} · ${fmtBB(d.pot)} out there with the bets${d.toCall > 0 ? ` · ${fmtBB(d.toCall)} to call` : ''}</div>`;
   if (pick == null) {
     return `<div class="space-y-3"><div class="text-lg font-semibold text-white">What does ${esc(d.who)} do?</div>${hand}
       <div class="grid gap-2" style="grid-template-columns:repeat(${ks.length},minmax(0,1fr))">${ks.map(o => `<button class="btn btn-lg" data-guess="${o.k}">${o.k}</button>`).join('')}</div>

@@ -80,7 +80,13 @@ export function actCategory(o, { myBet, pot, facing }) {
  * has nothing for it. `villain`: the profile id of the one opponent (Level 2), or null. Pass `bucket`
  * instead of `hole` for a whole class of hands.
  */
-export function solidPlan({ board, hole = null, bucket = null, facing, role = null, level = 1, villain = null, opponents = 1 }) {
+export function solidPlan(args) {
+  const p = solidPlan0(args);
+  // three of a rank on the flop is filed with the paired boards, but must not be called one
+  if (p && new Set(args.board.slice(0, 3).map(c => c >> 2)).size === 1) p.trips = true;
+  return p;
+}
+function solidPlan0({ board, hole = null, bucket = null, facing, role = null, level = 1, villain = null, opponents = 1 }) {
   if (!board?.length) return null;
   bucket ??= bucketOf(hole, board);
   const kind = boardKind(board);
@@ -191,7 +197,7 @@ const CAT_DOES = { fold: 'folds', check: 'checks', call: 'calls', 'bet small': '
 export function planWhere(plan) {
   if (!plan) return '';
   const role = roleName(plan);
-  const where = plan.source === 'multiway' ? 'multiway' : `on ${KIND_NAME[plan.kind] || plan.kind}${role ? `, ${role}` : ''}`;
+  const where = plan.source === 'multiway' ? 'multiway' : `on ${plan.trips ? 'a board with three of a kind' : KIND_NAME[plan.kind] || plan.kind}${role ? `, ${role}` : ''}`;
   return `${BUCKET[plan.bucket]?.name || plan.bucket} ${where}`;
 }
 
@@ -227,5 +233,6 @@ export function planDetail(plan, share) {
   if (!plan) return '';
   const parts = Object.entries(share).sort((a, b) => b[1] - a[1]).filter(([, v]) => v >= 0.05).map(([k, v]) => `${CAT_DOES[k] || k} ${Math.round(100 * v)}%`);
   const who = plan.source === 'gto' ? 'the solver' : plan.source === 'multiway' ? 'the multiway plan' : plan.source === 'donk' || plan.source === 'vs_raise' ? 'the rule' : `the solver against a ${cap(plan.source)}`;
-  return `${who} ${parts.join(', ')} with ${BUCKET[plan.bucket]?.name?.toLowerCase() || plan.bucket} here.`;
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0];
+  return `with ${BUCKET[plan.bucket]?.name?.toLowerCase() || plan.bucket} in this spot, ${who} ${list}.`;
 }

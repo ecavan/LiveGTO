@@ -2,6 +2,7 @@
  * Bucket views: your range as a handful of kinds of hand, each with one plan, and his range the
  * same way. Used by the Play coach, the puzzles and the Buckets drill.
  */
+import { settings } from '../store.js';
 import { esc, optionLabel } from './kit.js';
 import { pct } from '../engine/potmath.js';
 import { BUCKET, BUCKETS, BUCKET_PLAN, boardLine, bucketOf, bucketWhy, boardKind, BOARD_KINDS } from '../engine/buckets.js';
@@ -132,7 +133,8 @@ export function bucketStepHtml(g, { multiway = false, stats = null, facing = fal
     </div>`;
   }
   const B = BUCKET[g.key];
-  const acc = stats?.buckets?.n ? ` · ${stats.buckets.right}/${stats.buckets.n} buckets right` : '';
+  // only while the hand-first step is on (Settings): otherwise a count from long ago just sits there
+  const acc = stats?.buckets?.n && settings().bucketStep === true ? ` · ${stats.buckets.right}/${stats.buckets.n} buckets right` : '';
   const head = g.skipped ? `<span class="text-ink-300">Your hand:</span>`
     : g.right ? `<span class="text-emerald-300 font-semibold">Right.</span>`
       : `<span class="text-rose-300 font-semibold">You said ${esc(BUCKET[g.pick]?.name ?? g.pick)}.</span> <span class="text-ink-300">It's</span>`;

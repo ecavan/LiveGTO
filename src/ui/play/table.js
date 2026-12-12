@@ -53,14 +53,14 @@ function setup(container) {
       ${playTabs('table')}
     </div>
     <div class="grid sm:grid-cols-3 gap-3">
-      ${Object.entries(LEVELS).map(([k, L]) => `<button data-level="${k}" class="text-left panel panel-pad transition hover:border-ink-500 ${k === level ? 'ring-2 ring-emerald-400/80 border-emerald-500/40' : ''}">
+      ${Object.entries(LEVELS).map(([k, L]) => `<button data-level="${k}" class="text-left panel panel-pad transition hover:border-ink-500 ${k === level ? 'ring-2 ring-emerald-400 border-emerald-500/60 bg-emerald-500/10' : ''}">
         <div class="flex items-center justify-between"><span class="text-lg font-semibold text-white">${L.name}</span>
           <span class="flex gap-1">${[0, 1, 2].map(j => `<i class="inline-block w-2 h-2 rounded-full ${j <= ['easy', 'medium', 'hard'].indexOf(k) ? 'bg-amber-300' : 'bg-ink-600'}"></i>`).join('')}</span></div>
         <p class="text-sm text-ink-300 mt-2 leading-snug">${L.blurb}</p>
         <p class="text-xs text-ink-400 mt-2">${{ easy: 'A solid reg wins about 20bb/100 here.', medium: 'A solid reg wins about 15bb/100 here.', hard: 'A solid reg barely beats this table: under 5bb/100.' }[k]}</p>
       </button>`).join('')}
     </div>
-    <div class="panel panel-pad space-y-2"><div class="h-sec">Graded at</div>${levelSwitch()}</div>
+    <div class="panel panel-pad space-y-2"><div class="h-sec">The coach grades you at</div>${levelSwitch()}</div>
     <div class="panel panel-pad grid md:grid-cols-2 lg:grid-cols-4 gap-5">
       <div class="space-y-2"><div class="h-sec">Players</div>
         ${seg('size', [{ v: 4, label: '4' }, { v: 5, label: '5' }, { v: 6, label: '6-max' }], size)}</div>
@@ -139,7 +139,8 @@ function tableHtml(thinking) {
       tagTone: winner ? 't-win' : a?.tone,
     };
   });
-  const bd = s.done ? s.runout.slice(0, s.result.showdown ? 5 : board(s).length) : board(s);
+  // while the coach has stopped the hand on your last decision, the next street's card waits
+  const bd = s.done ? s.runout.slice(0, s.result.showdown ? 5 : board(s).length) : ui.paused && ui.last?.board ? board(s).slice(0, ui.last.board.length) : board(s);
   return ringTable({
     seats, board: bd,
     pot: s.done ? potShown(s) : pot(s) - s.streetBet.reduce((x, y) => x + y, 0),
@@ -165,7 +166,7 @@ function historyHtml() {
   if (!lines.length) return `<div class="text-sm text-ink-400">Blinds 0.5/1. ${t.arrivals.join(' ')}</div>`;
   return `<div class="space-y-1 text-sm">${t.arrivals.length ? `<div class="text-xs text-ink-400">${esc(t.arrivals.join(' '))}</div>` : ''}${lines.map(l => `<div class="flex gap-2 flex-wrap items-baseline">
     <span class="text-ink-400 w-14 shrink-0">${l.head}</span>${l.cards.length ? `<span class="mr-1">${handText(l.cards.map(cardStr))}</span>` : ''}
-    <span class="text-ink-300">${l.acts.join(', ') || '<span class="text-ink-500">everyone else folds</span>'}</span></div>`).join('')}</div>`;
+    <span class="text-ink-300">${l.acts.join(', ') || `<span class="text-ink-500">${l !== lines.at(-1) || t.s.done ? 'everyone else folds' : t.s.toAct === HERO ? (t.s.street === 0 ? 'folded to you' : 'you are first to act') : 'to act…'}</span>`}</span></div>`).join('')}</div>`;
 }
 
 function sessionPanel() {
@@ -176,16 +177,18 @@ function sessionPanel() {
     ? (st.vpip / st.hands < 0.18 ? 'They see you as tight: expect more steals of your blinds.' : st.pfr / st.hands > 0.28 ? 'They see you as aggressive: they will call your raises lighter.' : 'They see you as a solid player.')
     : 'They are still sizing you up.';
   const learners = t.players.filter(Boolean).map(p => adjustment(p, st)).reduce((a, b) => Math.max(a, b), 0);
+  const evNow = sum.evLost + (t.hands.at(-1)?.decisions === t.decisions ? 0 : (t.decisions || []).reduce((x, d) => x + (d.loss || 0), 0));
   return `<div class="panel panel-pad space-y-3">
     <div class="grid grid-cols-3 gap-2">
       ${stat('Hands', sum.hands, '', '!text-xl')}
       ${stat('Result', `<span class="${tone(sum.net)}">${fmtBB(Math.abs(sum.net) >= 10 ? Math.round(sum.net) : sum.net, { sign: true })}</span>`, '', '!text-xl')}
-      ${stat('EV lost', sum.evLost >= 0.05 ? sum.evLost.toFixed(1) : '0', `bb · ${pct(sum.accuracy)} good`, sum.evLost >= 0.05 ? '!text-xl text-rose-300' : '!text-xl')}
+      ${stat('EV lost', evNow >= 0.005 ? fmtBB(evNow).replace('bb', '') : '0', `bb · ${pct(sum.accuracy)} good`, evNow >= 0.05 ? '!text-xl text-rose-300' : '!text-xl')}
     </div>
     <div class="text-xs text-ink-300">You: VPIP <b class="text-white">${pct(sum.vpip)}</b> · PFR <b class="text-white">${pct(sum.pfr)}</b>. ${read}${learners > 0.05 ? ` The sharpest player has adjusted ${pct(learners)} to you.` : ''}</div>
     ${disc('Who is at the table', `<div class="space-y-1.5">${t.players.map((p, i) => (p ? `<div class="flex justify-between gap-2 text-sm"><span class="text-white">${esc(p.name)}</span>
       <span class="text-ink-300 text-right">${ui.reveal ? `${styleLabel(p)} <span class="text-ink-500">·</span> ` : ''}VPIP/PFR ${hudLine(p)}</span></div>` : '')).join('')}
-      <button id="reveal" class="btn btn-quiet !px-0 text-sm">${ui.reveal ? 'Hide styles' : 'Reveal their styles'}</button></div>`)}
+      <button id="reveal" class="btn btn-quiet !px-0 text-sm">${ui.reveal ? 'Hide styles' : 'Reveal their styles'}</button>
+      ${ui.reveal ? `<div class="text-xs text-ink-400 space-y-0.5 pt-1 border-t border-ink-700/60">${[...new Set(t.players.filter(Boolean).flatMap(p => Object.keys(p.mix)))].map(k => `<div><b class="text-ink-200">${esc(ARCHETYPES[k].name)}</b>: ${esc(ARCHETYPES[k].blurb)}</div>`).join('')}</div>` : ''}</div>`)}
   </div>`;
 }
 
@@ -367,7 +370,7 @@ function review(container) {
     </div>
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
       ${stat('Decisions', pct(sum.accuracy), `${sum.blunders} blunders · ${sum.mistakes} mistakes`)}
-      ${stat('EV lost', `${sum.evLost.toFixed(1)}bb`, `${Math.round(sum.lossPer100)}bb/100`, 'text-rose-200')}
+      ${stat('EV lost', fmtBB(sum.evLost), `${Math.round(sum.lossPer100)}bb/100`, 'text-rose-200')}
       ${stat('Result', `<span class="${tone(sum.net)}">${fmtBB(sum.net, { sign: true })}</span>`, `${sum.hands} hands · ${fmtBB(Math.round(sum.bbPer100), { sign: true })}/100`)}
       ${stat('Your style', `${pct(sum.vpip)} / ${pct(sum.pfr)}`, 'VPIP / PFR (live winners: ~20 / 15)')}
     </div>

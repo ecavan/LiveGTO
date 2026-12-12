@@ -129,7 +129,10 @@ function branches(sp, i) {
 function treeHtml(sp, i, tone) {
   const o = sp.options[i];
   const { rows, foot } = branches(sp, i);
-  const total = sp.relative ? (o.cost > 0.005 ? `${bb(-o.cost)} against the best play` : 'the best play here') : o.ev != null ? `${bb(o.ev)} on average` : '';
+  // the model's raw EV for a play the plan rejects can beat the plan's own: it prices one street with
+  // every card seen for free. Label it as that, so it does not read as a second verdict.
+  const paper = !sp.relative && i !== sp.best && !sp.fine.includes(i) && o.ev != null && sp.options[sp.best]?.ev != null && o.ev > sp.options[sp.best].ev + 0.05;
+  const total = sp.relative ? (o.cost > 0.005 ? `${bb(-o.cost)} against the best play` : 'the best play here') : o.ev != null ? `${bb(o.ev)} ${paper ? 'on paper' : 'on average'}` : '';
   return `<div class="po-tree">
     <div class="po-root ${tone}">You ${o.type === 'allin' ? 'go ' : ''}${esc(o.label.replace(/^\w/, c => c.toLowerCase()))}</div>
     ${rows.map(r => `<div class="po-br${r.p == null ? ' nop' : ''}">
@@ -138,6 +141,7 @@ function treeHtml(sp, i, tone) {
       <div class="po-bb num ${r.bb == null ? '' : r.bb > 0.005 ? 'text-emerald-300' : r.bb < -0.005 ? 'text-rose-300' : 'text-ink-300'}">${r.bb == null ? '' : bb(r.bb)}</div>
     </div>`).join('')}
     ${total ? `<div class="po-sum">Comes to <b class="num ${sp.relative ? (o.cost > 0.005 ? 'text-rose-300' : 'text-emerald-300') : o.ev > 0.005 ? 'text-emerald-300' : o.ev < -0.005 ? 'text-rose-300' : 'text-ink-100'}">${total}</b></div>` : ''}
+    ${paper ? `<div class="text-sm text-ink-400 mt-1">On paper only: this counts every card to showdown as free. With this hand you usually give up on a later street, or pay off when you hit second best, and the plan prices that in.</div>` : ''}
     ${foot ? `<div class="text-sm text-ink-300">${foot}</div>` : ''}
   </div>`;
 }
@@ -284,7 +288,8 @@ function steps(sp) {
   const out = [];
   const you = sp.options[sp.chosen], best = sp.options[sp.best];
   const same = sp.chosen === sp.best;
-  const kind = sp.board.length >= 3 ? BOARD_KINDS[boardKind(sp.board)]?.name?.toLowerCase() : null;
+  const trips = sp.board.length >= 3 && new Set(sp.board.slice(0, 3).map(c => c >> 2)).size === 1;
+  const kind = sp.board.length >= 3 ? (trips ? 'three-of-a-kind' : BOARD_KINDS[boardKind(sp.board)]?.name?.toLowerCase()) : null;
   const why = sp.hole && sp.board.length >= 3 ? bucketWhy(sp.hole, sp.board) : '';
   const his = sp.his.length ? sp.his.map(x => `${esc(x.name.toLowerCase())} ${pct(x.share)}`).join(' · ') : '';
   // 1. the spot
@@ -293,7 +298,7 @@ function steps(sp) {
     body: `<div class="space-y-2 text-ink-200">
       <p>${STREET[sp.street]} <b>${handText(sp.board.map(cardStr))}</b>${kind ? `, a ${kind} board` : ''}. The pot is <b class="num">${bb(sp.pot, false)}</b>${sp.toCall > 0 ? ` and it costs <b class="num">${bb(sp.toCall, false)}</b> to call` : sp.multiway ? ', and it is on you' : ', and it is checked to you (or you are first)'}.</p>
       ${sp.bucket ? `<p>Your ${sp.hole ? handText(sp.hole.map(cardStr)) : 'hand'} is <b class="text-amber-200">${esc(BUCKET[sp.bucket].name)}</b>${why ? `: ${esc(why)}` : ''}.${why && why.toLowerCase() === BUCKET[sp.bucket].desc.toLowerCase() ? '' : ` <span class="text-ink-400">(${esc(cap(BUCKET[sp.bucket].name))}: ${esc(BUCKET[sp.bucket].desc)}.)</span>`}</p>` : ''}
-      ${his ? `<p>${sp.multiway ? 'Their ranges are' : `${esc(cap(sp.who))}'s range is`} mostly: <b>${his}</b>${sp.equity != null ? `. You have <b class="num">${pct(sp.equity)}</b> against ${sp.multiway ? 'them' : 'it'}` : ''}.</p>` : sp.equity != null ? `<p>You have <b class="num">${pct(sp.equity)}</b> against ${sp.multiway ? 'their ranges' : 'his range'}.</p>` : ''}
+      ${his ? `<p>${sp.multiway ? 'Their ranges are' : (/^he$/i.test(sp.who) ? 'His range is' : `${esc(cap(sp.who))}'s range is`)} mostly: <b>${his}</b>${sp.equity != null ? `. You have <b class="num">${pct(sp.equity)}</b> against ${sp.multiway ? 'them' : 'it'}` : ''}.</p>` : sp.equity != null ? `<p>You have <b class="num">${pct(sp.equity)}</b> against ${sp.multiway ? 'their ranges' : 'his range'}.</p>` : ''}
       <p class="text-sm text-ink-400">One question decides it: with this kind of hand, on this kind of board, what is the play you make every time?</p>
     </div>`,
   });

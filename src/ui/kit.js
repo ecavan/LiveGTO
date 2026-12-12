@@ -45,6 +45,10 @@ export const handText = (list) => list.map(cardText).join('');
  * Heads-up table. top/bottom: { name, sub, stack, cards: [ids] | 'back' | null, folded, dealer }
  * bets: { top, bottom } amounts (bb). acting: 'top' | 'bottom' | null.
  */
+/** The label in the middle counts the chips already pulled in; the coach's "pot" counts the bets in
+ * front of the players too. While there are bets out, the label gives both, so the two never disagree. */
+const withBets = (pot, out, fmt) => (out > 0.005 ? ` <span class="font-normal opacity-75">· ${fmt(Math.round((pot + out) * 100) / 100)} with bets</span>` : '');
+
 export function pokerTable({ top, bottom, board = [], pot = null, note = '', bets = {}, acting = null, dim = [], spr = null, won = null }) {
   const pod = (p, where) => {
     if (!p) return '';
@@ -63,7 +67,7 @@ export function pokerTable({ top, bottom, board = [], pot = null, note = '', bet
   return `<div class="tbl">
     <div class="tbl-rail"></div><div class="tbl-felt"></div>
     <div class="tbl-center">
-      ${pot != null ? `<div class="tbl-pot">Pot ${fmtBB(pot)}${sprTag(spr)}</div>` : ''}
+      ${pot != null ? `<div class="tbl-pot">Pot ${fmtBB(pot)}${withBets(pot, (bets.top || 0) + (bets.bottom || 0), fmtBB)}${sprTag(spr)}</div>` : ''}
       <div class="tbl-board">${slots.join('')}</div>
       ${note ? `<div class="tbl-note">${note}</div>` : ''}
     </div>
@@ -72,7 +76,7 @@ export function pokerTable({ top, bottom, board = [], pot = null, note = '', bet
   </div>`;
 }
 
-const sprTag = (spr) => (spr != null && Number.isFinite(spr) ? `<span class="tbl-spr" title="Stack-to-pot ratio: the effective stack divided by the pot at the start of this street">SPR ${spr >= 10 ? Math.round(spr) : spr.toFixed(1)}</span>` : '');
+const sprTag = (spr) => (spr != null && Number.isFinite(spr) ? `<span class="tbl-spr" title="Stack-to-pot ratio: the effective stack divided by the pot at the start of this street">SPR ${spr >= 100 ? Math.round(spr) : spr.toFixed(1).replace(/\.0$/, '')}</span>` : '');
 
 /**
  * Stack-to-pot ratio for `seat` at the start of the current street: the smaller of his stack and
@@ -125,7 +129,7 @@ export const stat = (k, v, s = '', tone = '') =>
   `<div class="stat"><div class="k">${k}</div><div class="v ${tone}">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
 
 /** EV bars for a set of options: [{ label, ev }], index of best, fine indices, chosen index. */
-export function evBars(options, { best, fine = [], chosen = -1 }) {
+export function evBars(options, { best, fine = [], chosen = -1, tags = null }) {
   const evs = options.map(o => o.ev);
   // measured from the best play, as the verdict is (an overbet shove can show more EV: a model
   // artifact that is never the benchmark, see bestNatural)
@@ -135,7 +139,7 @@ export function evBars(options, { best, fine = [], chosen = -1 }) {
     const col = i === best ? 'bg-emerald-400' : fine.includes(i) ? 'bg-sky-400' : 'bg-ink-400';
     const loss = Math.max(0, mx - o.ev);
     return `<div class="evrow">
-      <div class="truncate ${i === chosen ? 'text-white font-semibold' : 'text-ink-300'}">${i === chosen ? '▸ ' : ''}${esc(optionLabel(o.label))}</div>
+      <div class="truncate ${i === chosen ? 'text-white font-semibold' : 'text-ink-300'}">${i === chosen ? '▸ ' : ''}${esc(optionLabel(o.label))}${tags?.[i] ? `<span class="block text-[10px] font-normal text-ink-400">${esc(tags[i])}</span>` : ''}</div>
       <div class="evbar"><i class="${col}" style="width:${w}%"></i></div>
       <div class="text-right num text-xs ${i === best ? 'text-emerald-300 font-semibold' : 'text-ink-300'}">${i === best ? 'best' : `−${loss.toFixed(loss >= 10 ? 1 : 2)}`}</div>
     </div>`;
@@ -246,7 +250,7 @@ export function ringTable({ seats, board = [], pot = null, note = '', spr = null
   return `<div class="rtable">
     <div class="tbl-rail"></div><div class="tbl-felt"></div>
     <div class="tbl-center" style="top:46%">
-      ${pot ? `<div class="tbl-pot">Pot ${fmt(pot)}${sprTag(spr)}</div>` : ''}
+      ${pot ? `<div class="tbl-pot">Pot ${fmt(pot)}${withBets(pot, seats.reduce((x, p) => x + (p?.bet > 0 ? p.bet : 0), 0), fmt)}${sprTag(spr)}</div>` : ''}
       <div class="tbl-board">${slots.join('')}</div>
       ${note ? `<div class="tbl-note">${note}</div>` : ''}
     </div>
@@ -345,4 +349,11 @@ export function coachSheet(root) {
   if (!quiet) h.addEventListener('click', () => { sheetOpen = !sheetOpen; el.classList.toggle('open', sheetOpen); });
   el.prepend(h);
   root.querySelector('.page')?.classList.add('has-sheet');
+  // never over the action buttons: if the sheet would cover them, scroll them clear of it
+  requestAnimationFrame(() => {
+    const c = root.querySelector('#controls');
+    if (!c || !el.isConnected || el.classList.contains('open')) return;
+    const over = c.getBoundingClientRect().bottom + 10 - el.getBoundingClientRect().top;
+    if (over > 0) window.scrollBy({ top: over, behavior: 'smooth' });
+  });
 }
