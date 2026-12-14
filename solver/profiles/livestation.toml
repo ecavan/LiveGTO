@@ -1,0 +1,67 @@
+name = "Live Station"
+description = """
+The station of live-poker legend, a step further than the one fitted to real hands: plays a third
+of his hands, calls nearly everything, and almost never raises. He calls down with any pair and
+many draws, all the way to the river. Bet your value big and often; never bluff him."""
+
+# The fitted Station (station.toml) is the data: online $1/$2 stations fold about half the time to
+# a river bet and raise some. This one is the live caricature: he folds less on every street,
+# the river most of all, and raises less. Not fitted; see docs/CALIBRATION.md.
+
+[[rules]]
+note = "hates folding a pair to a normal bet"
+facing_size = ["small", "large"]
+hands = ["strong", "medium", "weak"]
+scale = { fold = 0.5 }
+
+[[rules]]
+note = "checks his medium hands"
+facing = "none"
+hands = ["medium"]
+scale = { aggressive = 0.5 }
+
+[[rules]]
+note = "bets smaller than he should with value"
+facing = "none"
+hands = ["monster", "strong"]
+scale = { bet_small = 1.5 }
+
+[[rules]]
+note = "folds to a flop bet only about 1 time in 3"
+streets = ["flop"]
+role = ["vs_cbet", "vs_bet"]
+scale = { fold = 0.65 }
+
+[[rules]]
+note = "calls turn bets with most of what he called the flop with"
+streets = ["turn"]
+role = ["vs_cbet", "vs_bet"]
+scale = { fold = 0.7 }
+
+[[rules]]
+note = "calls river bets with any pair: he folds the river less than the fitted Station"
+streets = ["river"]
+role = ["vs_cbet", "vs_bet"]
+scale = { fold = 0.8 }
+
+[[rules]]
+note = "almost never raises a bet: he calls instead"
+role = ["vs_cbet", "vs_bet"]
+scale = { raise = 0.4 }
+
+[[rules]]
+note = "raise his bet and he still calls: folds about 1 time in 6"
+role = ["vs_raise"]
+scale = { fold = 0.5, raise = 0.4 }
+
+[[rules]]
+note = "bets into the preflop raiser now and then, small"
+role = ["donk"]
+scale = { aggressive = 3.0 }
+
+[[rules]]
+note = "rarely bluffs the river"
+streets = ["river"]
+facing = "none"
+hands = ["weak", "air"]
+scale = { aggressive = 0.3 }

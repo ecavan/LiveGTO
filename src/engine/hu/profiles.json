@@ -4,6 +4,130 @@
   "description": "Plays the equilibrium strategy. The 2200 anchor of the ladder.",
   "rules": []
  },
+ "livestation": {
+  "name": "Live Station",
+  "description": "The station of live-poker legend, a step further than the one fitted to real hands: plays a third\nof his hands, calls nearly everything, and almost never raises. He calls down with any pair and\nmany draws, all the way to the river. Bet your value big and often; never bluff him.",
+  "rules": [
+   {
+    "note": "hates folding a pair to a normal bet",
+    "facing_size": [
+     "small",
+     "large"
+    ],
+    "hands": [
+     "strong",
+     "medium",
+     "weak"
+    ],
+    "scale": {
+     "fold": 0.5
+    }
+   },
+   {
+    "note": "checks his medium hands",
+    "facing": "none",
+    "hands": [
+     "medium"
+    ],
+    "scale": {
+     "aggressive": 0.5
+    }
+   },
+   {
+    "note": "bets smaller than he should with value",
+    "facing": "none",
+    "hands": [
+     "monster",
+     "strong"
+    ],
+    "scale": {
+     "bet_small": 1.5
+    }
+   },
+   {
+    "note": "folds to a flop bet only about 1 time in 3",
+    "streets": [
+     "flop"
+    ],
+    "role": [
+     "vs_cbet",
+     "vs_bet"
+    ],
+    "scale": {
+     "fold": 0.65
+    }
+   },
+   {
+    "note": "calls turn bets with most of what he called the flop with",
+    "streets": [
+     "turn"
+    ],
+    "role": [
+     "vs_cbet",
+     "vs_bet"
+    ],
+    "scale": {
+     "fold": 0.7
+    }
+   },
+   {
+    "note": "calls river bets with any pair: he folds the river less than the fitted Station",
+    "streets": [
+     "river"
+    ],
+    "role": [
+     "vs_cbet",
+     "vs_bet"
+    ],
+    "scale": {
+     "fold": 0.8
+    }
+   },
+   {
+    "note": "almost never raises a bet: he calls instead",
+    "role": [
+     "vs_cbet",
+     "vs_bet"
+    ],
+    "scale": {
+     "raise": 0.4
+    }
+   },
+   {
+    "note": "raise his bet and he still calls: folds about 1 time in 6",
+    "role": [
+     "vs_raise"
+    ],
+    "scale": {
+     "fold": 0.5,
+     "raise": 0.4
+    }
+   },
+   {
+    "note": "bets into the preflop raiser now and then, small",
+    "role": [
+     "donk"
+    ],
+    "scale": {
+     "aggressive": 3
+    }
+   },
+   {
+    "note": "rarely bluffs the river",
+    "streets": [
+     "river"
+    ],
+    "facing": "none",
+    "hands": [
+     "weak",
+     "air"
+    ],
+    "scale": {
+     "aggressive": 0.3
+    }
+   }
+  ]
+ },
  "maniac": {
   "name": "Maniac",
   "description": "Loose-aggressive to a fault. Bets and raises far too often, especially with air and draws,\nand folds too little. Call him down lighter; let him bluff.",
