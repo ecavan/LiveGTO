@@ -109,7 +109,9 @@ export function families(index) {
 export const FINE_PCT = 0.02;
 export const FINE_BB = 0.3;
 export function grade(puzzle, record, choice) {
-  const loss = -puzzle.ev[choice]; // ev is relative to the best action (best = 0)
+  // what the play gives up against the answer (ev is relative to the highest-EV action, which is
+  // not always the solver's main play): the number the verdict and the bars both show
+  const loss = puzzle.ev[puzzle.answer] - puzzle.ev[choice];
   const noise = Math.max(FINE_PCT * (record.pot || 0), FINE_BB);
   // the answer is the solver's main play; a play that earns at least as much is best too
   const top = choice === puzzle.answer || puzzle.ev[choice] >= puzzle.ev[puzzle.answer];

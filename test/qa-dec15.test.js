@@ -67,3 +67,14 @@ describe('puzzle history, street by street (QA Dec 12 #2)', () => {
     expect(river[2]).toEqual({ name: 'River', card: 'Ks', acts: [] });
   });
 });
+
+describe('puzzle grade measures from the answer (browser QA)', () => {
+  it('the answer is best at no cost even when another play has a hair more EV; costs are from the answer', async () => {
+    const { grade } = await import('../src/engine/puzzles.js');
+    const puzzle = { answer: 1, ev: [-2, -0.13, 0], fine: [] }; // the solver's main play is 0.13 below the top EV
+    const record = { pot: 10 };
+    expect(grade(puzzle, record, 1)).toMatchObject({ verdict: 'best', loss_bb: 0 });
+    expect(grade(puzzle, record, 2).verdict).toBe('best'); // earns at least as much
+    expect(grade(puzzle, record, 0).loss_bb).toBeCloseTo(1.87, 6);
+  });
+});
