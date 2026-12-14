@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { flopTexture } from '../src/engine/texture.js';
 import { actionCategory } from '../src/engine/playbook.js';
+import { guardPure } from './lib/exploit-guard.mjs';
 
 const dir = process.argv[2] || 'public/library';
 const FACING = new Set(['oop_vs_bet', 'ip_vs_bet', 'oop_vs_bet_small', 'ip_vs_bet_small', 'oop_vs_raise', 'ip_vs_raise']);
@@ -32,7 +33,10 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'index
     const t = flopTexture(r.board);
     const c = {};
     for (const row of r.classes) {
-      c[row.class] = [r3(row.exploit.weight), cats(row.exploit.pure, r.actions_short), r3(row.gto.weight), cats(row.gto.pure, r.actions_short)];
+      // against a villain type, the exploit with no bluffs or floats beyond the baseline's (the
+      // same guard as the Level 2 plans: exploit-guard.mjs), so the Playbook teaches what they do
+      const ex = r.villain.profile === 'gto' ? row.exploit.pure : guardPure(row.exploit.pure, row.gto.pure, r.actions, row.class, FACING.has(r.decision));
+      c[row.class] = [r3(row.exploit.weight), cats(ex, r.actions_short), r3(row.gto.weight), cats(row.gto.pure, r.actions_short)];
     }
     entries.push({
       f: r.family, s: r.street, d: FACING.has(r.decision) ? 'facing' : 'betting', v: r.villain.profile,
