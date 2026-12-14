@@ -137,11 +137,12 @@ export function evBars(options, { best, fine = [], chosen = -1, tags = null }) {
   return `<div class="space-y-2">${options.map((o, i) => {
     const w = !Number.isFinite(o.ev) ? 3 : Math.max(3, (100 * (Math.min(o.ev, mx) - mn)) / Math.max(0.01, mx - mn));
     const col = i === best ? 'bg-emerald-400' : fine.includes(i) ? 'bg-sky-400' : 'bg-ink-400';
+    // a play the grade calls fine (within the noise of the best) reads "fine", as its verdict does
     const loss = Math.max(0, mx - o.ev);
     return `<div class="evrow">
       <div class="truncate ${i === chosen ? 'text-white font-semibold' : 'text-ink-300'}">${i === chosen ? '▸ ' : ''}${esc(optionLabel(o.label))}${tags?.[i] ? `<span class="block text-[10px] font-normal text-ink-400">${esc(tags[i])}</span>` : ''}</div>
       <div class="evbar"><i class="${col}" style="width:${w}%"></i></div>
-      <div class="text-right num text-xs ${i === best ? 'text-emerald-300 font-semibold' : 'text-ink-300'}">${i === best ? 'best' : !Number.isFinite(o.ev) ? '—' : loss < 0.005 ? 'fine' : `−${loss.toFixed(loss >= 10 ? 1 : 2)}`}</div>
+      <div class="text-right num text-xs ${i === best ? 'text-emerald-300 font-semibold' : 'text-ink-300'}">${i === best ? 'best' : !Number.isFinite(o.ev) ? '—' : loss < 0.005 || fine.includes(i) ? 'fine' : `−${loss.toFixed(loss >= 10 ? 1 : 2)}`}</div>
     </div>`;
   }).join('')}</div>`;
 }

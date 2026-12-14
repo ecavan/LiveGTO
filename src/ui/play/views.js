@@ -112,7 +112,7 @@ export function historyHtml(s, hero, names = null, botName = null) {
     if (e.type === 'allin') a = `all-in ${e.to}`;
     lines.at(-1).acts.push(`<span class="${e.seat === hero ? 'text-ink-100' : 'text-amber-200/90'}">${who} ${a}</span>`);
   }
-  if (!lines.length) return '<div class="text-sm text-ink-400">Button against big blind. A 0.5bb small blind is in the pot as dead money (as if a third player had folded it), so the pot starts at 1.5bb.</div>';
+  if (!lines.length) return '<div class="text-sm text-ink-400">Button against big blind. A 0.5bb small blind is in the pot as dead money (as if a third player had folded it), so the pot starts at 1.5bb: the table shows Pot 0.5bb, plus 1.5bb the two blinds have bet.</div>';
   return `<div class="space-y-1 text-sm">${lines.map(l => `<div class="flex gap-2 flex-wrap items-baseline">
     <span class="text-ink-400 w-14 shrink-0">${l.head}</span>${l.cards.length ? `<span class="mr-1">${handText(l.cards.map(cardStr))}</span>` : ''}
     <span class="text-ink-300">${l.acts.join(', ')}</span></div>`).join('')}</div>`;
@@ -226,7 +226,7 @@ function fineWhy(d, sol, best, planLine) {
   if (why === 'mix') return `Also fine: the solver makes this play ${pct(sol.share[sol.cats[d.chosen]] || 0)} of the time here. The plan's usual play is ${esc(best.label)}. ${planLine}`;
   if (why === 'ev') {
     const f = d.options[d.chosen].info;
-    const fold = f?.fold != null && f?.breakEven != null && f.fold > f.breakEven ? ` He folds ${pct(f.fold)} and a pure bluff needs ${pct(f.breakEven)}.` : '';
+    const fold = f?.fold != null && f?.breakEven != null && pct(f.fold) !== pct(f.breakEven) && f.fold > f.breakEven ? ` He folds ${pct(f.fold)} and a pure bluff needs ${pct(f.breakEven)}.` : '';
     return `Also fine: by the coach's numbers this is worth at least as much as the plan's ${esc(best.label)}.${fold} ${planLine}`;
   }
   return `On the plan too; the first play there is ${esc(best.label)}. ${planLine}`;

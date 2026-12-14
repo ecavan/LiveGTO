@@ -67,3 +67,30 @@ export function hitChance(outs, cardsToCome, unseen = 47) {
 }
 
 export const pct = (x, digits = 0) => `${(100 * x).toFixed(digits)}%`;
+
+/**
+ * A fold probability per combo, adjusted so he defends at least the minimum defence frequency:
+ * when his weighted fold rate is above α (a pure bluff's break-even), his strongest folding combos
+ * (the lowest `heroEq`) call instead until it is α. For an overbet shove of many pots, where the
+ * bot models fold too much to any overbet and would make a 9-high jam look profitable.
+ * `pf`, `w`, `heroEq`: per combo (arrays or functions of i for pf/heroEq). Returns a new array.
+ */
+export function defendAtMdf(pf, w, heroEq, a) {
+  const n = w.length;
+  const f = Float64Array.from({ length: n }, (_, i) => (typeof pf === 'function' ? pf(i) : pf[i]));
+  let W = 0, F = 0;
+  for (let i = 0; i < n; i++) if (w[i] > 0) { W += w[i]; F += w[i] * f[i]; }
+  if (!(W > 0) || F / W <= a + 1e-12) return f;
+  const eqOf = (i) => (typeof heroEq === 'function' ? heroEq(i) : heroEq[i]);
+  const order = [];
+  for (let i = 0; i < n; i++) if (w[i] > 0 && f[i] > 0) order.push(i);
+  order.sort((x, y) => eqOf(x) - eqOf(y));
+  let excess = F - a * W; // weighted fold mass to turn into calls
+  for (const i of order) {
+    if (excess <= 1e-12) break;
+    const take = Math.min(f[i], excess / w[i]);
+    f[i] -= take;
+    excess -= take * w[i];
+  }
+  return f;
+}

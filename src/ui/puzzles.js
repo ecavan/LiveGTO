@@ -7,7 +7,7 @@ import { settings } from '../store.js';
 import {
   PROFILES, candidates, families, pickPuzzle, key, grade, updateRating, explain,
   cellLabel, cellOf, loadStats, saveStats, queueMiss, queueResult, dueItems, dailyPick, dailyStreak, dailyAt, setDaily, today, dayRand, INTERVALS,
-  LEAK_DRILLS, pickDrill,
+  LEAK_DRILLS, pickDrill, streetRows,
 } from '../engine/puzzles.js';
 import { LEAKS } from '../engine/history.js';
 import { getIndex, getRecord, getFile } from '../engine/library.js';
@@ -229,11 +229,10 @@ function tableHtml(r, view) {
 }
 
 function lineHtml(r, view) {
-  const street = { flop: 'Flop', turn: 'Turn', river: 'River' }[r.street] ?? 'Now';
+  const row = (label, text) => `<div class="flex gap-2"><span class="text-ink-400 w-16 shrink-0">${label}</span><span class="text-ink-200">${text}</span></div>`;
   return `<div class="text-sm space-y-1">
-    <div class="flex gap-2"><span class="text-ink-400 w-16 shrink-0">Preflop</span><span class="text-ink-200">${esc(r.history.preflop)}</span></div>
-    ${view.prior?.length ? `<div class="flex gap-2"><span class="text-ink-400 w-16 shrink-0">Before</span><span class="text-ink-200">${esc(view.prior.join(', '))}</span></div>` : ''}
-    <div class="flex gap-2"><span class="text-ink-400 w-16 shrink-0">${street}</span><span class="text-ink-200">${esc(r.history.street.join(', ') || '—')}</span></div>
+    ${row('Preflop', esc(r.history.preflop))}
+    ${streetRows(view.prior, r.history.street, r.street).map(x => row(x.card ? `${x.name} ${handText([x.card])}` : x.name, esc(x.acts.join(', ') || '—'))).join('')}
     <div class="flex gap-2 flex-wrap text-xs text-ink-400 pt-1"><span>Flop: ${textureLabel(flopTexture(view.board))}</span>${boardTags(view.board).map(t => `<span class="tag">${t}</span>`).join('')}</div>
   </div>`;
 }
@@ -259,7 +258,7 @@ function feedback(r, p, g, choice) {
     ${head}
     ${bothLevels(r, p, choice)}
     ${playoutHtml(spotOfLibrary(r, p, choice), { open: g.verdict !== 'best' && g.verdict !== 'fine' })}
-    ${disc('The numbers: what each play is worth', `${evBarsFromLoss(opts, p, choice)}<div class="space-y-2 pt-2 border-t border-ink-700/60">${points}</div>`)}
+    ${disc('The numbers: what each play is worth', `${evBarsFromLoss(opts, p, choice, r)}<div class="space-y-2 pt-2 border-t border-ink-700/60">${points}</div>`)}
     ${disc('Your range by bucket: a plan for each kind of hand', libraryPlan(r, p))}
     ${disc('Ranges', rangePanel(r, p))}
     <div class="next-sticky space-y-2">${nextButton()}</div>
@@ -338,15 +337,25 @@ function nextButton() {
   return `<button id="pz-next" class="btn btn-primary btn-lg btn-block">Next puzzle ${icon('next', 'w-5 h-5')}</button>`;
 }
 
-function evBarsFromLoss(opts, p, choice) {
-  const maxLoss = Math.max(0.01, ...p.ev.map(x => -x));
+/**
+ * The plays and what each costs, by the same rule as the verdict (puzzles.js grade): the answer is
+ * best, a play the grade calls best or fine reads "fine", the rest cost what they give up against
+ * the answer. (Measured from the highest EV instead, the answer itself could show a cost next to
+ * "Best move", and two tied plays both read "best".)
+ */
+function evBarsFromLoss(opts, p, choice, r) {
+  const ref = p.ev[p.answer];
+  const cost = (i) => Math.max(0, ref - p.ev[i]);
+  const maxLoss = Math.max(0.01, ...p.ev.map((_, i) => cost(i)));
   return `<div class="space-y-2">${opts.map((o, i) => {
-    const loss = -p.ev[i];
-    const w = Math.max(3, 100 * (1 - loss / maxLoss));
-    const col = i === p.answer ? 'bg-emerald-400' : p.fine.includes(i) ? 'bg-sky-400' : 'bg-ink-400';
+    const v = grade(p, r, i).verdict;
+    const ok = i === p.answer || v === 'best' || v === 'fine';
+    const w = Math.max(3, 100 * (1 - (ok ? 0 : cost(i)) / maxLoss));
+    const col = i === p.answer ? 'bg-emerald-400' : ok ? 'bg-sky-400' : 'bg-ink-400';
+    const right = i === p.answer ? 'best' : ok ? 'fine' : `−${cost(i).toFixed(2)}`;
     return `<div class="evrow"><div class="truncate ${i === choice ? 'text-white font-semibold' : 'text-ink-300'}">${i === choice ? '▸ ' : ''}${esc(optionLabel(o.label))}</div>
       <div class="evbar"><i class="${col}" style="width:${w}%"></i></div>
-      <div class="text-right num text-xs ${loss < 0.005 ? 'text-emerald-300 font-semibold' : 'text-ink-300'}">${loss < 0.005 ? 'best' : `−${loss.toFixed(2)}`}</div></div>`;
+      <div class="text-right num text-xs ${i === p.answer ? 'text-emerald-300 font-semibold' : 'text-ink-300'}">${right}</div></div>`;
   }).join('')}</div>`;
 }
 

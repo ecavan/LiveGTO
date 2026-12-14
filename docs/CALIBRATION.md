@@ -412,6 +412,24 @@ the Pro, Pluribus itself.
 | Aggression (AFq) | 27% | 26% | 27% |
 | Air in his called river bets | 38% | 32% | 35% |
 
+## Does the Reg fold too much heads-up? (Dec 2026)
+
+No. A QA pass saw the Reg fold to two small bets and asked; `scripts/reg-folds.mjs` counts every
+bet he faces heads-up and compares his fold rate with the most a defender can fold before a pure
+bluff profits (1 − MDF, averaged over the sizes he faced). 95% intervals in brackets.
+
+| Bets from | Hands | Bets faced | Reg folds | Max fold (1 − MDF) |
+|---|---|---|---|---|
+| the Pro | 3,000 | 1,255 | 26.9% (±2.5) | 32.8% |
+| · flop, under half pot | | 465 | 24.7% (±3.9) | 26.0% |
+| · turn, under half pot | | 294 | 14.3% (±4.0) | 25.1% |
+| another Reg | 4,000 | 995 | 32.4% (±2.9) | 36.9% |
+| · river, half pot or more | | 95 | 49.5% (±10.1) | 42.7% |
+
+He defends at least MDF everywhere the sample is large. The one cell above the line, river bets
+of half the pot or more from another Reg, is within its interval; worth a longer run if river
+bluffs against him start to show up as winners in the coach.
+
 ## Heads-up ratings
 
 The heads-up bots share the postflop baseline and profiles, so the Elo ladder was played again

@@ -9,7 +9,7 @@
  *   - "mistake" anything else; the cost is shown in bb and % of the pot
  */
 import { requiredEquity, alpha, mdf, pct } from './potmath.js';
-import { flopTexture } from './texture.js';
+import { flopTexture, isCard } from './texture.js';
 import { getLevel } from './level.js';
 
 export const PROFILES = {
@@ -109,7 +109,9 @@ export function families(index) {
 export const FINE_PCT = 0.02;
 export const FINE_BB = 0.3;
 export function grade(puzzle, record, choice) {
-  const loss = -puzzle.ev[choice]; // ev is relative to the best action (best = 0)
+  // what the play gives up against the answer (ev is relative to the highest-EV action, which is
+  // not always the solver's main play): the number the verdict and the bars both show
+  const loss = puzzle.ev[puzzle.answer] - puzzle.ev[choice];
   const noise = Math.max(FINE_PCT * (record.pot || 0), FINE_BB);
   // the answer is the solver's main play; a play that earns at least as much is best too
   const top = choice === puzzle.answer || puzzle.ev[choice] >= puzzle.ev[puzzle.answer];
@@ -414,4 +416,23 @@ export async function pickDrill(index, leak, { level, rating, seen = new Set(), 
     fallback ||= c;
   }
   return fallback;
+}
+
+/**
+ * A library record's action, street by street (QA Dec 12 #2). history.prior is the earlier
+ * streets' actions with each new card between them ("BB check, BTN bet, BB call, 2d"): each card
+ * starts the next street's row, and this street's actions (history.street) finish the last one.
+ * Returns [{ name: 'Flop'|'Turn'|'River', card, acts }].
+ */
+export function streetRows(prior, now, street) {
+  const names = ['Flop', 'Turn', 'River'];
+  const rows = [{ name: 'Flop', card: null, acts: [] }];
+  for (const x of prior || []) {
+    if (isCard(x)) rows.push({ name: names[rows.length] ?? 'Now', card: x, acts: [] });
+    else rows.at(-1).acts.push(x);
+  }
+  const cur = { flop: 0, turn: 1, river: 2 }[street];
+  while (cur != null && rows.length <= cur) rows.push({ name: names[rows.length], card: null, acts: [] });
+  rows.at(-1).acts.push(...(now || []));
+  return rows;
 }

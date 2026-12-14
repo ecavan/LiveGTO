@@ -17,7 +17,7 @@ import { playerPolicyAll, probOfAction, context, keyedMenu } from './players.js'
 import { ALL_COMBOS, handType, classify, CLASSES } from '../hu/hand.js';
 import { N, CA, CB, comboIndex, equityVsRange, evalFast } from '../hu/equity.js';
 import { RFI_RANGES, FACING_OPEN, FACING_3BET, SET_MINE_PAIRS, SET_MINE } from '../ranges.js';
-import { requiredEquity } from '../potmath.js';
+import { requiredEquity, defendAtMdf } from '../potmath.js';
 import { bestNatural, slimRows } from '../hu/coach.js';
 import { composition, bucketOf, plan, bucketsOn, BUCKET_KEYS } from '../buckets.js';
 import { solidPlan, gradeWithPlan, planSentence, planDetail } from '../solid.js';
@@ -216,7 +216,12 @@ export function ringCoach(s, hero, table, stats, extra = null, cache = null) {
         const rks = pol.opts.map((o, k) => (o.type === 'raise' || o.type === 'allin' ? k : -1)).filter(k => k >= 0);
         const w = ranges[j] || rangeOf(st, j, table, hero, stats);
         const W = sum(w);
-        const pf = (i) => (fk >= 0 ? pol.P[fk][i] : 0);
+        // an all-in of more than 2.5x the pot after the flop: the bot models fold too much to any
+        // overbet, so each player defends at least the minimum defence frequency with his best
+        // hands by bucket (QA Dec 14 #7)
+        const overFold = m.type === 'allin' && bd.length >= 3 && x > 2.5 * P + 1e-9 && fk >= 0
+          ? defendAtMdf(pol.P[fk], w, bucketsOn(bd), x / (now.side + x)) : null;
+        const pf = (i) => (overFold ? overFold[i] : fk >= 0 ? pol.P[fk][i] : 0);
         const pr = (i) => rks.reduce((a, k) => a + pol.P[k][i], 0);
         const fold = W > 0 ? w.reduce((a, x2, i) => a + x2 * pf(i), 0) / W : 0;
         const re = W > 0 && rks.length ? w.reduce((a, x2, i) => a + x2 * pr(i), 0) / W : 0;
