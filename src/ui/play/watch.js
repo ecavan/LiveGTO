@@ -117,7 +117,7 @@ function draw(container) {
   const view = asking ? pending.before : m.s; // the table waits at the decision until you have guessed
   const a = AGENTS[m.ids[0]], b = AGENTS[m.ids[1]];
   const tone = (x) => (x > 0 ? 'text-emerald-300' : x < 0 ? 'text-rose-300' : '');
-  const feed = m.feed.slice(0, -1).reverse().slice(0, 8).map(d => `<div class="text-xs text-ink-300 flex gap-2"><span class="text-ink-500 w-12 shrink-0">${STREET[d.street]}</span><span><b class="text-ink-100">${esc(d.who)}</b> ${esc(d.action)}</span></div>`).join('');
+  // the hand so far is in the history panel (oldest first); the coach card explains the last decision only
   const openState = [...container.querySelectorAll('details')].map(d => d.open);
   container.innerHTML = `<div class="page">
     <div class="flex items-center justify-between mb-3 gap-3 flex-wrap">
@@ -136,7 +136,7 @@ function draw(container) {
         </div>
       </div>
       <div class="study-side space-y-4 lg:col-start-2 lg:row-start-1 lg:row-span-2">
-        <div class="panel panel-pad" id="coach">${pending ? quiz() : explain(last)}${feed ? `<div class="border-t border-ink-700 mt-4 pt-3 space-y-1">${feed}</div>` : ''}</div>
+        <div class="panel panel-pad" id="coach">${pending ? quiz() : explain(last)}</div>
         <div class="panel panel-pad space-y-3">
           <div class="grid grid-cols-2 gap-2">
             ${stat('Hands', sb.hands)}
