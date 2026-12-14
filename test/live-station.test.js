@@ -32,3 +32,16 @@ describe('Live Station beside the fitted Station', () => {
     expect(planVillain({ id: 'station', kind: 'profile' })).toBe('station');
   });
 });
+
+describe('Station advice matches his plans (QA Dec 14 recheck #2)', () => {
+  it('"bet your value big and raise his bets" is what the Station plans do on the flop; "thin" is only the Live Station\'s', async () => {
+    const { planFor } = await import('../src/engine/plans.js');
+    for (const kind of ['dry', 'wet']) {
+      expect(planFor('station', kind, 'bet', 'value', 'flop').act).toBe('bet big');
+      expect(planFor('station', kind, 'facing', 'value', 'flop').act).toBe('raise');
+    }
+    expect(AGENTS.station.blurb).toMatch(/bet your value big/);
+    expect(AGENTS.station.blurb).not.toMatch(/thin/);
+    expect(AGENTS.livestation.blurb).toMatch(/never bluff/);
+  });
+});

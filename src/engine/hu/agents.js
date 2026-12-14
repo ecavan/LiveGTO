@@ -26,7 +26,7 @@ export const AGENTS = {
   },
   station: {
     name: 'Station', kind: 'profile', learn: { rate: 0.2, max: 0.25, ramp: 250 },
-    blurb: 'Calls too much, before the flop above all. When he bets the river he usually has it. Value-bet him thin.',
+    blurb: 'Calls too much before the flop and on the flop: bet your value big there and raise his bets with it. He folds more on the river than his name says. When he bets the river he usually has it.',
   },
   livestation: {
     name: 'Live Station', kind: 'profile', learn: { rate: 0.15, max: 0.15, ramp: 300 },
