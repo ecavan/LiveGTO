@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bucketOf, composition, plan, boardDangers, bucketsOn, boardKind, boardLine, BUCKET_KEYS } from '../src/engine/buckets.js';
+import { bucketOf, composition, plan, boardDangers, bucketsOn, boardKind, isWet, boardLine, BUCKET_KEYS } from '../src/engine/buckets.js';
 import { planFor, planOn } from '../src/engine/plans.js';
 import { ids } from '../src/engine/hu/hand.js';
 import { N } from '../src/engine/hu/equity.js';
@@ -29,20 +29,43 @@ describe('hand buckets', () => {
     expect(boardDangers(c('As2d3c'))).toContain('straight possible'); // the wheel
     expect(boardDangers(c('Ks8d2c'))).toEqual([]);
   });
-  it('board kinds, decided on the flop', () => {
+  it('board kinds, read from the board as it is now', () => {
     expect(boardKind(c('Ks7h2d'))).toBe('dry');
     expect(boardKind(c('AhKd7s'))).toBe('dry'); // A-K only makes gutshots
     expect(boardKind(c('As8d3c'))).toBe('dry');
     expect(boardKind(c('JhTh8c'))).toBe('wet');
     expect(boardKind(c('9s8d4c'))).toBe('wet'); // connected
-    expect(boardKind(c('Ks7h2h'))).toBe('wet'); // two-tone
+    // two of a suit is still wet; inside wet, connected ranks (straight draws) are the wetter kind
+    expect(boardKind(c('Ks7h2h'))).toBe('twotone'); // two-tone, ranks apart
+    expect(boardKind(c('Ac9c5d'))).toBe('twotone'); // A-5 is only a gutshot window
+    expect(boardKind(c('Jh8h6c'))).toBe('wet'); // two-tone and connected
+    expect(boardKind(c('Js9s4d'))).toBe('wet'); // J-9: an open-ender is easy
+    expect(isWet(boardKind(c('Ks7h2h'))) && isWet(boardKind(c('JhTh8c'))) && !isWet(boardKind(c('Ks7h2d')))).toBe(true);
     expect(boardKind(c('9c9d4s'))).toBe('paired');
     expect(boardKind(c('8c7c2c'))).toBe('monotone');
-    expect(boardKind(c('Ks7h2dKc'))).toBe('dry'); // the turn doesn't change the kind
+    // read from the board as it is now (QA Dec 14 recheck: a 2-9-6-8 turn was called dry)
+    expect(boardKind(c('2s9d6c'))).toBe('dry');
+    expect(boardKind(c('2s9d6s8c'))).toBe('wet'); // 9-8-6: straight draws, and a flush draw
+    expect(boardKind(c('Ks7h2dKc'))).toBe('paired'); // the turn pairs the board
+    expect(boardKind(c('Ks7h2dTh'))).toBe('twotone'); // a flush draw arrives, ranks still apart
+    expect(boardKind(c('Ks7h2d4h'))).toBe('wet'); // 4-2: easy straight draws
+    expect(boardKind(c('Ks7h2d4h3c'))).toBe('wet'); // 4-3-2: a straight is possible
+    expect(boardKind(c('Ks7h2dJhQd'))).toBe('wet'); // K-Q-J: a straight is possible
+    expect(boardKind(c('As8h3d8c'))).toBe('paired');
+    expect(boardKind(c('Kc8h3dTh4s'))).toBe('dry'); // two hearts on the river is no draw, nothing connects
+    expect(boardKind(c('Ks7h2h9h'))).toBe('monotone'); // three hearts: a flush is possible
+  });
+  it('two-tone boards have plans of their own from the library, not the connected wet board\'s', async () => {
+    const PLANS = (await import('../src/engine/plans.json')).default;
+    expect(Object.keys(PLANS.levels.gto.twotone.bet)).toEqual(expect.arrayContaining(BUCKET_KEYS));
+    // the solver plays them differently: on the flop the nuts raise a bet more often on a two-tone
+    // board (one draw to charge) than on a connected one
+    const raise = (kind) => planFor('gto', kind, 'facing', 'nuts', 'flop').dist.raise;
+    expect(raise('twotone')).toBeGreaterThan(raise('wet') + 0.05);
   });
   it('plans: one play per bucket, board kind and decision, at both levels', () => {
     for (const lv of ['gto', 'station', 'nit', 'maniac', 'whale']) {
-      for (const kind of ['dry', 'wet', 'paired', 'monotone']) {
+      for (const kind of ['dry', 'twotone', 'wet', 'paired', 'monotone']) {
         for (const dec of ['bet', 'facing']) {
           for (const k of BUCKET_KEYS) {
             const p = planFor(lv, kind, dec, k);

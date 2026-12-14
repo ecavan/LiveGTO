@@ -1,7 +1,7 @@
 /**
  * Every opponent in Play behind one interface.
  *
- *   profile bots  whale · station · nit · maniac · reg   a style by hand class (bots.js)
+ *   profile bots  whale · live station · station · nit · maniac · reg   a style by hand class (bots.js)
  *   thinking bots shark · pro                            EV vs a read of your range (thinker.js)
  *
  * Every bot learns you, like a chess bot of its rating would: each keeps a read of your player
@@ -26,7 +26,11 @@ export const AGENTS = {
   },
   station: {
     name: 'Station', kind: 'profile', learn: { rate: 0.2, max: 0.25, ramp: 250 },
-    blurb: 'Calls too much, before the flop above all. When he bets the river he usually has it. Value-bet him thin.',
+    blurb: 'Calls too much before the flop and on the flop: bet your value big there and raise his bets with it. He folds more on the river than his name says. When he bets the river he usually has it.',
+  },
+  livestation: {
+    name: 'Live Station', kind: 'profile', learn: { rate: 0.15, max: 0.15, ramp: 300 },
+    blurb: 'The live-poker station: calls almost every bet to the river with any pair and rarely raises. Bet your value big; never bluff him.',
   },
   nit: {
     name: 'Nit', kind: 'profile', learn: { rate: 0.25, max: 0.35, ramp: 150 },
@@ -54,7 +58,7 @@ const EXPLOIT = { kind: 'thinker', tau: 0.08, preflopEV: true };
 export const AGENT_IDS = Object.keys(AGENTS);
 
 /** Elo from the ladder (fitted), with a fallback ordering. */
-export const eloOf = (id) => LADDER.elo?.[id] ?? { whale: 900, station: 1000, nit: 1100, maniac: 1150, reg: 1400, shark: 1600, pro: 1750 }[id];
+export const eloOf = (id) => LADDER.elo?.[id] ?? { whale: 900, livestation: 950, station: 1000, nit: 1100, maniac: 1150, reg: 1400, shark: 1600, pro: 1750 }[id];
 
 /** A word for an Elo. */
 export function levelOf(elo) {

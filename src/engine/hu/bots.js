@@ -16,6 +16,9 @@ export const BOT_TYPES = {
   // who folds far too much for heads-up (the Pro beat him by ~110bb/100)
   reg: { name: 'Reg', profile: 'gto', desc: 'A solid regular: sensible ranges, balanced-ish betting, folds when beat.' },
   station: { name: 'Station', profile: 'station' },
+  // the live caricature beside the fitted Station; no exploit plans of his own are solved, so
+  // Level 2 grades him against the Station's (the closest villain the library knows)
+  livestation: { name: 'Live Station', profile: 'livestation', plans: 'station' },
   nit: { name: 'Nit', profile: 'nit' },
   maniac: { name: 'Maniac', profile: 'maniac' },
   whale: { name: 'Whale', profile: 'whale' },
@@ -41,6 +44,7 @@ const PRE = {
   reg: { raise: [0.42, 0.1, 0.04, 0.025, 0.02], cont: [0.42, 0.55, 0.26, 0.065, 0.04], open: 2.5, noise: 0 },
   nit: { raise: [0.18, 0.03, 0.02, 0.02, 0.015], cont: [0.18, 0.22, 0.09, 0.03, 0.025], open: 2.5, noise: 0 },
   station: { raise: [0.06, 0.02, 0.015, 0.015, 0.015], cont: [0.5, 0.72, 0.45, 0.12, 0.08], open: 3.5, noise: 0 },
+  livestation: { raise: [0.04, 0.012, 0.01, 0.01, 0.01], cont: [0.55, 0.8, 0.55, 0.15, 0.09], open: 3.5, noise: 0 },
   maniac: { raise: [0.75, 0.3, 0.15, 0.1, 0.06], cont: [0.75, 0.7, 0.5, 0.2, 0.12], open: 3.5, noise: 0.05 },
   whale: { raise: [0.1, 0.05, 0.03, 0.025, 0.02], cont: [0.6, 0.78, 0.6, 0.25, 0.15], open: 3.5, noise: 0.08 },
   tag: { raise: [0.4, 0.12, 0.05, 0.03, 0.02], cont: [0.4, 0.45, 0.2, 0.06, 0.04], open: 2.5, noise: 0 },

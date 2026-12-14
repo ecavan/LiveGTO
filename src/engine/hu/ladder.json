@@ -9,7 +9,8 @@
   "maniac": 1380,
   "reg": 1560,
   "shark": 1810,
-  "pro": 2000
+  "pro": 2000,
+  "livestation": 1200
  },
  "avg": {
   "whale": -63.8,
@@ -18,7 +19,8 @@
   "maniac": -27,
   "reg": 17.4,
   "shark": 54.6,
-  "pro": 70.2
+  "pro": 70.2,
+  "livestation": -97.6
  },
  "results": {
   "whale": {
@@ -53,6 +55,15 @@
   },
   "shark": {
    "pro": 55
+  },
+  "livestation": {
+   "whale": -112.9,
+   "station": -63.1,
+   "nit": 35.9,
+   "maniac": -101.7,
+   "reg": 3.4,
+   "shark": -185.4,
+   "pro": -259.3
   }
  },
  "ci": {

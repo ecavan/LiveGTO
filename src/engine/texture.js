@@ -98,7 +98,8 @@ export function boardTags(board) {
   else if (maxSuit === 3) tags.push('flush possible');
   else if (maxSuit === 2 && board.length < 5) tags.push('flush draw');
   const w = maxInWindow(board);
-  if (w >= 4) tags.push('4 to a straight');
+  if (w >= 5) tags.push('a straight on the board');
+  else if (w >= 4) tags.push('4 to a straight');
   else if (w === 3) tags.push('straight possible');
   if (maxRank >= 3) tags.push('trips on board');
   else if (Object.values(rankCounts).filter(n => n >= 2).length >= 2) tags.push('double-paired');
@@ -129,3 +130,15 @@ export function remapCard(str, map) {
 }
 
 export const isCard = (s) => CARD.test(s);
+
+/**
+ * A copy of `x` (a library record, a puzzle, any JSON) with the suit map applied to every string
+ * that is one or more cards ('Kh', 'Ks4s', '5c5h6c...'). Puzzles are shown with random suits, so
+ * the text, the table and the walkthrough must all read the same remapped copy.
+ */
+export function remapDeep(x, map) {
+  if (typeof x === 'string') return remapCard(x, map);
+  if (Array.isArray(x)) return x.map(v => remapDeep(v, map));
+  if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, k === 'id' ? v : remapDeep(v, map)]));
+  return x;
+}

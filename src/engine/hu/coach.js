@@ -36,7 +36,7 @@ function sumW(w) {
 }
 
 /** The villain type the solver's exploit plans know, for a bot ('station' …; null for a Reg or a thinking bot). */
-export const planVillain = (agent) => (agent?.kind === 'profile' && BOT_TYPES[agent.id]?.profile !== 'gto' ? BOT_TYPES[agent.id]?.profile ?? null : null);
+export const planVillain = (agent) => (agent?.kind === 'profile' && BOT_TYPES[agent.id]?.profile !== 'gto' ? BOT_TYPES[agent.id]?.plans ?? BOT_TYPES[agent.id]?.profile ?? null : null);
 
 /**
  * EV of each of the hero's options against `agent` (see agents.js), and the best one.

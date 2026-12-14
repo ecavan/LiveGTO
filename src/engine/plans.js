@@ -4,7 +4,7 @@
  *   level   'gto' (Level 1, the baseline) or a villain type (Level 2: station, nit, maniac, whale;
  *           a hedge part-way from the baseline to the solver's exploit, see EXPLOIT_WEIGHT)
  *   street  'flop', or 'later' (turn and river); `levels` is every street together
- *   kind    dry · wet · paired · monotone (buckets.js boardKind)
+ *   kind    dry · twotone · wet · paired · monotone (buckets.js boardKind)
  *   dec     'bet' (first to act, or checked to you) · 'facing' (facing a bet), or the role the
  *           coach grades by: aggr · free · vs_cbet · vs_bet
  * Each entry: { act, p, dist } — the most common play for those hands and how often.
@@ -24,7 +24,9 @@ export const planSpots = () => PLANS.spots;
  */
 export function planFor(level, kind, dec, bucket, street = null) {
   const st = street && PLANS.streets?.[level]?.[street]?.[kind]?.[dec]?.[bucket];
-  return st ?? PLANS.levels?.[level]?.[kind]?.[dec]?.[bucket] ?? null;
+  const pl = st ?? PLANS.levels?.[level]?.[kind]?.[dec]?.[bucket] ?? null;
+  // a two-tone board the library has no plan for falls back to the connected wet board's
+  return pl ?? (kind === 'twotone' ? planFor(level, 'wet', dec, bucket, street) : null);
 }
 /** Level 2 plans sit this far from the baseline towards the solver's exploit (build-plans.mjs). */
 export const EXPLOIT_WEIGHT = PLANS.exploitWeight ?? 1;

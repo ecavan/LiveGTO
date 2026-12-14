@@ -14,7 +14,7 @@ export const isBlunder = (loss, pot) => loss >= 10 || loss >= 0.25 * Math.max(8,
 
 export const LEVELS = {
   1: { name: 'Level 1 · Baseline', short: 'Baseline', blurb: 'The solid play: how a strong player plays against a strong player. Learn this first.' },
-  2: { name: 'Level 2 · Exploit', short: 'Exploit', blurb: 'The best play against the villain in front of you: bet more into a Station, bluff a Nit, call down a Maniac.' },
+  2: { name: 'Level 2 · Exploit', short: 'Exploit', blurb: 'The best play against the villain in front of you: bet your value big into a Station, bluff a Nit, call down a Maniac.' },
 };
 
 export const getLevel = () => (Number(settings().level) === 2 ? 2 : 1);

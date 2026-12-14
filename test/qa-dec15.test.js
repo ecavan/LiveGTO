@@ -46,7 +46,7 @@ describe('bet sizes (QA Dec 12 #11, Dec 14 smaller issues)', () => {
       for (let g = 0; g < 60 && !t.done; g++) { expect(offGrid(ring, t)).toEqual([]); const m = ring.menu(t); if (!m.length) break; t = ring.act(t, m[Math.floor(rand() * m.length)]); }
     }
   });
-  it('the live table offers a live-sized open (5bb) next to the 3bb the bots use', async () => {
+  it('the live table offers a 3bb open and the live-sized 5bb (the size the bots use)', async () => {
     const ring = await import('../src/engine/ring/game.js');
     const s = ring.newHand({ n: 6, btn: 3, rand: ring.rng(1) });
     expect(ring.menu(s).filter(o => o.type === 'raise').map(o => o.to)).toEqual([3, 5]);
@@ -99,5 +99,61 @@ describe('"also fine" bluff line (browser QA)', () => {
     });
     expect(coachCard(mk(0.2903))).not.toContain('and a pure bluff needs');
     expect(coachCard(mk(0.40))).toContain('He folds 40% and a pure bluff needs 29%');
+  });
+});
+
+describe('puzzle suits: one remap for the whole record (QA Dec 14 recheck)', () => {
+  it('remaps every card string, the board, the hand, the next-card lists and the history, but not ids', async () => {
+    const { remapDeep } = await import('../src/engine/texture.js');
+    const m = { h: 'd', d: 'h', s: 'c', c: 's' };
+    const rec = { id: 'srp/Kh9s4d/x', board: ['Kh', '9s', '4d'], history: { prior: ['check', 'Kh'] }, puzzles: [{ cards: '9h8h', next: { acts: [['bet', '5c5h']] } }], pot: 5.5, actions: ['check', 'bet 33%'] };
+    const r = remapDeep(rec, m);
+    expect(r.id).toBe(rec.id);
+    expect(r.board).toEqual(['Kd', '9c', '4h']);
+    expect(r.puzzles[0].cards).toBe('9d8d');
+    expect(r.puzzles[0].next.acts[0]).toEqual(['bet', '5s5d']);
+    expect(r.history.prior).toEqual(['check', 'Kd']);
+    expect(r.actions).toEqual(['check', 'bet 33%']);
+    expect(rec.board).toEqual(['Kh', '9s', '4d']); // the cached record is untouched
+  });
+});
+
+describe('a straight on the board is not "air" (QA Dec 14 recheck #3)', () => {
+  const R = '23456789TJQKA', S = 'cdhs';
+  const c = (s) => s.match(/../g).map(x => R.indexOf(x[0]) * 4 + S.indexOf(x[1]));
+  it('T8 on K-Q-J-T-9 plays the board: a bluff-catcher that splits, and the tag says so', async () => {
+    const { bucketOf, bucketWhy } = await import('../src/engine/buckets.js');
+    const { boardTags } = await import('../src/engine/texture.js');
+    expect(bucketOf(c('Th8h'), c('KsQd9cJhTc'))).toBe('catcher');
+    expect(bucketWhy(c('Th8h'), c('KsQd9cJhTc'))).toMatch(/play the board \(a straight\)/);
+    expect(bucketOf(c('As2d'), c('KsQd9cJhTc'))).toBe('nuts'); // the ace makes the higher straight
+    expect(boardTags(['Ks', 'Qd', '9c', 'Jh', 'Tc'])).toContain('a straight on the board');
+    expect(boardTags(['Ks', 'Qd', '9c', 'Jh'])).toContain('4 to a straight');
+  });
+});
+
+describe('live table bots open to the live size (QA Dec 14 recheck #4)', () => {
+  it('a bot raising first in opens to 5bb plus 1bb per limper (short stacks shove)', async () => {
+    const { rng } = await import('../src/engine/ring/game.js');
+    const { createTable, startHand, heroToAct, coachNow, heroAct, botAct, endHand } = await import('../src/engine/ring/session.js');
+    const rand = rng(11);
+    const t = createTable({ n: 6, rand, level: 'easy' });
+    const opens = [];
+    for (let h = 0; h < 120 && opens.length < 25; h++) {
+      startHand(t, rand);
+      for (let g = 0; g < 100 && !t.s.done; g++) {
+        if (heroToAct(t)) { heroAct(t, coachNow(t).options.findIndex(o => o.type === 'fold' || o.type === 'check')); continue; }
+        const s = t.s;
+        const first = s.street === 0 && !s.log.some(e => e.street === 0 && (e.type === 'raise' || e.type === 'allin'));
+        const limpers = s.log.filter(e => e.street === 0 && e.type === 'call').length;
+        const seat = s.toAct;
+        botAct(t, rand);
+        const e = t.s.log[t.s.log.length - 1];
+        if (first && e.seat === seat && e.type === 'raise') opens.push([e.to, 5 + limpers]);
+      }
+      endHand(t);
+    }
+    expect(opens.length).toBeGreaterThan(10);
+    for (const [to, want] of opens) expect(to).toBe(want);
   });
 });

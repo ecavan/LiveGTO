@@ -200,7 +200,7 @@ const ROLE_NAME = { aggr: 'checked to you after your bet', free: 'after a checke
 // on the flop the last bet was the preflop raise
 const ROLE_NAME_FLOP = { aggr: 'checked to you as the raiser', free: 'after a limped pot', vs_cbet: 'facing his c-bet', vs_bet: 'facing his lead', donk: 'first to act against the raiser', vs_raise: 'facing a raise' };
 const roleName = (plan) => (plan.street === 'flop' ? ROLE_NAME_FLOP : ROLE_NAME)[plan.role];
-const KIND_NAME = { dry: 'a dry board', wet: 'a wet board', paired: 'a paired board', monotone: 'a monotone board' };
+const KIND_NAME = { dry: 'a dry board', wet: 'a connected wet board', twotone: 'a two-tone wet board', paired: 'a paired board', monotone: 'a monotone board' };
 const CAT_NAME = { fold: 'fold', check: 'check', call: 'call', 'bet small': 'bet small', 'bet big': 'bet big', raise: 'raise' };
 const CAT_DOES = { fold: 'folds', check: 'checks', call: 'calls', 'bet small': 'bets small', 'bet big': 'bets big', raise: 'raises' };
 

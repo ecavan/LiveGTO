@@ -1,4 +1,6 @@
 # Spot families for the puzzle library. Build with:
+# (Dec 2026: two-tone flops with the ranks apart added to each family, Kh7d2h ... Js5s2d, so the
+#  'twotone' board kind has plans of its own; see buckets.js boardKind.)
 #   cargo run --release -p ps-cli -- library library/families.toml --out ../public/library
 #
 # Ranges (docs/theory-audit.md §4):
@@ -18,7 +20,7 @@ ip_range = "22+,A2s+,K2s+,Q5s+,J7s+,T9s,98s,87s,76s,65s,54s,43s,T8s,97s,86s,75s,
 oop_range = "JJ-22,AQs-A6s,A3s-A2s,KQs-K5s,QJs-Q6s,JTs-J7s,T9s-T7s,98s-96s,87s-85s,76s-74s,65s-63s,54s-53s,43s,AQo-A8o,KQo-K9o,QJo-Q9o,JTo-J9o,T9o,98o"
 pot = 5.5
 stack = 97.5
-flops = ["Kh9s4d", "As7d2c", "QsJh8h", "Td9d6c", "8s5h2d", "7h7d3c", "AhKd5s", "9h8c7d", "Jc6c3c", "5d4c3h"]
+flops = ["Kh9s4d", "As7d2c", "QsJh8h", "Td9d6c", "8s5h2d", "7h7d3c", "AhKd5s", "9h8c7d", "Jc6c3c", "5d4c3h", "Kh7d2h", "Qd6d2s"]
 turns_per_line = 2
 rivers_per_line = 1
 profiles = ["gto.toml", "station.toml", "nit.toml", "maniac.toml", "whale.toml"]
@@ -38,7 +40,7 @@ oop_range = "22+,A2s+,K7s+,Q9s+,JTs,T9s,98s,87s,76s,65s,54s,43s,J9s,T8s,97s,86s,
 ip_range = "JJ-22,AQs-A6s,A3s-A2s,KTs+,QTs+,JTs,T9s,98s,87s,76s,65s,AQo,AJo,KQo"
 pot = 11.5
 stack = 95.0
-flops = ["Ah8d3c", "Kc7s2h", "Js9s4d", "Th6c5h", "9d9c4s", "Qh5d3s", "8c7c2c", "KsQd9h"]
+flops = ["Ah8d3c", "Kc7s2h", "Js9s4d", "Th6c5h", "9d9c4s", "Qh5d3s", "8c7c2c", "KsQd9h", "Ad8d3c"]
 profiles = ["gto.toml", "station.toml", "nit.toml", "maniac.toml", "whale.toml"]
 seed = 11
 
@@ -54,7 +56,7 @@ ip_range = "22+,A2s+,KTs+,QTs+,JTs,T9s,98s,87s,76s,AQo+"
 oop_range = "JJ-22,AJs-A2s,KTs+,QTs+,JTs,T9s,98s,87s,76s,65s,54s,AQo,KQo"
 pot = 10.5
 stack = 95.0
-flops = ["Ks8d3c", "Ad9h5s", "QcJc4h", "8h7h2d", "6s6d2c", "Tc4d3s", "AhTh5h", "JdTc9s"]
+flops = ["Ks8d3c", "Ad9h5s", "QcJc4h", "8h7h2d", "6s6d2c", "Tc4d3s", "AhTh5h", "JdTc9s", "Kc8c3d"]
 profiles = ["gto.toml", "station.toml", "nit.toml", "maniac.toml", "whale.toml"]
 seed = 13
 
@@ -70,7 +72,7 @@ oop_range = "TT+,AJs+,KQs,A5s,A4s,76s,65s,AKo,AQo"
 ip_range = "JJ-55,AQs-ATs,KJs+,QJs,JTs,T9s,98s,AQo"
 pot = 36.5
 stack = 82.0
-flops = ["Kh7d2s", "Ac9c5d", "Jh8h6c", "Td5s5c", "Qs4d3h", "9h7c6d", "Kc9c3c", "5s4d2h"]
+flops = ["Kh7d2s", "Ac9c5d", "Jh8h6c", "Td5s5c", "Qs4d3h", "9h7c6d", "Kc9c3c", "5s4d2h", "Qh7h2c"]
 profiles = ["gto.toml", "station.toml", "nit.toml", "maniac.toml", "whale.toml"]
 seed = 17
 
@@ -86,6 +88,6 @@ ip_range = "99-22,AJs-A2s,K8s+,Q9s+,J9s+,T8s+,97s+,86s+,75s+,65s,54s,AJo-A8o,KTo
 oop_range = "88-22,A9s-A2s,KTs-K2s,QJs-Q2s,JTs-J2s,T9s-T2s,98s-92s,87s-82s,76s-72s,65s-62s,54s-52s,43s-42s,32s,AJo-A2o,KQo-K2o,QJo-Q2o,JTo-J2o,T9o-T2o,98o-92o,87o-82o,76o-72o,65o-62o,54o-52o,43o-42o,32o"
 pot = 2.5
 stack = 99.0
-flops = ["Kd8s4h", "Ah6c2d", "Jc9c7s", "7d5d3h", "QhQs8c", "Ts4c2h"]
+flops = ["Kd8s4h", "Ah6c2d", "Jc9c7s", "7d5d3h", "QhQs8c", "Ts4c2h", "Js5s2d"]
 profiles = ["gto.toml", "station.toml", "nit.toml", "maniac.toml", "whale.toml"]
 seed = 19
