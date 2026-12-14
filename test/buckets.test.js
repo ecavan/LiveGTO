@@ -48,7 +48,11 @@ describe('hand buckets', () => {
     expect(boardKind(c('2s9d6s8c'))).toBe('wet'); // 9-8-6: straight draws, and a flush draw
     expect(boardKind(c('Ks7h2dKc'))).toBe('paired'); // the turn pairs the board
     expect(boardKind(c('Ks7h2dTh'))).toBe('twotone'); // a flush draw arrives, ranks still apart
-    expect(boardKind(c('Ks7h2d4h'))).toBe('wet'); // 4-2: easy straight draws
+    expect(boardKind(c('Ks7h2d4h'))).toBe('twotone'); // 4-2 only makes wheel draws: not connected
+    // QA Dec 14 deeper pass: J-3-2 rainbow is dry; a third low card still connects it
+    expect(boardKind(c('Jc3d2s'))).toBe('dry');
+    expect(boardKind(c('5c3d2s'))).toBe('wet');
+    expect(boardKind(c('Ks6d4h'))).toBe('wet'); // 6-4: open-enders with 75, 53
     expect(boardKind(c('Ks7h2d4h3c'))).toBe('wet'); // 4-3-2: a straight is possible
     expect(boardKind(c('Ks7h2dJhQd'))).toBe('wet'); // K-Q-J: a straight is possible
     expect(boardKind(c('As8h3d8c'))).toBe('paired');
