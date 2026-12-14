@@ -4,7 +4,7 @@
  * it changes against each villain type. The plans come from the solved library (plans.json); the
  * examples from the same bucket code the coach and the puzzles use.
  */
-import { icon, esc, cards, handText, levelSwitch, wireLevel } from '../kit.js';
+import { icon, esc, cards, handText } from '../kit.js';
 import { BUCKETS, BUCKET_PLAN, composition, bucketOf, bucketWhy, BUCKET, boardDangers, BOARD_KINDS } from '../../engine/buckets.js';
 import { planFor, planSpots, PLAN_VILLAINS, ACT_NAME, ACT_TIP, planActs, SPLIT, EXPLOIT_WEIGHT } from '../../engine/plans.js';
 import { getLevel } from '../../engine/level.js';
@@ -24,6 +24,8 @@ const BCOL = { nuts: '#f43f5e', value: '#f59e0b', catcher: '#eab308', draw: '#38
 const ACOL = { check: '#38bdf8', fold: '#64748b', call: '#0ea5e9', 'bet small': '#34d399', 'bet big': '#059669', raise: '#f59e0b' };
 let kind = 'dry';
 let street = 'flop'; // 'flop' | 'later' (turn and river)
+// which level's plans the table shows: this page only, the app's grading level is not changed
+let shown = null;
 let villain = 'station';
 
 export function render(container) {
@@ -83,7 +85,7 @@ function journey() {
 }
 
 function draw(container) {
-  const level = getLevel();
+  const level = shown ?? getLevel();
   const b = BOARDS[kind];
   container.innerHTML = `<div class="page max-w-3xl space-y-5 fade-up">
     <a href="#train" class="btn btn-quiet text-sm">${icon('back', 'w-4 h-4')} Learn</a>
@@ -100,7 +102,8 @@ function draw(container) {
     <section class="panel panel-pad space-y-3">
       <div class="flex items-start justify-between gap-3 flex-wrap">
         <h2 class="text-lg font-semibold text-white">The plan, by board</h2>
-        ${levelSwitch({ blurb: false })}
+        <div class="space-y-1"><div class="seg">${[1, 2].map(k => `<button data-show="${k}" class="${k === level ? 'on' : ''}">Level ${k}</button>`).join('')}</div>
+          <div class="text-[11px] text-ink-400">Shows plans only; the coach grades at Level ${getLevel()} (Settings)</div></div>
       </div>
       <p class="text-sm text-ink-300">${level === 1
         ? 'Level 1, the baseline: what the solver does with each bucket against a solid player. Learn this first; it is also the right default against someone you haven\'t read yet.'
@@ -142,5 +145,5 @@ function draw(container) {
   container.querySelectorAll('[data-kind]').forEach(el => el.addEventListener('click', () => { kind = el.dataset.kind; draw(container); }));
   container.querySelectorAll('[data-street]').forEach(el => el.addEventListener('click', () => { street = el.dataset.street; draw(container); }));
   container.querySelectorAll('[data-vil]').forEach(el => el.addEventListener('click', () => { villain = el.dataset.vil; draw(container); }));
-  wireLevel(container, () => draw(container));
+  container.querySelectorAll('[data-show]').forEach(b => b.addEventListener('click', () => { shown = Number(b.dataset.show); draw(container); }));
 }
