@@ -55,24 +55,30 @@ export const CLASS_AS_BUCKET = {
 // ------------------------------------------------------------------ board kinds
 
 /**
- * Four kinds of board, decided on the flop (the way players talk about boards; what the turn and
+ * Five kinds of board, decided on the flop (the way players talk about boards; what the turn and
  * river change shows up in your bucket instead: a set becomes Value when the flush comes in):
  *   monotone  three of a suit: a flush is already possible
  *   paired    a pair on the board: full houses are possible, few strong hands around
- *   wet       two of a suit or connected cards (J♥T♥8♣, 9-8-4): draws everywhere
+ *   wet       connected cards, two of a suit or not (J♥T♥8♣, 9-8-4): straight draws everywhere
+ *   twotone   two of a suit but the ranks far apart (K♥7♦2♥): a flush draw, few straight draws.
+ *             Still a wet board (isWet), the less connected end of it
  *   dry       none of that (K♠7♥2♦, A-8-3 rainbow): few draws
  */
 export const BOARD_KINDS = {
   dry: { name: 'Dry', desc: 'rainbow, unpaired, cards far apart: few draws' },
-  wet: { name: 'Wet', desc: 'two of a suit or connected cards: draws everywhere' },
+  twotone: { name: 'Wet, two-tone', desc: 'two of a suit, cards far apart: a flush draw but few straight draws' },
+  wet: { name: 'Wet, connected', desc: 'connected cards, two of a suit or not: straight draws everywhere' },
   paired: { name: 'Paired', desc: 'a pair on the flop' },
   monotone: { name: 'Monotone', desc: 'three of one suit on the flop' },
 };
+/** Both kinds of wet board: connected (wet) and two-tone with the ranks apart (twotone). */
+export const isWet = (kind) => kind === 'wet' || kind === 'twotone';
 export function boardKind(board) {
   const flop = board.slice(0, 3);
   if (maxSuitCount(flop) >= 3) return 'monotone';
   if (new Set(flop.map(rank)).size < 3) return 'paired';
-  if (maxSuitCount(flop) === 2 || maxInWindow(flop) >= 3 || closeRanks(flop)) return 'wet';
+  if (maxInWindow(flop) >= 3 || closeRanks(flop)) return 'wet';
+  if (maxSuitCount(flop) === 2) return 'twotone';
   return 'dry';
 }
 /**

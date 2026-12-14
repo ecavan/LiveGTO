@@ -10,7 +10,7 @@
  *             you are first to act out of position on the turn or river) · 'vs_cbet' (his bet
  *             after his bet last street) · 'vs_bet' (his bet after a checked street) · 'vs_raise'
  *             (your c-bet was raised; flop spots only)
- *   kind      dry · wet · paired · monotone (buckets.js boardKind, on the board of the spot)
+ *   kind      dry · twotone · wet · paired · monotone (buckets.js boardKind, on the board of the spot)
  *
  * Buckets from the solver's classes: Nuts ← monster, Value ← strong, Bluff-catcher ← medium +
  * weak, Draw ← draw. Air is split the way the solver splits it: it bets (or continues) with its
@@ -28,7 +28,7 @@ import { category, guard } from './lib/exploit-guard.mjs';
 
 const dir = process.argv[2] || 'public/library';
 const FACING = new Set(['oop_vs_bet', 'ip_vs_bet', 'oop_vs_bet_small', 'ip_vs_bet_small', 'oop_vs_raise', 'ip_vs_raise']);
-const KINDS = ['dry', 'wet', 'paired', 'monotone'];
+const KINDS = ['dry', 'twotone', 'wet', 'paired', 'monotone'];
 const STREETS = ['flop', 'later']; // the flop has its own plans; turn and river share one
 /**
  * Level 2 is a hedge, not the full exploit: the plan is EXPLOIT_WEIGHT of the way from the

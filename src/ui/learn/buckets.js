@@ -15,7 +15,8 @@ import { pct } from '../../engine/potmath.js';
 const c = (s) => ids(s.match(/../g));
 const BOARDS = {
   dry: { label: 'K♠ 7♥ 2♦', cards: 'Ks7h2d', note: 'Dry: no flush draw, hardly any straight draws. Most hands are pairs or air, and your strong hands stay strong.' },
-  wet: { label: 'J♥ T♥ 8♣', cards: 'JhTh8c', note: 'Wet: flush and straight draws everywhere; two pair and sets can be outdrawn, so they are Value, not Nuts.' },
+  twotone: { label: 'K♥ 7♦ 2♥', cards: 'Kh7d2h', note: 'Wet, two-tone: a flush draw, but the cards are far apart, so few straight draws. Your strong hands mostly stay strong; the hearts are the draws to watch.' },
+  wet: { label: 'J♥ T♥ 8♣', cards: 'JhTh8c', note: 'Wet, connected: flush and straight draws everywhere; two pair and sets can be outdrawn, so they are Value, not Nuts.' },
   paired: { label: '9♣ 9♦ 4♠', cards: '9c9d4s', note: 'Paired: few strong hands. Trips and full houses are the nuts; any pocket pair is a decent bluff-catcher.' },
   monotone: { label: '8♣ 7♣ 2♣', cards: '8c7c2c', note: 'Monotone: a flush is already possible. Only flushes are the nuts; a set or an overpair without a club is Value.' },
 };

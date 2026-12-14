@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bucketOf, composition, plan, boardDangers, bucketsOn, boardKind, boardLine, BUCKET_KEYS } from '../src/engine/buckets.js';
+import { bucketOf, composition, plan, boardDangers, bucketsOn, boardKind, isWet, boardLine, BUCKET_KEYS } from '../src/engine/buckets.js';
 import { planFor, planOn } from '../src/engine/plans.js';
 import { ids } from '../src/engine/hu/hand.js';
 import { N } from '../src/engine/hu/equity.js';
@@ -35,14 +35,26 @@ describe('hand buckets', () => {
     expect(boardKind(c('As8d3c'))).toBe('dry');
     expect(boardKind(c('JhTh8c'))).toBe('wet');
     expect(boardKind(c('9s8d4c'))).toBe('wet'); // connected
-    expect(boardKind(c('Ks7h2h'))).toBe('wet'); // two-tone
+    // two of a suit is still wet; inside wet, connected ranks (straight draws) are the wetter kind
+    expect(boardKind(c('Ks7h2h'))).toBe('twotone'); // two-tone, ranks apart
+    expect(boardKind(c('Ac9c5d'))).toBe('twotone'); // A-5 is only a gutshot window
+    expect(boardKind(c('Jh8h6c'))).toBe('wet'); // two-tone and connected
+    expect(boardKind(c('Js9s4d'))).toBe('wet'); // J-9: an open-ender is easy
+    expect(isWet(boardKind(c('Ks7h2h'))) && isWet(boardKind(c('JhTh8c'))) && !isWet(boardKind(c('Ks7h2d')))).toBe(true);
     expect(boardKind(c('9c9d4s'))).toBe('paired');
     expect(boardKind(c('8c7c2c'))).toBe('monotone');
     expect(boardKind(c('Ks7h2dKc'))).toBe('dry'); // the turn doesn't change the kind
   });
+  it('two-tone boards have plans of their own from the library, not the connected wet board\'s', async () => {
+    const PLANS = (await import('../src/engine/plans.json')).default;
+    expect(Object.keys(PLANS.levels.gto.twotone.bet)).toEqual(expect.arrayContaining(BUCKET_KEYS));
+    // the solver plays them differently: with few straight draws, the nuts raise a bet to charge the flush draw
+    expect(planFor('gto', 'twotone', 'facing', 'nuts').act).toBe('raise');
+    expect(planFor('gto', 'wet', 'facing', 'nuts').act).toBe('call');
+  });
   it('plans: one play per bucket, board kind and decision, at both levels', () => {
     for (const lv of ['gto', 'station', 'nit', 'maniac', 'whale']) {
-      for (const kind of ['dry', 'wet', 'paired', 'monotone']) {
+      for (const kind of ['dry', 'twotone', 'wet', 'paired', 'monotone']) {
         for (const dec of ['bet', 'facing']) {
           for (const k of BUCKET_KEYS) {
             const p = planFor(lv, kind, dec, k);
