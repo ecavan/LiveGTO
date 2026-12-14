@@ -128,7 +128,7 @@ export function gradeDecision(s, k, idx, seat = HERO) {
     loss = Math.max(k.nominal, ref - opt.ev);
   }
   loss = Math.round(loss * 100) / 100;
-  const verdict = idx === k.best ? 'best' : k.fine.includes(idx) ? 'fine' : isBlunder(loss, pot(s)) ? 'blunder' : 'mistake';
+  const verdict = idx === k.best ? 'best' : k.fine.includes(idx) ? 'fine' : isBlunder(loss, pot(s), s.street === 0) ? 'blunder' : 'mistake';
   return {
     at: s.log.length, street: s.street, board: board(s), hole: s.holes[seat], pot: pot(s),
     toCall: legal(s).callAmount, options: k.options.map(o => ({ type: o.type, to: o.to, label: o.label, ev: o.ev, info: o.info })),

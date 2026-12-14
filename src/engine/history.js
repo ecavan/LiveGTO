@@ -132,7 +132,7 @@ export function grade(d) {
   if (d.verdict === 'best') return 'best';
   if (d.verdict === 'fine') return 'good';
   // from the loss, not the stored verdict, so hands stored before a rule change grade the same way
-  if (isBlunder(d.loss, d.pot)) return 'blunder';
+  if (isBlunder(d.loss, d.pot, d.street === 0)) return 'blunder';
   // one table, every street and every mode: under 1bb is an inaccuracy, from there a mistake, and a
   // blunder is 10bb or a quarter of the pot (isBlunder)
   return d.loss < 1 ? 'inaccuracy' : 'mistake';
