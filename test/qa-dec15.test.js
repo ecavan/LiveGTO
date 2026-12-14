@@ -168,3 +168,20 @@ describe('a loose preflop open is a mistake, not a blunder (QA Dec 14 deeper pas
     expect(grade({ verdict: 'mistake', loss: 2.31, pot: 1.5, street: 0 })).not.toBe('blunder');
   });
 });
+
+describe('a fold the price beats is a mistake (QA Dec 14 deeper pass #7)', () => {
+  it('31% equity facing 1bb into 4.5bb: calling is the play even where the plan folds the bucket', async () => {
+    const { gradeWithPlan } = await import('../src/engine/solid.js');
+    // the model: calling wins 0.31 × 6.5 − 1 ≈ 1bb; the plan folds this bucket 80%, calls 20%
+    const options = [{ type: 'fold', ev: 0 }, { type: 'call', to: 1, ev: 1.0 }, { type: 'raise', to: 4, ev: 0.2 }];
+    const g = gradeWithPlan(options, { source: 'gto', bucket: 'catcher', dist: { fold: 0.8, call: 0.2 } }, { myBet: 0, pot: 5.5, facing: true });
+    expect(g.rule).toBe('price');
+    expect(options[g.best].type).toBe('call');
+    expect(g.fine).not.toContain(0);
+    expect(g.losses[0]).toBeCloseTo(1.0, 2);
+    // a close price leaves the plan alone
+    const close = gradeWithPlan([{ type: 'fold', ev: 0 }, { type: 'call', to: 1, ev: 0.3 }], { source: 'gto', bucket: 'catcher', dist: { fold: 0.8, call: 0.2 } }, { myBet: 0, pot: 5.5, facing: true });
+    expect(close.rule).not.toBe('price');
+    expect(close.fine).toContain(0);
+  });
+});
