@@ -78,3 +78,13 @@ describe('puzzle grade measures from the answer (browser QA)', () => {
     expect(grade(puzzle, record, 0).loss_bb).toBeCloseTo(1.87, 6);
   });
 });
+
+describe('EV bars agree with the verdict (browser QA)', () => {
+  it('a play inside the fine tolerance reads "fine", not a cost', async () => {
+    const { evBars } = await import('../src/ui/kit.js');
+    const html = evBars([{ label: 'Check', ev: 1 }, { label: 'Bet 10bb', ev: 0.53 }, { label: 'All-in', ev: -3 }], { best: 0, fine: [1], chosen: 1 });
+    expect(html).not.toContain('−0.47');
+    expect(html).toContain('>fine<');
+    expect(html).toContain('−4.00');
+  });
+});
