@@ -124,7 +124,7 @@ function draw(container) {
       <div class="text-sm text-ink-300"><b class="text-white">${a.name}</b> vs <b class="text-white">${b.name}</b> · ${view.done ? `hand ${m.handNo} done` : `playing hand ${m.handNo}`}${st.guess && st.score.n ? ` · your guesses <b class="text-white">${st.score.right}/${st.score.n}</b>${st.score.streak >= 3 ? ` · ${st.score.streak} in a row 🔥` : ''}` : ''}</div>
       <div class="flex items-center gap-2 flex-wrap max-w-full"><button id="w-new" class="btn btn-quiet text-sm">Change bots</button></div>
     </div>
-    <div class="grid lg:grid-cols-[minmax(0,1fr)_400px] gap-5 lg:grid-flow-dense items-start">
+    <div class="grid lg:grid-cols-[minmax(0,1fr)_400px] lg:grid-rows-[auto_1fr] gap-5 lg:grid-flow-dense items-start">
       <div class="space-y-4 min-w-0">
         ${table(view)}
         <div class="flex items-center gap-2 flex-wrap">
