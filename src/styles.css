@@ -245,6 +245,14 @@
   .ring-seat:not(.hero) .pod-sub { max-width: 82px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rtable { width: calc(100% - 44px); margin-top: 34px; }
 }
+/* the narrowest phones (320px): six plates, bets and the pot do not fit at the 375px sizes */
+@media (max-width: 360px) {
+  .ring-seat .pod-plate { min-width: 58px !important; max-width: 80px; padding: 2px 5px !important; }
+  .ring-seat:not(.hero) .pod-sub { display: none; }
+  .ring-seat.hero .pc.lg { --w: 34px; }
+  .ring-bet b { font-size: 10px; padding: 1px 5px; }
+  .rtable { width: calc(100% - 30px); }
+}
 
 /* review: move chips */
 .mv { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; line-height: 1.2; min-height: 32px; padding: 4px 10px; border-radius: 8px; border: 1px solid transparent; background: rgb(var(--ink-800) / .6); }
