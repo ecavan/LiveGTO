@@ -22,7 +22,7 @@ describe('defendAtMdf', () => {
 describe('an overbet shove is priced on every street (QA Dec 14 #7)', () => {
   it('9-high jamming many pots into a turn pot costs real money, not the floor', () => {
     let s = newHand({ holes: [ids(['Qh', 'Jh']), ids(['9c', '3d'])], board: ids(['Kc', '5c', '2d', '7s', '4h']) });
-    s = pick(s, 'raise', 2.5); s = pick(s, 'call');
+    s = pick(s, 'raise', 3); s = pick(s, 'call');
     s = pick(s, 'check'); s = pick(s, 'check');
     expect(s.toAct).toBe(BB);
     const k = coach(s, BB, createAgent('reg'), { level: 1 });

@@ -73,7 +73,7 @@ function draw(container) {
     // the same order, and so the same number keys, as the table: fold, call, raise
     const labels = q.kind === 'rfi' ? [['fold', 'Fold'], ['raise', 'Raise']]
       : q.call.size ? [['fold', 'Fold'], ['call', 'Call'], ['raise', '3-bet']] : [['fold', 'Fold'], ['raise', '3-bet']];
-    const situation = q.kind === 'rfi' ? `Folded to you in the <b>${q.hero}</b>.` : `<b>${q.opener}</b> opens to 3bb. You are in the <b>${q.hero}</b>.`;
+    const situation = q.kind === 'rfi' ? `Folded to you in the <b>${q.hero}</b>.` : `<b>${q.opener}</b> opens to 5bb ($10 at $1/$2). You are in the <b>${q.hero}</b>.`;
     const share = Math.round(100 * (comboShare(q.raise) + comboShare(q.call)));
     main = `<div class="panel panel-pad space-y-5">
       <div class="text-center text-lg text-ink-100">${situation}</div>

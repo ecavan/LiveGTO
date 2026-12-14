@@ -9,10 +9,10 @@ import { actCategory, gradeWithPlan, solidPlan, CHART_MIN } from '../src/engine/
 
 const pick = (s, type, to = null) => { const o = menu(s).find(m => m.type === type && (to == null || Math.abs(m.to - to) < 0.02)); if (!o) throw new Error(`no ${type} ${to}`); return act(s, o); };
 
-/** BTN opens 2.5, BB calls; then the flop. Hero = BB. */
+/** BTN opens 3, BB calls; then the flop. Hero = BB. */
 function bbCallsOpen(heroCards, villainCards, board) {
   let s = newHand({ holes: [ids(villainCards), ids(heroCards)], board: ids(board) });
-  s = pick(s, 'raise', 2.5);
+  s = pick(s, 'raise', 3);
   s = pick(s, 'call');
   return s;
 }
@@ -64,7 +64,7 @@ describe('solid grading', () => {
   it('Level 2 exploits a villain type the solver knows; a Reg, a Shark or a Pro get the GTO plan', () => {
     // hero on the button, checked to after his own raise: the aggressor's spot the library solves
     let s = newHand({ holes: [ids(['Kd', 'Jd']), ids(['Ks', '4d'])], board: ids(['3h', '9d', '2c', 'Qd', '3s']) });
-    s = pick(s, 'raise', 2.5); s = pick(s, 'call'); s = pick(s, 'check');
+    s = pick(s, 'raise', 3); s = pick(s, 'call'); s = pick(s, 'check');
     expect(s.toAct).toBe(BTN);
     const st = coach(s, BTN, createAgent('station'), { level: 2 }).solid;
     expect(st.source).toBe('station');
