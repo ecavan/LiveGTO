@@ -42,3 +42,12 @@ describe('facing a 3-bet at the live table (QA Dec 14 #4)', () => {
     expect(raise.ev).toBeLessThan(call.ev);
   });
 });
+
+describe('Watch showcase (QA Dec 14 #9)', () => {
+  it('"How the Pro milks a Station": the Pro reads him as a Station from the first hand', async () => {
+    const { createMatch } = await import('../src/engine/hu/watch.js');
+    const m = createMatch('pro', 'station', { read: true });
+    expect(m.agents[0].model.pi.station).toBeGreaterThan(0.8);
+    expect(createMatch('pro', 'station').agents[0].model.pi.station).toBeLessThan(0.5);
+  });
+});

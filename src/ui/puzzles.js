@@ -285,8 +285,19 @@ function bothLevels(r, p, choice) {
   const rows = sib.map(x => {
     const row = x.classes.find(c => c.class === p.class);
     if (!row) return null;
-    const best = row.exploit.pure.reduce((m, v, i) => (v > row.exploit.pure[m] ? i : m), 0);
-    return { name: x.villain.name, act: x.actions_short[best], p: row.exploit.pure[best] };
+    // an exploit shove many times the pot (95bb into 11.5bb) is never the lesson: at most the
+    // biggest size the baseline uses, so a shove the baseline never makes counts as its biggest bet
+    const pure = row.exploit.pure.slice();
+    const huge = (i) => /^all-in/i.test(x.actions[i]) && parseFloat(x.actions[i].replace(/^all-in\s*/i, '')) > 2.5 * (x.pot || r.pot);
+    const gtoUses = (i) => (row.gto?.pure?.[i] ?? 0) >= 0.05;
+    pure.forEach((v, i) => {
+      if (!huge(i) || gtoUses(i)) return;
+      let big = -1;
+      pure.forEach((_, k) => { if (!/^(all-in|check|fold|call)/i.test(x.actions[k]) && (big < 0 || k > big)) big = k; });
+      if (big >= 0) { pure[big] += v; pure[i] = 0; }
+    });
+    const best = pure.reduce((m, v, i) => (v > pure[m] ? i : m), 0);
+    return { name: x.villain.name, act: x.actions_short[best], p: pure[best] };
   }).filter(Boolean);
   if (!rows.length) return '';
   return `<div class="text-sm rounded-lg bg-ink-850 border border-ink-700 px-3 py-2 space-y-1">

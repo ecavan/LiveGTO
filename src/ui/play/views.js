@@ -203,6 +203,23 @@ const TYPE_RE = /\b(a|an|the) (Station|Nit|Maniac|Whale)\b/g;
 /** With player styles hidden at the live table, the coach keeps the read to itself. */
 const maskType = (t, hide) => (hide && t ? String(t).replace(/the play against (a|an) (Station|Nit|Maniac|Whale)/g, 'the play against this player').replace(/the solver against (a|an) (Station|Nit|Maniac|Whale)/g, 'the solver against a player like him').replace(TYPE_RE, 'this kind of player') : t);
 
+/**
+ * The solver's share by option. A share belongs to a category (bet big), not a size: it is shown
+ * once, on that category's cheapest option, so the tags add up to 100%; the other sizes of a
+ * category the plan uses are "right play, wrong size" when they cost, else "same class".
+ */
+function shareTags(sol, d) {
+  const home = {};
+  sol.cats.forEach((c, i) => { const l = d.losses?.[i] ?? 0; if (home[c] == null || l < (d.losses?.[home[c]] ?? 0)) home[c] = i; });
+  // the same word as the plan's text (solid.js planDetail): the solver, or the rule where the library has no solve
+  const who = sol.source === 'donk' || sol.source === 'vs_raise' ? 'rule' : sol.source === 'multiway' ? 'plan' : 'solver';
+  return sol.cats.map((c, i) => {
+    const sh = sol.share[c] || 0;
+    if (home[c] === i) return `${who} ${pct(sh)}`;
+    return sh >= 0.25 && d.losses?.[i] > 0 ? 'right play, wrong size' : 'same class';
+  });
+}
+
 /** Why a play off the plan's first choice is still fine: on the plan, a play the solver mixes in, or worth as much by the model. */
 function fineWhy(d, sol, best, planLine) {
   const why = sol.because?.[d.chosen];
@@ -259,7 +276,7 @@ export function coachCard(d, { weights = null, botName = null, live = false, evN
   // one verdict, then the walkthrough; the numbers and the ranges open on request
   const spot = spotOfDecision(d, { botName });
   const numbers = `${d.heroBucket ? `<div class="text-sm text-ink-300">Your hand: <b class="text-amber-200">${esc(bucketName(d.heroBucket))}</b>${d.board?.length ? ` on ${handText(d.board.map(cardStr))}` : ''}</div>` : ''}
-    ${evBars(graded, { best: d.best, fine: d.fine, chosen: d.chosen, tags: sol?.share && sol.cats ? sol.cats.map((c, i) => ((sol.share[c] || 0) >= 0.25 && d.losses?.[i] > 0 ? 'right play, wrong size' : `solver ${pct(sol.share[c] || 0)}`)) : null })}
+    ${evBars(graded, { best: d.best, fine: d.fine, chosen: d.chosen, tags: sol?.share && sol.cats ? shareTags(sol, d) : null })}
     <div class="text-xs text-ink-400">${sol ? `Plan penalties in bb, not EVs. A play on the plan for your kind of hand costs 0. A play off it costs what the EV model says it gives up against the plan's play, and never less than ${fmtBB(Math.max(0.25, 0.05 * (d.pot || 0)))} here (5% of the pot), so an off-plan play the model happens to like still counts a little. The verdict, the penalty above and Review all read these same numbers.` : (evNote ?? evNoteFor(d, { botName }))}</div>
     ${modelNote}
     ${why ? `<div class="space-y-1.5 pt-1 border-t border-ink-700/60">${why}</div>` : ''}`;

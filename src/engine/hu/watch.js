@@ -9,16 +9,22 @@
 import { newHand, act, board, pot, BTN, BB } from './game.js';
 import { createAgent, policyAll, handEnded, adaptation, eloOf, AGENTS } from './agents.js';
 import { keyedMenu, matchOption } from './policy.js';
-import { topRead, HERO_TYPES } from './thinker.js';
+import { topRead, HERO_TYPES, newModel } from './thinker.js';
 import { comboIndex } from './equity.js';
 import { classify, handType, cardStr } from './hand.js';
 import { BOT_TYPES } from './bots.js';
 import { equityExact } from './session.js';
 
-export function createMatch(aId, bId) {
+/**
+ * `read`: player 1 starts already knowing what player 2 is (a showcase like "How the Pro milks a
+ * Station" should show the exploit from the first hand, not the Pro's first guesses).
+ */
+export function createMatch(aId, bId, { read = false } = {}) {
+  const agents = [createAgent(aId), createAgent(bId)];
+  if (read && HERO_TYPES.includes(bId)) agents[0].model = newModel(Object.fromEntries(HERO_TYPES.map(t => [t, t === bId ? 0.9 : 0.1 / (HERO_TYPES.length - 1)])));
   return {
     ids: [aId, bId],
-    agents: [createAgent(aId), createAgent(bId)],
+    agents,
     handNo: 0,
     seatOfA: BTN,
     s: null,
