@@ -75,20 +75,43 @@ describe('solid grading', () => {
     expect(coach(s, BTN, createAgent('station'), { level: 1 }).solid.source).toBe('gto');
   });
 
-  it('on the plan = any play the solver takes at least a quarter of the time; rare plays are small mistakes', () => {
-    const options = [{ type: 'fold', ev: 0 }, { type: 'call', to: 5, ev: 1.2 }, { type: 'raise', to: 15, ev: 2.5 }];
+  it('on the plan = any play the solver takes at least a quarter of the time; plays it mixes in are fine too', () => {
+    const options = [{ type: 'fold', ev: 0 }, { type: 'call', to: 5, ev: 1.2 }, { type: 'raise', to: 15, ev: -2.5 }];
     const g = gradeWithPlan(options, { dist: { fold: 0.5, call: 0.35, raise: 0.15 } }, { myBet: 0, pot: 10, facing: true, nominal: 0.5 });
     expect(g.chart).toEqual(['fold', 'call']);
     expect(g.best).toBe(0); // a split between two cheap lines: the more common one
     expect(g.split).toBe(true);
-    expect(g.fine).toEqual([0, 1]);
-    expect(g.losses[0]).toBe(0);
-    expect(g.losses[1]).toBe(0);
-    expect(g.losses[2]).toBe(0.5); // 15%: a small mistake, not what the model says (+2.5)
+    expect(g.fine).toEqual([0, 1, 2]); // 15%: the solver uses it, so no penalty whatever the model says
+    expect(g.because).toEqual(['plan', 'plan', 'mix']);
+    expect(g.losses).toEqual([0, 0, 0]);
+    // a play the solver hardly ever makes, and the model rates below the plan: costs the model's loss, at least the nominal
     const g2 = gradeWithPlan(options, { dist: { fold: 0.9, call: 0.08, raise: 0.02 } }, { myBet: 0, pot: 10, facing: true, nominal: 0.5 });
-    expect(g2.fine).toEqual([0]);
-    expect(g2.losses[1]).toBe(0.5); // the model says calling beats folding; off the plan still costs the nominal
+    expect(g2.because[2]).toBe(null);
+    expect(g2.losses[2]).toBe(2.5);
     expect(CHART_MIN).toBe(0.25);
+  });
+
+  it('a play the model rates at least as high as the plan is never a mistake (QA Dec 14 #1)', () => {
+    // BB 9-high, flop checked through, turn: plan checks, a 75% probe wins (he folds 56%, needs 43%)
+    const options = [{ type: 'check', ev: 0.4 }, { type: 'bet', to: 3, ev: 0.35 }, { type: 'bet', to: 6, ev: 0.9 }];
+    const g = gradeWithPlan(options, { dist: { check: 0.95, 'bet big': 0.05 } }, { myBet: 0, pot: 8, facing: false, nominal: 0.4 });
+    expect(g.best).toBe(0); // the plan stays the advice
+    expect(g.because).toEqual(['plan', 'ev', 'ev']); // the small bet ties within EV_TIE; the big one is worth more
+    expect(g.losses).toEqual([0, 0, 0]);
+    // the same bet worth clearly less than the check still costs
+    const worse = [{ type: 'check', ev: 0.4 }, { type: 'bet', to: 6, ev: -0.6 }];
+    expect(gradeWithPlan(worse, { dist: { check: 0.95, 'bet big': 0.05 } }, { myBet: 0, pot: 8, facing: false, nominal: 0.4 }).losses[1]).toBe(1);
+  });
+
+  it('a giant shove the model likes is not fine just because the model likes it', () => {
+    const options = [{ type: 'check', ev: 0.4 }, { type: 'allin', to: 90, ev: 3 }];
+    const g = gradeWithPlan(options, { dist: { check: 1 } }, { myBet: 0, pot: 8, facing: false, nominal: 0.4, natural: (i) => i !== 1 });
+    expect(g.because[1]).toBe(null);
+    // nor a raise (the model never lets him re-raise), nor a lead into the raiser
+    const raise = [{ type: 'fold', ev: 0 }, { type: 'raise', to: 20, ev: 2 }];
+    expect(gradeWithPlan(raise, { dist: { fold: 1 } }, { myBet: 0, pot: 8, facing: true, nominal: 0.4 }).because[1]).toBe(null);
+    const donk = [{ type: 'check', ev: 0.4 }, { type: 'bet', to: 6, ev: 2 }];
+    expect(gradeWithPlan(donk, { role: 'donk', dist: { check: 1 } }, { myBet: 0, pot: 8, facing: false, nominal: 0.4 }).because[1]).toBe(null);
   });
 
   it('a split resolves to the cheap line unless the aggressive one is worth clearly more', () => {
@@ -98,7 +121,8 @@ describe('solid grading', () => {
     const g = gradeWithPlan(close, { dist: { fold: 0.55, raise: 0.45 } }, ctx);
     expect(g.best).toBe(0);
     expect(g.rule).toBe('cheap');
-    expect(g.fine).toEqual([0, 2]);
+    expect(g.fine).toEqual([0, 1, 2]); // the call is off the plan but worth more than the fold by the model
+    expect(g.because[1]).toBe('ev');
     // raising worth 3bb more is still not clearly more (5bb or a fifth of the pot): fold
     const near = [{ type: 'fold', ev: 0 }, { type: 'call', to: 5, ev: 0.3 }, { type: 'raise', to: 15, ev: 3 }];
     expect(gradeWithPlan(near, { dist: { fold: 0.55, raise: 0.45 } }, ctx).best).toBe(0);

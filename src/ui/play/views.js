@@ -203,6 +203,18 @@ const TYPE_RE = /\b(a|an|the) (Station|Nit|Maniac|Whale)\b/g;
 /** With player styles hidden at the live table, the coach keeps the read to itself. */
 const maskType = (t, hide) => (hide && t ? String(t).replace(/the play against (a|an) (Station|Nit|Maniac|Whale)/g, 'the play against this player').replace(/the solver against (a|an) (Station|Nit|Maniac|Whale)/g, 'the solver against a player like him').replace(TYPE_RE, 'this kind of player') : t);
 
+/** Why a play off the plan's first choice is still fine: on the plan, a play the solver mixes in, or worth as much by the model. */
+function fineWhy(d, sol, best, planLine) {
+  const why = sol.because?.[d.chosen];
+  if (why === 'mix') return `Also fine: the solver makes this play ${pct(sol.share[sol.cats[d.chosen]] || 0)} of the time here. The plan's usual play is ${esc(best.label)}. ${planLine}`;
+  if (why === 'ev') {
+    const f = d.options[d.chosen].info;
+    const fold = f?.fold != null && f?.breakEven != null && f.fold > f.breakEven ? ` He folds ${pct(f.fold)} and a pure bluff needs ${pct(f.breakEven)}.` : '';
+    return `Also fine: by the coach's numbers this is worth at least as much as the plan's ${esc(best.label)}.${fold} ${planLine}`;
+  }
+  return `On the plan too; the first play there is ${esc(best.label)}. ${planLine}`;
+}
+
 export function coachCard(d, { weights = null, botName = null, live = false, evNote = null, fmt = null, titled = false, hideType = false, whyOpen = false } = {}) {
   LABEL_FMT = fmt;
   const chosen = { ...d.options[d.chosen], label: labelText(d.options[d.chosen].label) };
@@ -213,7 +225,7 @@ export function coachCard(d, { weights = null, botName = null, live = false, evN
   const sol = d.solid;
   const planLine = sol ? esc(maskType(sol.text, hideType)) : '';
   if (d.verdict === 'best') head += verdict('best', `Best move: ${esc(chosen.label)}`, planLine);
-  else if (d.verdict === 'fine') head += verdict('fine', `Good: ${esc(chosen.label)}`, d.preflop ? `On the chart too. The coach's pick: ${esc(best.label)}.` : sol ? `On the plan too; the first play there is ${esc(best.label)}. ${planLine}` : d.loss >= 0.05 ? `Best was ${esc(best.label)}, within ${fmtBB(d.loss)}.` : `Best was ${esc(best.label)}; the difference is tiny.`);
+  else if (d.verdict === 'fine') head += verdict('fine', `Good: ${esc(chosen.label)}`, d.preflop ? `On the chart too. The coach's pick: ${esc(best.label)}.` : sol ? fineWhy(d, sol, best, planLine) : d.loss >= 0.05 ? `Best was ${esc(best.label)}, within ${fmtBB(d.loss)}.` : `Best was ${esc(best.label)}; the difference is tiny.`);
   else {
     // the same word and the same number as Review gives this decision (history.js grade)
     const word = GRADES[grade(d)].label;

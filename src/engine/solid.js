@@ -25,8 +25,10 @@ import { planFor, PLAN_VILLAINS } from './plans.js';
 import { bucketOf, boardKind, BUCKET } from './buckets.js';
 
 export const CHART_MIN = 0.25;
-/** A play the plan takes less often than this is off the plan (costs the model's loss, at least the nominal). */
-const RARE = 0.1;
+/** A play the solver takes at least this often is a real part of its mix: never a mistake ("also fine"). */
+export const RARE = 0.1;
+/** A play the model rates within this much (bb) of the plan's play, or above it, is fine: the plan is advice, not the grade. */
+export const EV_TIE = 0.1;
 /** Under this share the plan is a split: one play is named by the simple rule below. */
 export const SPLIT = 0.65;
 const PASSIVE = new Set(['check', 'call', 'fold']);
@@ -116,7 +118,8 @@ function solidPlan0({ board, hole = null, bucket = null, facing, role = null, le
 /**
  * Grade the options against a plan. `options` carry the model's `ev`; `natural(i)` says whether
  * an option may be the benchmark (an all-in of many times the pot is not).
- * Returns { best, fine, losses, cats, chart, planBest } — losses per option (0 on the plan).
+ * Returns { best, fine, because, losses, cats, chart, planBest } — losses per option (0 when fine);
+ * because[i] = 'plan' | 'mix' | 'ev' | null, why option i is fine.
  */
 export function gradeWithPlan(options, plan, { myBet, pot, facing, natural = () => true, nominal = 0.25 }) {
   const cats = options.map(o => actCategory(o, { myBet, pot, facing }));
@@ -170,18 +173,24 @@ export function gradeWithPlan(options, plan, { myBet, pot, facing, natural = () 
     }
   }
   const best = bestIn(lead);
-  const fine = [];
-  options.forEach((o, i) => { if (chart.includes(cats[i]) && (natural(i) || o.ev >= options[bestIn(cats[i])].ev - 1e-9)) fine.push(i); });
   const ref = options[best].ev;
-  const losses = options.map((o, i) => {
-    if (fine.includes(i)) return 0;
-    const s = share[cats[i]] || 0;
-    const model = Math.max(0, ref - o.ev);
-    // a play the solver takes sometimes (10–25%) is a small mistake whatever the model says;
-    // one it hardly ever takes costs what the model says, and at least the nominal
-    return Math.round(100 * (s >= RARE && cats[i] !== priced ? Math.max(nominal, Math.min(model, 4 * nominal)) : Math.max(nominal, model))) / 100;
+  // fine, and why: on the plan's chart; a play the solver mixes in (RARE or more, except the call
+  // or fold the price ruled out); or a play the model says is worth at least the plan's (a bet
+  // that wins more often than its break-even fold rate is profitable by the coach's own numbers)
+  // (not a raise, nor a lead into the raiser: the model never lets him re-raise and over-folds a
+  // donked range, so those EVs are its known artifacts; see the top of this file)
+  const sizeOk = (i) => natural(i) || options[i].ev >= options[bestIn(cats[i])].ev - 1e-9;
+  const trustEv = (i) => natural(i) && cats[i] !== 'raise' && plan.role !== 'donk';
+  const because = options.map((o, i) => {
+    if (chart.includes(cats[i]) && sizeOk(i)) return 'plan';
+    if ((share[cats[i]] || 0) >= RARE && cats[i] !== priced && sizeOk(i)) return 'mix';
+    if (trustEv(i) && o.ev >= ref - EV_TIE) return 'ev';
+    return null;
   });
-  return { best, fine, losses, cats, chart: [lead, ...chart.filter(k => k !== lead)], share, planBest: lead, split, rule };
+  const fine = because.map((b, i) => (b ? i : -1)).filter(i => i >= 0);
+  // the rest cost what the model says, and at least the nominal: off the plan and worth less
+  const losses = options.map((o, i) => (because[i] ? 0 : Math.round(100 * Math.max(nominal, ref - o.ev)) / 100));
+  return { best, fine, because, losses, cats, chart: [lead, ...chart.filter(k => k !== lead)], share, planBest: lead, split, rule };
 }
 
 const SOURCE_NAME = { gto: 'the solid play', multiway: 'the multiway plan', donk: 'the solid play', vs_raise: 'the solid play', station: 'the play against a Station', nit: 'the play against a Nit', maniac: 'the play against a Maniac', whale: 'the play against a Whale' };
