@@ -118,7 +118,7 @@ export function menu(s) {
     if (s.street === 0) {
       const raises = s.log.filter(e => e.street === 0 && (e.type === 'raise' || e.type === 'allin')).length;
       const limpers = s.log.filter(e => e.street === 0 && e.type === 'call').length;
-      // open 3bb (+1 per limper, the size the bots use), or the live $1/$2 size, 5bb (+1 per limper)
+      // open 3bb (+1 per limper), or the live $1/$2 size the bots use, 5bb (+1 per limper)
       if (raises === 0) opts.push(3 + limpers, 5 + limpers);
       else opts.push(half(cur * 3 + (raises === 1 ? limpers + s.log.filter(e => e.street === 0 && e.type === 'call' && e.to >= cur - EPS).length : 0)));
     } else if (!L.facing) {
