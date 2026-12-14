@@ -88,11 +88,13 @@ export function boardKind(board) {
 }
 /**
  * Two board cards within two ranks of each other (J-9, 8-7): open-enders are easy. Not the ace:
- * A-K or A-3 only give gutshots, so A-K-7 and A-8-3 rainbow stay dry.
+ * A-K or A-3 only give gutshots, so A-K-7 and A-8-3 rainbow stay dry. Not two cards of 4 or
+ * lower either: 3-2 or 4-2 only make wheel draws, which need an ace or a 5 in your hand, so
+ * J-3-2 rainbow stays dry (a third close card, 5-3-2, still makes it connected).
  */
 function closeRanks(board) {
   const r = [...new Set(board.map(rank))].filter(x => x !== 12).sort((a, b) => a - b);
-  for (let i = 1; i < r.length; i++) if (r[i] - r[i - 1] <= 2) return true;
+  for (let i = 1; i < r.length; i++) if (r[i] - r[i - 1] <= 2 && r[i] > 2) return true;
   return false;
 }
 

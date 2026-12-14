@@ -112,7 +112,7 @@ export function historyHtml(s, hero, names = null, botName = null) {
     if (e.type === 'allin') a = `all-in ${e.to}`;
     lines.at(-1).acts.push(`<span class="${e.seat === hero ? 'text-ink-100' : 'text-amber-200/90'}">${who} ${a}</span>`);
   }
-  if (!lines.length) return '<div class="text-sm text-ink-400">Button against big blind. A 0.5bb small blind is in the pot as dead money (as if a third player had folded it), so the pot starts at 1.5bb: the table shows Pot 0.5bb, plus 1.5bb the two blinds have bet.</div>';
+  if (!lines.length) return '<div class="text-sm text-ink-400">Button against big blind. A 0.5bb small blind is in the pot as dead money (as if a third player had folded it), so the pot starts at 1.5bb: the table shows Pot 0.5bb, plus the big blind\'s 1bb in front of him.</div>';
   return `<div class="space-y-1 text-sm">${lines.map(l => `<div class="flex gap-2 flex-wrap items-baseline">
     <span class="text-ink-400 w-14 shrink-0">${l.head}</span>${l.cards.length ? `<span class="mr-1">${handText(l.cards.map(cardStr))}</span>` : ''}
     <span class="text-ink-300">${l.acts.join(', ')}</span></div>`).join('')}</div>`;

@@ -119,8 +119,9 @@ export function menu(s) {
     const opts = [];
     const p = pot(s);
     if (s.street === 0) {
-      // preflop: open 2.5bb / 3bb, 3-bet ≈ 3.5× in position, 4× out of position
-      if (s.streetBet[1 - me] <= 1 + EPS) opts.push(2.5, 3.5);
+      // preflop: open 3bb or the live size, 5bb (whole dollars at $1/$2); 3-bet ≈ 3× in
+      // position, 3.5× out of position
+      if (s.streetBet[1 - me] <= 1 + EPS) opts.push(3, 5);
       else opts.push(half(s.streetBet[1 - me] * (me === BTN ? 3 : 3.5)));
     } else if (!L.facing) {
       // bets in whole half-blinds (QA: 1.83, 4.13 and 7.63bb read like a calculator)

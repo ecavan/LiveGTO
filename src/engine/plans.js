@@ -12,7 +12,7 @@
 import PLANS from './plans.json';
 import { boardKind } from './buckets.js';
 
-export const PLAN_VILLAINS = { station: 'Station', nit: 'Nit', maniac: 'Maniac', whale: 'Whale' };
+export const PLAN_VILLAINS = { station: 'Station', livestation: 'Live Station', nit: 'Nit', maniac: 'Maniac', whale: 'Whale' };
 export const ACT_NAME = { check: 'Check', 'bet small': 'Bet small', 'bet big': 'Bet big', fold: 'Fold', call: 'Call', raise: 'Raise' };
 export const ACT_TIP = { 'bet small': 'under half the pot', 'bet big': 'half the pot or more' };
 export const planSpots = () => PLANS.spots;

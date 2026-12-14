@@ -3,7 +3,10 @@
  * each hand class does against him, next to what a solver does. Built from every solved puzzle spot.
  */
 import { aggregate, rule, top, CATEGORIES } from '../engine/playbook.js';
-import { PROFILES } from '../engine/puzzles.js';
+import { PROFILES as PUZZLE_PROFILES } from '../engine/puzzles.js';
+
+// the puzzle villains, and the Live Station (solved for the plans and the Playbook, no puzzles)
+const PROFILES = { ...PUZZLE_PROFILES, livestation: 'Live Station' };
 import { pct } from '../engine/potmath.js';
 
 let book = null;

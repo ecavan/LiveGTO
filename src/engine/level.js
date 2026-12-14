@@ -7,10 +7,11 @@
 import { settings, saveSettings } from '../store.js';
 
 /**
- * A blunder: 10bb or more, or a quarter of the pot. The pot counts as at least 8bb, so a small
- * preflop slip (a loose open into 1.5bb of blinds) is a mistake, not a blunder.
+ * A blunder: 10bb or more, or a quarter of the pot. The pot counts as at least 8bb, and preflop
+ * at least 16bb, so a preflop slip (a loose 5bb open into 1.5bb of blinds, which can't cost much
+ * more than the raise) is a mistake, not a blunder; calling off a big 3-bet with junk still is.
  */
-export const isBlunder = (loss, pot) => loss >= 10 || loss >= 0.25 * Math.max(8, pot || 0);
+export const isBlunder = (loss, pot, preflop = false) => loss >= 10 || loss >= 0.25 * Math.max(preflop ? 16 : 8, pot || 0);
 
 export const LEVELS = {
   1: { name: 'Level 1 · Baseline', short: 'Baseline', blurb: 'The solid play: how a strong player plays against a strong player. Learn this first.' },
@@ -32,6 +33,6 @@ export function otherGrade(k, idx, pot, level) {
   if (!k || !k.options[idx]) return null;
   const best = k.options[k.best];
   const loss = k.losses ? k.losses[idx] : Math.round(Math.max(0, best.ev - k.options[idx].ev) * 100) / 100;
-  const verdict = idx === k.best ? 'best' : k.fine.includes(idx) ? 'fine' : isBlunder(loss, pot) ? 'blunder' : 'mistake';
+  const verdict = idx === k.best ? 'best' : k.fine.includes(idx) ? 'fine' : isBlunder(loss, pot, !!k.preflop) ? 'blunder' : 'mistake';
   return { level, best: k.best, fine: [...k.fine], loss: verdict === 'fine' || verdict === 'best' ? 0 : loss, verdict, solid: k.solid ? { source: k.solid.source, chart: k.solid.chart, text: k.solid.text, detail: k.solid.detail } : null };
 }

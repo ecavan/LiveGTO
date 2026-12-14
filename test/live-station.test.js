@@ -25,10 +25,10 @@ describe('Live Station beside the fitted Station', () => {
     expect(PROFILES.station.name).toBe('Station');
     expect(PROFILES.station.rules.find(r => r.streets?.[0] === 'river' && r.role?.includes('vs_bet') && r.scale?.fold)?.scale.fold).toBe(2.008);
   });
-  it('is a Play and Watch opponent, graded at Level 2 against the Station\'s plans', () => {
+  it('is a Play and Watch opponent, graded at Level 2 against plans of its own', () => {
     expect(AGENT_IDS).toContain('livestation');
     expect(AGENTS.livestation.name).toBe('Live Station');
-    expect(planVillain({ id: 'livestation', kind: 'profile' })).toBe('station');
+    expect(planVillain({ id: 'livestation', kind: 'profile' })).toBe('livestation'); // its own solves (solver/library/extra)
     expect(planVillain({ id: 'station', kind: 'profile' })).toBe('station');
   });
 });
@@ -42,6 +42,26 @@ describe('Station advice matches his plans (QA Dec 14 recheck #2)', () => {
     }
     expect(AGENTS.station.blurb).toMatch(/bet your value big/);
     expect(AGENTS.station.blurb).not.toMatch(/thin/);
-    expect(AGENTS.livestation.blurb).toMatch(/never bluff/);
+    expect(AGENTS.livestation.blurb).toMatch(/stop bluffing/);
+  });
+});
+
+describe('Live Station has plans of its own that bluff less (QA Dec 14 deeper pass #1)', () => {
+  it('air bets and raises no more than the baseline, and checks more after the flop; value bets big later', async () => {
+    const PLANS = (await import('../src/engine/plans.json')).default;
+    const agg = (d, dec) => (dec === 'bet' ? (d['bet small'] || 0) + (d['bet big'] || 0) : (d.raise || 0));
+    let n = 0;
+    for (const st of ['flop', 'later']) for (const kind of ['dry', 'twotone', 'wet', 'paired', 'monotone']) for (const dec of ['bet', 'facing']) {
+      const ls = PLANS.streets.livestation[st]?.[kind]?.[dec]?.air, g = PLANS.streets.gto[st]?.[kind]?.[dec]?.air;
+      if (!ls || !g) continue;
+      n++;
+      expect(agg(ls.dist, dec)).toBeLessThanOrEqual(agg(g.dist, dec) + 0.02);
+    }
+    expect(n).toBeGreaterThan(15);
+    for (const kind of ['dry', 'wet']) {
+      expect(PLANS.streets.livestation.later[kind].bet.air.act).toBe('check');
+      expect(PLANS.streets.livestation.later[kind].bet.value.act).toBe('bet big');
+    }
+    expect(PLANS.streets.livestation.flop.dry.bet.air.act).toBe('check'); // the baseline c-bets it
   });
 });

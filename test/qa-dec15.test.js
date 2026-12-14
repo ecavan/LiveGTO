@@ -22,7 +22,7 @@ describe('defendAtMdf', () => {
 describe('an overbet shove is priced on every street (QA Dec 14 #7)', () => {
   it('9-high jamming many pots into a turn pot costs real money, not the floor', () => {
     let s = newHand({ holes: [ids(['Qh', 'Jh']), ids(['9c', '3d'])], board: ids(['Kc', '5c', '2d', '7s', '4h']) });
-    s = pick(s, 'raise', 2.5); s = pick(s, 'call');
+    s = pick(s, 'raise', 3); s = pick(s, 'call');
     s = pick(s, 'check'); s = pick(s, 'check');
     expect(s.toAct).toBe(BB);
     const k = coach(s, BB, createAgent('reg'), { level: 1 });
@@ -155,5 +155,16 @@ describe('live table bots open to the live size (QA Dec 14 recheck #4)', () => {
     }
     expect(opens.length).toBeGreaterThan(10);
     for (const [to, want] of opens) expect(to).toBe(want);
+  });
+});
+
+describe('a loose preflop open is a mistake, not a blunder (QA Dec 14 deeper pass #5)', () => {
+  it('2.3bb lost preflop is a mistake; the same postflop in a small pot, or 5bb preflop, is a blunder', async () => {
+    const { isBlunder } = await import('../src/engine/level.js');
+    expect(isBlunder(2.31, 1.5, true)).toBe(false);
+    expect(isBlunder(2.31, 1.5, false)).toBe(true);
+    expect(isBlunder(5, 20, true)).toBe(true);
+    const { grade } = await import('../src/engine/history.js');
+    expect(grade({ verdict: 'mistake', loss: 2.31, pot: 1.5, street: 0 })).not.toBe('blunder');
   });
 });

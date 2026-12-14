@@ -122,7 +122,7 @@ export function heroAct(sess, idx) {
   }
   loss = Math.round(loss * 100) / 100;
   const verdict = idx === k.best ? 'best' : k.fine.includes(idx) ? 'fine'
-    : isBlunder(loss, pot(s)) ? 'blunder' : 'mistake';
+    : isBlunder(loss, pot(s), s.street === 0) ? 'blunder' : 'mistake';
   const d = {
     at: s.log.length,
     street: s.street,

@@ -86,7 +86,7 @@ export async function render(container) {
         <div class="min-w-0">
           <div class="h-sec"><span class="text-sky-300">Your biggest leak · last ${hands.length} hands</span></div>
           <div class="text-xl font-semibold text-white mt-1">${esc(leak.name)}</div>
-          <p class="text-sm text-ink-300 mt-1 max-w-2xl">${esc(leak.fix)} It cost you <span class="text-rose-300 font-semibold num">${leak.per100.toFixed(1)}bb</span> per 100 hands, ${leak.count} time${leak.count === 1 ? '' : 's'}.</p>
+          <p class="text-sm text-ink-300 mt-1 max-w-2xl">${esc(leak.fix)} It cost you <span class="text-rose-300 font-semibold num">${hands.length >= 100 ? `${leak.per100.toFixed(1)}bb</span> per 100 hands` : `${fmtBB(leak.lost)}</span> so far`}, ${leak.count} time${leak.count === 1 ? '' : 's'}.</p>
         </div>
         <div class="flex gap-2 flex-wrap">
           <a class="btn btn-primary" href="${leak.key.startsWith('pre-') ? '#train/preflop' : `#puzzles/drill/${leak.key}`}">${icon('target', 'w-4 h-4')} ${leak.key.startsWith('pre-') ? 'Preflop trainer' : 'Drill this leak'}</a>

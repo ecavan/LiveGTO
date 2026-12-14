@@ -114,7 +114,10 @@ function solidPlan0({ board, hole = null, bucket = null, facing, role = null, le
   const lv = exploit || 'gto';
   const pl = planFor(lv, kind, key, bucket, st) || (key === 'probe' && planFor(lv, kind, 'free', bucket, st)) || planFor(lv, kind, dec, bucket, st);
   if (!pl?.dist) return null;
-  return { source: exploit || 'gto', role, level, street, kind, bucket, dist: pl.dist };
+  // against a villain type, the baseline's own play here: when the exploit leads with the same
+  // play, the coach says so instead of presenting it as an exploit
+  const base = exploit ? (planFor('gto', kind, key, bucket, st) || (key === 'probe' && planFor('gto', kind, 'free', bucket, st)) || planFor('gto', kind, dec, bucket, st))?.act ?? null : null;
+  return { source: exploit || 'gto', role, level, street, kind, bucket, dist: pl.dist, base };
 }
 
 /**
@@ -195,7 +198,7 @@ export function gradeWithPlan(options, plan, { myBet, pot, facing, natural = () 
   return { best, fine, because, losses, cats, chart: [lead, ...chart.filter(k => k !== lead)], share, planBest: lead, split, rule };
 }
 
-const SOURCE_NAME = { gto: 'the solid play', multiway: 'the multiway plan', donk: 'the solid play', vs_raise: 'the solid play', station: 'the play against a Station', nit: 'the play against a Nit', maniac: 'the play against a Maniac', whale: 'the play against a Whale' };
+const SOURCE_NAME = { gto: 'the solid play', multiway: 'the multiway plan', donk: 'the solid play', vs_raise: 'the solid play', station: 'the play against a Station', livestation: 'the play against a Live Station', nit: 'the play against a Nit', maniac: 'the play against a Maniac', whale: 'the play against a Whale' };
 const ROLE_NAME = { aggr: 'checked to you after your bet', free: 'after a checked street', probe: 'first to act after he checked back', vs_cbet: 'facing his barrel', vs_bet: 'facing his lead', donk: 'first to act against the raiser', vs_raise: 'facing a raise' };
 // on the flop the last bet was the preflop raise
 const ROLE_NAME_FLOP = { aggr: 'checked to you as the raiser', free: 'after a limped pot', vs_cbet: 'facing his c-bet', vs_bet: 'facing his lead', donk: 'first to act against the raiser', vs_raise: 'facing a raise' };
@@ -235,6 +238,9 @@ export function planSentence(plan, share, g = null) {
   }
   const why = g?.rule === 'cheap' ? ', but it is a close spot: keep it simple and cheap.' : g?.rule === 'ev' ? ', but this one is worth clearly more here.' : '.';
   const also = rest.length ? ` ${rest.map(k => cap(CAT_NAME[k] || k)).join(' or ')} ${rest.length > 1 ? 'are' : 'is'} fine too${why}` : '';
+  // the exploit plays it like the baseline: not a play "against a Station", the solid play
+  const same = plan.base && plan.base === lead && SOURCE_NAME[plan.source] && plan.source !== 'gto';
+  if (same) return `${planWhere(plan)}: the solid play is ${CAT_NAME[lead] || lead}, against a ${PLAN_VILLAINS[plan.source] ?? cap(plan.source)} too.${also}`;
   return `${planWhere(plan)}: ${SOURCE_NAME[plan.source] || plan.source} is ${CAT_NAME[lead] || lead}.${also}`;
 }
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -243,7 +249,7 @@ const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export function planDetail(plan, share) {
   if (!plan) return '';
   const parts = Object.entries(share).sort((a, b) => b[1] - a[1]).filter(([, v]) => v >= 0.05).map(([k, v]) => `${CAT_DOES[k] || k} ${Math.round(100 * v)}%`);
-  const who = plan.source === 'gto' ? 'the solver' : plan.source === 'multiway' ? 'the multiway plan' : plan.source === 'donk' || plan.source === 'vs_raise' ? 'the rule' : `the solver against a ${cap(plan.source)}`;
+  const who = plan.source === 'gto' ? 'the solver' : plan.source === 'multiway' ? 'the multiway plan' : plan.source === 'donk' || plan.source === 'vs_raise' ? 'the rule' : `the solver against a ${PLAN_VILLAINS[plan.source] ?? cap(plan.source)}`;
   const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0];
   return `with ${BUCKET[plan.bucket]?.name?.toLowerCase() || plan.bucket} in this spot, ${who} ${list}.`;
 }
