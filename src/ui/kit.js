@@ -76,7 +76,7 @@ export function pokerTable({ top, bottom, board = [], pot = null, note = '', bet
   </div>`;
 }
 
-const sprTag = (spr) => (spr != null && Number.isFinite(spr) ? `<span class="tbl-spr" title="Stack-to-pot ratio: the effective stack divided by the pot at the start of this street">SPR ${spr >= 100 ? Math.round(spr) : spr.toFixed(1).replace(/\.0$/, '')}</span>` : '');
+const sprTag = (spr) => (spr != null && Number.isFinite(spr) ? ` <span class="tbl-spr" title="Stack-to-pot ratio: the effective stack divided by the pot at the start of this street"><span class="sr-only">, </span>SPR ${spr >= 100 ? Math.round(spr) : spr.toFixed(1).replace(/\.0$/, '')}</span>` : '');
 
 /**
  * Stack-to-pot ratio for `seat` at the start of the current street: the smaller of his stack and

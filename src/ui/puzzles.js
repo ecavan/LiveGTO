@@ -14,7 +14,7 @@ import { getIndex, getRecord, getFile } from '../engine/library.js';
 import { getLevel } from '../engine/level.js';
 import { pct } from '../engine/potmath.js';
 import { flopTexture, textureLabel, boardTags, randomSuitMap, remapCard, isCard } from '../engine/texture.js';
-import { pokerTable, icon, esc, verdict, disc, rangeGrid, fmtBB, lossKind, optionLabel, levelSwitch, wireLevel, fitTable, showVerdict } from './kit.js';
+import { pokerTable, icon, esc, verdict, disc, rangeGrid, fmtBB, lossKind, optionLabel, levelSwitch, wireLevel, fitTable, showVerdict, handText } from './kit.js';
 import { ids } from '../engine/hu/hand.js';
 import { spotOfLibrary, playoutHtml } from './playout.js';
 import { bumpPuzzle } from '../engine/path.js';
@@ -432,7 +432,7 @@ function draw(container) {
     <div class="grid lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] gap-5 lg:grid-flow-dense items-start">
       <div class="space-y-4 min-w-0">
         ${tableHtml(r, current.view)}
-        <div class="study-q text-center text-ink-200">You have <b class="text-white">${esc(p.hand)}</b>${r.to_call > 0 ? `, facing ${fmtBB(r.to_call)} into ${fmtBB(r.pot - r.to_call)} <span class="text-ink-400">(a call needs ${Math.round(100 * r.to_call / (r.pot + r.to_call))}%)</span>` : ''}. What's your play?</div>
+        <div class="study-q text-center text-ink-200">You have <b class="text-white">${handText(p.cards.match(/../g))}</b>${r.to_call > 0 ? `, facing ${fmtBB(r.to_call)} into ${fmtBB(r.pot - r.to_call)} <span class="text-ink-400">(a call needs ${Math.round(100 * r.to_call / (r.pot + r.to_call))}%)</span>` : ''}. What's your play?</div>
         <div data-fit-end class="space-y-4">
         ${bucketStepHtml(current.bk, { stats, facing: r.to_call > 0, villain: r.villain.profile, showPlan: !!answered, street: r.street === 'flop' ? 'flop' : 'later', coach: answered && current.bk ? { play: r.actions_short[p.answer].replace(/^\w/, c => c.toUpperCase()), text: (() => { const m = hereMix(r, p, current.bk.key); return m ? `Across the whole bucket the solve plays ${m}.` : ''; })() } : null })}
         ${answered || !current.bk ? '' : actionButtons(r)}

@@ -200,7 +200,7 @@ function preflopCoach(s, hero, agent) {
     // the same preflop ranking the bots open by (so the coach and the Pro in Watch agree), and
     // never tighter than the written button range.
     chart = HU_BTN_OPEN.has(key) || (RANK_CUM.get(key) ?? 1) <= 0.7 ? 'raise' : 'fold';
-    chartName = 'the heads-up button chart (about 70% of hands)';
+    chartName = 'the button-vs-big-blind chart, small blind folded (about 70% of hands)';
     notes.push(`The button opens about 70% of hands against the big blind alone: ${key} is ${chart === 'raise' ? 'in' : 'out'}.`);
   } else if (btnLimped) {
     chart = RFI_RANGES.CO.has(key) ? 'raise' : 'check';

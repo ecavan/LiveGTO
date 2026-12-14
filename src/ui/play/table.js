@@ -252,7 +252,7 @@ function showdownWhy(s) {
     else if (calls.length >= 2 && (weak || cls === 'medium')) what = `called ${calls.length} bets with just ${cards} (${made})`;
     else if (calls.length) what = `called with ${cards} (${made})`;
     else what = `checked it down with ${cards} (${made})`;
-    const style = ui.reveal ? ` His style: <b class="text-amber-200">${esc(styleLabel(p))}</b> (${esc(A.blurb)}).` : ' Remember it: that is his read.';
+    const style = ui.reveal ? ` His style: <b class="text-amber-200">${esc(styleLabel(p))}</b> (${esc(A.blurb)}).` : ' Note it: it tells you how he plays.';
     out.push(`<b class="text-white">${esc(p.name)}</b> ${what.replace(/\s+/g, ' ')}.${style}`);
   }
   return out;
