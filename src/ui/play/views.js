@@ -249,7 +249,7 @@ export function coachCard(d, { weights = null, botName = null, live = false, evN
     const mine = sol?.share && sol.cats ? sol.share[sol.cats[d.chosen]] || 0 : 0;
     // a play the solver also makes, just not often: say so, it is why the cost is small
     const mixed = mine >= 0.1 ? ` The solver does make your play here, ${pct(mine)} of the time, so it is a small one.` : '';
-    if (d.preflop) head += verdict(d.verdict, `Off the chart: ${esc(chosen.label)}`, `Chart: <b>${d.chart}</b>. Chart penalty: ${fmtBB(d.loss)}.${d.chartName ? ` Graded against ${esc(d.chartName)}.` : ''}`);
+    if (d.preflop) head += verdict(d.verdict, `${word}: ${esc(chosen.label)}, off the chart`, `Chart: <b>${d.chart}</b>. Chart penalty: ${fmtBB(d.loss)}.${d.chartName ? ` Graded against ${esc(d.chartName)}.` : ''}`);
     else if (sol) head += verdict(d.verdict, `${word}: ${esc(chosen.label)}, off the plan`, `Plan: <b>${esc(best.label)}</b>. ${planLine} Plan penalty: ${fmtBB(d.loss)}.${mixed}`);
     else head += verdict(d.verdict, `${word}: ${esc(chosen.label)} costs ${fmtBB(d.loss)}`, `Best: <b>${esc(best.label)}</b>.`);
   }
