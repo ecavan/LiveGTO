@@ -7,7 +7,7 @@ import { settings } from '../store.js';
 import {
   PROFILES, candidates, families, pickPuzzle, key, grade, updateRating, explain,
   cellLabel, cellOf, loadStats, saveStats, queueMiss, queueResult, dueItems, dailyPick, dailyStreak, dailyAt, setDaily, today, dayRand, INTERVALS,
-  LEAK_DRILLS, pickDrill,
+  LEAK_DRILLS, pickDrill, streetRows,
 } from '../engine/puzzles.js';
 import { LEAKS } from '../engine/history.js';
 import { getIndex, getRecord, getFile } from '../engine/library.js';
@@ -229,11 +229,10 @@ function tableHtml(r, view) {
 }
 
 function lineHtml(r, view) {
-  const street = { flop: 'Flop', turn: 'Turn', river: 'River' }[r.street] ?? 'Now';
+  const row = (label, text) => `<div class="flex gap-2"><span class="text-ink-400 w-16 shrink-0">${label}</span><span class="text-ink-200">${text}</span></div>`;
   return `<div class="text-sm space-y-1">
-    <div class="flex gap-2"><span class="text-ink-400 w-16 shrink-0">Preflop</span><span class="text-ink-200">${esc(r.history.preflop)}</span></div>
-    ${view.prior?.length ? `<div class="flex gap-2"><span class="text-ink-400 w-16 shrink-0">Before</span><span class="text-ink-200">${esc(view.prior.join(', '))}</span></div>` : ''}
-    <div class="flex gap-2"><span class="text-ink-400 w-16 shrink-0">${street}</span><span class="text-ink-200">${esc(r.history.street.join(', ') || '—')}</span></div>
+    ${row('Preflop', esc(r.history.preflop))}
+    ${streetRows(view.prior, r.history.street, r.street).map(x => row(x.card ? `${x.name} ${handText([x.card])}` : x.name, esc(x.acts.join(', ') || '—'))).join('')}
     <div class="flex gap-2 flex-wrap text-xs text-ink-400 pt-1"><span>Flop: ${textureLabel(flopTexture(view.board))}</span>${boardTags(view.board).map(t => `<span class="tag">${t}</span>`).join('')}</div>
   </div>`;
 }

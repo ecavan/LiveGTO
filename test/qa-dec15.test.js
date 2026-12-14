@@ -52,3 +52,18 @@ describe('bet sizes (QA Dec 12 #11, Dec 14 smaller issues)', () => {
     expect(ring.menu(s).filter(o => o.type === 'raise').map(o => o.to)).toEqual([3, 5]);
   });
 });
+
+describe('puzzle history, street by street (QA Dec 12 #2)', () => {
+  it('the flop action sits on the Flop row and the turn card starts the Turn row', async () => {
+    const { streetRows } = await import('../src/engine/puzzles.js');
+    const rows = streetRows(['BB check', 'BTN bet 1.8bb (33%)', 'BB call', '2d'], ['BB check'], 'turn');
+    expect(rows).toEqual([
+      { name: 'Flop', card: null, acts: ['BB check', 'BTN bet 1.8bb (33%)', 'BB call'] },
+      { name: 'Turn', card: '2d', acts: ['BB check'] },
+    ]);
+    expect(streetRows([], ['BTN bet 3bb'], 'flop')).toEqual([{ name: 'Flop', card: null, acts: ['BTN bet 3bb'] }]);
+    const river = streetRows(['BB check', 'BTN check', '2d', 'BB bet 2bb', 'BTN call', 'Ks'], [], 'river');
+    expect(river.map(r => r.name)).toEqual(['Flop', 'Turn', 'River']);
+    expect(river[2]).toEqual({ name: 'River', card: 'Ks', acts: [] });
+  });
+});
