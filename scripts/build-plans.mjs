@@ -6,7 +6,8 @@
  *   level 1   what the GTO playbook does with each class (records against the GTO villain)
  *   level 2   what the best exploit does against a Station / Nit / Maniac / Whale
  *   decision  'bet' (first to act or checked to) · 'facing' (facing a bet); and by role, for the
- *             coach: 'aggr' (you bet last street) · 'free' (nobody did) · 'vs_cbet' (his bet
+ *             coach: 'aggr' (you bet last street) · 'free' (nobody did) · 'probe' (nobody did, and
+ *             you are first to act out of position on the turn or river) · 'vs_cbet' (his bet
  *             after his bet last street) · 'vs_bet' (his bet after a checked street) · 'vs_raise'
  *             (your c-bet was raised; flop spots only)
  *   kind      dry · wet · paired · monotone (buckets.js boardKind, on the board of the spot)
@@ -93,6 +94,9 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.json') && !['index.jso
       }
       if (role !== 'vs_raise') add(level, street, kind, dec, row.class, part.weight, cats);
       add(level, street, kind, role, row.class, part.weight, cats);
+      // after a checked street, first to act out of position is a probe into a range that
+      // checked back (capped), not the same spot as being checked to in position
+      if (role === 'free' && !flop && r.decision === 'oop_first') add(level, street, kind, 'probe', row.class, part.weight, cats);
     }
   }
 }
@@ -143,7 +147,7 @@ const table = (byKind) => {
     out[kind] = {
       bet: buckets(byKind[kind].bet, 'bet'), facing: buckets(byKind[kind].facing, 'facing'),
       // by role (the coach grades with these; the Learn tables show the two above)
-      aggr: buckets(byKind[kind].aggr, 'bet'), free: buckets(byKind[kind].free, 'bet'),
+      aggr: buckets(byKind[kind].aggr, 'bet'), free: buckets(byKind[kind].free, 'bet'), probe: buckets(byKind[kind].probe, 'bet'),
       vs_cbet: buckets(byKind[kind].vs_cbet, 'facing'), vs_bet: buckets(byKind[kind].vs_bet, 'facing'),
       vs_raise: buckets(byKind[kind].vs_raise, 'facing'), // the flop library only (your c-bet was raised)
     };

@@ -170,3 +170,23 @@ describe('call or fold is a question of price', () => {
     expect(g.rule).not.toBe('price');
   });
 });
+
+describe('the plan follows the line (QA Dec 14 #3)', () => {
+  it('BB first to act on the turn after the button checked back the flop: the probe plan, not the generic one', () => {
+    // QA hand: BB 9♣3♦ on K♣5♣2♦, flop checked through, turn 7♠
+    let s = bbCallsOpen(['9c', '3d'], ['Qh', 'Jh'], ['Kc', '5c', '2d', '7s', '4h']);
+    s = pick(s, 'check'); s = pick(s, 'check');
+    expect(s.street).toBe(2);
+    expect(s.toAct).toBe(BB);
+    const k = coach(s, BB, createAgent('reg'), { level: 1 });
+    expect(k.solid.role).toBe('probe');
+    expect(k.solid.text).toMatch(/first to act after he checked back/);
+    // the button, checked to on the turn after the same checked flop, is still 'free'
+    const s2 = pick(s, 'check');
+    expect(coach(s2, BTN, createAgent('reg'), { level: 1 }).solid.role).toBe('free');
+  });
+  it('a probe cell the library lacks falls back to the checked-street plan', () => {
+    const board = ids(['Kc', '5c', '2d', '7s']);
+    expect(solidPlan({ board, bucket: 'air', facing: false, role: 'probe' })).not.toBe(null);
+  });
+});

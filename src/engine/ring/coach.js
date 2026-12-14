@@ -21,7 +21,7 @@ import { requiredEquity } from '../potmath.js';
 import { bestNatural, slimRows } from '../hu/coach.js';
 import { composition, bucketOf, plan, bucketsOn, BUCKET_KEYS } from '../buckets.js';
 import { solidPlan, gradeWithPlan, planSentence, planDetail } from '../solid.js';
-import { streetRole, facingRole, gaveUpTo } from '../hu/bots.js';
+import { gaveUpTo, coachRole } from '../hu/bots.js';
 import { PLAN_VILLAINS } from '../plans.js';
 
 /** The villain type to exploit at Level 2 with one opponent left: his main archetype, when the solver has a plan for it. */
@@ -250,7 +250,7 @@ export function ringCoach(s, hero, table, stats, extra = null, cache = null) {
   let solid = null;
   if (bd.length) {
     // the last street's bettor checking to you is not in the plan library (see gaveUpTo): the EV model grades it
-    const sp = !L.facing && gaveUpTo(s, hero) ? null : solidPlan({ board: bd, hole: s.holes[hero], facing: L.facing, role: L.facing ? facingRole(s) : streetRole(s, hero), level, villain: level === 2 ? tableVillain(table, opps) : null, opponents: opps.length });
+    const sp = !L.facing && gaveUpTo(s, hero) ? null : solidPlan({ board: bd, hole: s.holes[hero], facing: L.facing, role: coachRole(s, hero, L.facing), level, villain: level === 2 ? tableVillain(table, opps) : null, opponents: opps.length });
     const g = sp && gradeWithPlan(options, sp, { myBet, pot: P, facing: L.facing, natural: (i) => options[i].type !== 'allin' || options[i].to - myBet <= 2.5 * P + 1e-9, nominal: Math.max(0.25, 0.05 * P) });
     if (g) {
       best = g.best; fine = g.fine; losses = g.losses;

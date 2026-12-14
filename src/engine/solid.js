@@ -15,7 +15,8 @@
  *   Multiway the written multiway plan (buckets.js): bluff much less, fold bluff-catchers
  *
  * The plan is read by role, as the bots see it (bots.js streetRole / facingRole): betting as the
- * previous street's aggressor ('aggr') or after a checked street ('free'); facing the aggressor's
+ * previous street's aggressor ('aggr') or after a checked street ('free'; first to act out of
+ * position on the turn or river there is a 'probe', bots.js coachRole); facing the aggressor's
  * bet ('vs_cbet') or anyone else's ('vs_bet'). Two roles the library never solves have rules here:
  * leading into the aggressor ('donk': the solver hardly ever does) and facing a raise ('vs_raise').
  *
@@ -67,7 +68,7 @@ export const VS_RAISE_PLAN = {
   eqair: { fold: 0.95, raise: 0.05 },
   air: { fold: 0.95, raise: 0.05 },
 };
-const ROLE_KEY = { aggr: 'aggr', free: 'free', vs_cbet: 'vs_cbet', vs_bet: 'vs_bet' };
+const ROLE_KEY = { aggr: 'aggr', free: 'free', probe: 'probe', vs_cbet: 'vs_cbet', vs_bet: 'vs_bet' };
 
 /** The plan's category of an option: fold · check · call · bet small · bet big · raise. */
 export function actCategory(o, { myBet, pot, facing }) {
@@ -110,7 +111,8 @@ function solidPlan0({ board, hole = null, bucket = null, facing, role = null, le
     return { source: fromLib ? exploit || 'gto' : 'vs_raise', role, level, street, kind, bucket, dist: fromLib ? lib.dist : VS_RAISE_PLAN[bucket] };
   }
   const key = ROLE_KEY[role] || dec;
-  const pl = planFor(exploit || 'gto', kind, key, bucket, st) || planFor(exploit || 'gto', kind, dec, bucket, st);
+  const lv = exploit || 'gto';
+  const pl = planFor(lv, kind, key, bucket, st) || (key === 'probe' && planFor(lv, kind, 'free', bucket, st)) || planFor(lv, kind, dec, bucket, st);
   if (!pl?.dist) return null;
   return { source: exploit || 'gto', role, level, street, kind, bucket, dist: pl.dist };
 }
@@ -194,7 +196,7 @@ export function gradeWithPlan(options, plan, { myBet, pot, facing, natural = () 
 }
 
 const SOURCE_NAME = { gto: 'the solid play', multiway: 'the multiway plan', donk: 'the solid play', vs_raise: 'the solid play', station: 'the play against a Station', nit: 'the play against a Nit', maniac: 'the play against a Maniac', whale: 'the play against a Whale' };
-const ROLE_NAME = { aggr: 'checked to you after your bet', free: 'after a checked street', vs_cbet: 'facing his barrel', vs_bet: 'facing his lead', donk: 'first to act against the raiser', vs_raise: 'facing a raise' };
+const ROLE_NAME = { aggr: 'checked to you after your bet', free: 'after a checked street', probe: 'first to act after he checked back', vs_cbet: 'facing his barrel', vs_bet: 'facing his lead', donk: 'first to act against the raiser', vs_raise: 'facing a raise' };
 // on the flop the last bet was the preflop raise
 const ROLE_NAME_FLOP = { aggr: 'checked to you as the raiser', free: 'after a limped pot', vs_cbet: 'facing his c-bet', vs_bet: 'facing his lead', donk: 'first to act against the raiser', vs_raise: 'facing a raise' };
 const roleName = (plan) => (plan.street === 'flop' ? ROLE_NAME_FLOP : ROLE_NAME)[plan.role];

@@ -177,6 +177,17 @@ export function streetRole(s, seat) {
 }
 
 /**
+ * The role the coach grades by: streetRole / facingRole, except that after a checked street,
+ * first to act on the turn or river (out of position) is a 'probe' into a range that checked
+ * back, a spot of its own in the plan library.
+ */
+export function coachRole(s, seat, facing) {
+  if (facing) return facingRole(s);
+  const r = streetRole(s, seat);
+  return r === 'free' && s.street >= 2 && !s.log.some(e => e.street === s.street) ? 'probe' : r;
+}
+
+/**
  * Checked to you by the player who bet the street before (he c-bet the flop and checks the turn).
  * streetRole files this under 'free' for the bots; for grading it is its own spot, and the plan
  * library (built for streets that were checked through) does not cover it.
