@@ -32,3 +32,23 @@ describe('an overbet shove is priced on every street (QA Dec 14 #7)', () => {
     expect(k.losses[shove]).toBeGreaterThan(5); // a 97bb bluff into 5.5bb: he calls often enough to make it a big loss
   });
 });
+
+describe('bet sizes (QA Dec 12 #11, Dec 14 smaller issues)', () => {
+  it('every bet and raise on both menus is a whole half blind, through random hands', async () => {
+    const hu = await import('../src/engine/hu/game.js');
+    const ring = await import('../src/engine/ring/game.js');
+    const rand = hu.rng(3);
+    const offGrid = (g, s) => g.menu(s).filter(o => ['bet', 'raise'].includes(o.type) && Math.abs(o.to * 2 - Math.round(o.to * 2)) > 1e-9 && o.to > g.legal(s).minTo + 1e-9);
+    for (let h = 0; h < 300; h++) {
+      let s = hu.newHand({ rand });
+      while (!s.done) { expect(offGrid(hu, s)).toEqual([]); const m = hu.menu(s); s = hu.act(s, m[Math.floor(rand() * m.length)]); }
+      let t = ring.newHand({ n: 6, btn: h % 6, rand });
+      for (let g = 0; g < 60 && !t.done; g++) { expect(offGrid(ring, t)).toEqual([]); const m = ring.menu(t); if (!m.length) break; t = ring.act(t, m[Math.floor(rand() * m.length)]); }
+    }
+  });
+  it('the live table offers a live-sized open (5bb) next to the 3bb the bots use', async () => {
+    const ring = await import('../src/engine/ring/game.js');
+    const s = ring.newHand({ n: 6, btn: 3, rand: ring.rng(1) });
+    expect(ring.menu(s).filter(o => o.type === 'raise').map(o => o.to)).toEqual([3, 5]);
+  });
+});

@@ -100,6 +100,9 @@ export function legal(s) {
   };
 }
 
+/** To the nearest half big blind, at least half a blind. */
+export const half = (x) => Math.max(0.5, Math.round(2 * x) / 2);
+
 /**
  * Human-sized action menu: fold / check / call, bets of 33% and 75% pot, raise 3×, all-in.
  * Each entry: { type, to, label } where `to` is the street total after the action.
@@ -118,17 +121,19 @@ export function menu(s) {
     if (s.street === 0) {
       // preflop: open 2.5bb / 3bb, 3-bet ≈ 3.5× in position, 4× out of position
       if (s.streetBet[1 - me] <= 1 + EPS) opts.push(2.5, 3.5);
-      else opts.push(s.streetBet[1 - me] * (me === BTN ? 3 : 3.5));
+      else opts.push(half(s.streetBet[1 - me] * (me === BTN ? 3 : 3.5)));
     } else if (!L.facing) {
-      opts.push(round2(s.streetBet[me] + p / 3), round2(s.streetBet[me] + 0.75 * p));
+      // bets in whole half-blinds (QA: 1.83, 4.13 and 7.63bb read like a calculator)
+      opts.push(s.streetBet[me] + half(p / 3), s.streetBet[me] + half(0.75 * p));
     } else {
-      opts.push(round2(3 * s.streetBet[1 - me]));
+      opts.push(half(3 * s.streetBet[1 - me]));
     }
-    for (let to of opts) {
-      to = round2(Math.max(to, L.minTo));
+    const NOMINAL = [33, 75]; // the bet's size class: the amount is rounded to a half blind
+    for (const [k, to0] of opts.entries()) {
+      const to = round2(Math.max(to0, L.minTo));
       if (to >= L.maxTo * 0.85 - EPS) continue; // leaving a sliver behind: just go all-in
       const verb = L.facing || s.street === 0 ? 'Raise to' : 'Bet';
-      const pctLabel = s.street > 0 && !L.facing ? ` (${Math.round((100 * (to - s.streetBet[me])) / p)}%)` : '';
+      const pctLabel = s.street > 0 && !L.facing ? ` (${NOMINAL[k]}%)` : '';
       if (!out.some(o => o.to === to)) out.push({ type: L.facing || s.street === 0 ? 'raise' : 'bet', to, label: `${verb} ${to}${pctLabel}` });
     }
     out.push({ type: 'allin', to: L.maxTo, label: `All-in ${L.maxTo}` });

@@ -99,6 +99,9 @@ export function legal(s) {
   return { fold: owe > EPS, check: owe <= EPS, call: owe > EPS, callAmount: round2(Math.min(owe, s.stacks[me])), canRaise, minTo, maxTo, facing: owe > EPS };
 }
 
+/** To the nearest half big blind (a whole dollar at $1/$2), at least half a blind. */
+const half = (x) => Math.max(0.5, Math.round(2 * x) / 2);
+
 /** Human-sized menu: fold / check / call, bet 33% / 75%, raise, all-in. */
 export function menu(s) {
   const L = legal(s);
@@ -115,18 +118,21 @@ export function menu(s) {
     if (s.street === 0) {
       const raises = s.log.filter(e => e.street === 0 && (e.type === 'raise' || e.type === 'allin')).length;
       const limpers = s.log.filter(e => e.street === 0 && e.type === 'call').length;
-      if (raises === 0) opts.push(3 + limpers, 4 + limpers); // open 3bb (+1 per limper), or bigger
-      else opts.push(round2(cur * 3 + (raises === 1 ? limpers + s.log.filter(e => e.street === 0 && e.type === 'call' && e.to >= cur - EPS).length : 0)));
+      // open 3bb (+1 per limper, the size the bots use), or the live $1/$2 size, 5bb (+1 per limper)
+      if (raises === 0) opts.push(3 + limpers, 5 + limpers);
+      else opts.push(half(cur * 3 + (raises === 1 ? limpers + s.log.filter(e => e.street === 0 && e.type === 'call' && e.to >= cur - EPS).length : 0)));
     } else if (!L.facing) {
-      opts.push(round2(s.streetBet[me] + p / 3), round2(s.streetBet[me] + 0.75 * p));
+      // bets in whole half-blinds: whole dollars at $1/$2
+      opts.push(s.streetBet[me] + half(p / 3), s.streetBet[me] + half(0.75 * p));
     } else {
-      opts.push(round2(3 * cur + (p - cur - s.streetBet[me] > 0 ? 0 : 0)));
+      opts.push(half(3 * cur));
     }
-    for (let to of opts) {
-      to = round2(Math.max(to, L.minTo));
+    const NOMINAL = [33, 75]; // the bet's size class: the amount is rounded to a half blind
+    for (const [k, to0] of opts.entries()) {
+      const to = round2(Math.max(to0, L.minTo));
       if (to >= L.maxTo - EPS) continue;
       const isBet = s.street > 0 && !L.facing;
-      const label = isBet ? `Bet ${round2(to - s.streetBet[me])} (${Math.round((100 * (to - s.streetBet[me])) / p)}%)` : `Raise to ${to}`;
+      const label = isBet ? `Bet ${round2(to - s.streetBet[me])} (${NOMINAL[k]}%)` : `Raise to ${to}`;
       if (!out.some(o => o.to === to)) out.push({ type: isBet ? 'bet' : 'raise', to, label });
     }
     out.push({ type: 'allin', to: L.maxTo, label: `All-in ${L.maxTo}` });
