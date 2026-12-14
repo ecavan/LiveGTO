@@ -11,9 +11,9 @@ const pure = (arch) => ({ name: arch, mix: { [arch]: 1 }, learn: 0, ramp: 1 });
 /** Share of all 1326 combos that take option `type` (raise / call / fold) at this node. */
 function share(arch, s, seat, type) {
   const pol = playerPolicyAll(pure(arch), s, seat, NONE);
-  const j = pol.opts.findIndex(o => o.type === type);
+  // every option of the type (first in there are two open sizes; the bots use the live one)
   let t = 0;
-  for (let i = 0; i < N; i++) t += pol.P[j][i];
+  pol.opts.forEach((o, j) => { if (o.type === type) for (let i = 0; i < N; i++) t += pol.P[j][i]; });
   return t / N;
 }
 

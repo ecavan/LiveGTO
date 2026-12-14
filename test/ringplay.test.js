@@ -47,8 +47,8 @@ describe('live table', () => {
     const loose = { ...newHeroStats(), hands: 200, vpip: 80, pfr: 40 };
     const raiseShare = (stats) => {
       const pol = playerPolicyAll(p, st, 2, context(st, 2, p, 4, stats)); // hero in the BB (seat 4)
-      const r = pol.opts.findIndex(o => o.type === 'raise');
-      return pol.P[r].reduce((a, b) => a + b, 0) / N;
+      // every raise size (first in the bots open to the live size, the second option)
+      return pol.opts.reduce((t, o, j) => t + (o.type === 'raise' ? pol.P[j].reduce((a, b) => a + b, 0) : 0), 0) / N;
     };
     expect(raiseShare(tight)).toBeGreaterThan(raiseShare(loose));
   });
