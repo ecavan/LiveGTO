@@ -16,12 +16,12 @@ import { act, legal, board, pot, live, posOf, replay, menu } from './game.js';
 import { playerPolicyAll, probOfAction, context, keyedMenu } from './players.js';
 import { ALL_COMBOS, handType, classify, CLASSES } from '../hu/hand.js';
 import { N, CA, CB, comboIndex, equityVsRange, evalFast } from '../hu/equity.js';
-import { RFI_RANGES, FACING_OPEN } from '../ranges.js';
+import { RFI_RANGES, FACING_OPEN, FACING_3BET, SET_MINE_PAIRS, SET_MINE } from '../ranges.js';
 import { requiredEquity } from '../potmath.js';
 import { bestNatural, slimRows } from '../hu/coach.js';
 import { composition, bucketOf, plan, bucketsOn, BUCKET_KEYS } from '../buckets.js';
 import { solidPlan, gradeWithPlan, planSentence, planDetail } from '../solid.js';
-import { streetRole, facingRole, gaveUpTo } from '../hu/bots.js';
+import { gaveUpTo, coachRole } from '../hu/bots.js';
 import { PLAN_VILLAINS } from '../plans.js';
 
 /** The villain type to exploit at Level 2 with one opponent left: his main archetype, when the solver has a plan for it. */
@@ -203,33 +203,56 @@ export function ringCoach(s, hero, table, stats, extra = null, cache = null) {
       const maxMatch = Math.max(...active.map(j => s.streetBet[j] + s.stacks[j]), s.streetBet[hero]);
       const x = Math.max(0, Math.min(m.to, maxMatch) - s.streetBet[hero]);
       let st = act(s, m);
-      let allFold = 1, added = 0;
+      let allFold = 1, added = 0, reach = 1, pRe = 0, evRe = 0;
       const cont = {};
       // everyone behind responds once, on this street (when the round closes, stop: the next
-      // street's first player is not responding to this bet)
+      // street's first player is not responding to this bet). A re-raise (a 5-bet jam over your
+      // 4-bet) is its own branch: you call it with the hands its range does not crush, else you
+      // lose what you put in; it is never a call that lets you see a flop.
       for (let guard = 0; guard < s.n && !st.done && st.toAct !== hero && st.street === s.street; guard++) {
         const j = st.toAct;
         const pol = playerPolicyAll(table.players[j], st, j, context(st, j, table.players[j], hero, stats));
         const fk = pol.opts.findIndex(o => o.type === 'fold');
+        const rks = pol.opts.map((o, k) => (o.type === 'raise' || o.type === 'allin' ? k : -1)).filter(k => k >= 0);
         const w = ranges[j] || rangeOf(st, j, table, hero, stats);
         const W = sum(w);
-        const fold = fk >= 0 && W > 0 ? w.reduce((a, x2, i) => a + x2 * pol.P[fk][i], 0) / W : 0;
+        const pf = (i) => (fk >= 0 ? pol.P[fk][i] : 0);
+        const pr = (i) => rks.reduce((a, k) => a + pol.P[k][i], 0);
+        const fold = W > 0 ? w.reduce((a, x2, i) => a + x2 * pf(i), 0) / W : 0;
+        const re = W > 0 && rks.length ? w.reduce((a, x2, i) => a + x2 * pr(i), 0) / W : 0;
         allFold *= fold;
+        if (re > 0.01) {
+          const wr = new Float64Array(N);
+          for (let i = 0; i < N; i++) wr[i] = w[i] * pr(i);
+          // his re-raise size: the policy's sizes weighted by how often he takes each
+          let R = 0, Rw = 0;
+          for (const k of rks) { const pk = w.reduce((a, x2, i) => a + x2 * pol.P[k][i], 0); R += pk * pol.opts[k].to; Rw += pk; }
+          R = Math.min(R / Math.max(1e-9, Rw), s.streetBet[hero] + s.stacks[hero], st.streetBet[j] + st.stacks[j]);
+          const more = Math.max(0, R - s.streetBet[hero]);
+          const potIf = now.side + more + Math.max(0, R - st.streetBet[j]);
+          const eqR = equityMulti(s.holes[hero], [wr], bd, 900);
+          evRe += reach * re * Math.max(-x, eqR * potIf - more);
+          pRe += reach * re;
+        }
+        reach *= 1 - re;
+        const c = Math.max(0, 1 - fold - re);
         const need = Math.min(st.stacks[j], Math.max(0, m.to - st.streetBet[j]));
-        added += (1 - fold) * need;
+        added += c * need;
         const cw = new Float64Array(N);
-        for (let i = 0; i < N; i++) cw[i] = fk >= 0 ? w[i] * (1 - pol.P[fk][i]) : w[i];
-        cont[j] = { w: cw, p: 1 - fold };
+        for (let i = 0; i < N; i++) cw[i] = w[i] * Math.max(0, 1 - pf(i) - pr(i));
+        cont[j] = { w: cw, p: c };
         st = act(st, { type: legal(st).call ? 'call' : 'check' }); // as if he continued
       }
       const callers = Object.values(cont).filter(c => c.p > 0.02).map(c => c.w);
       const allInW = allIn.map(j => ranges[j]);
       const eqc = callers.length ? equityMulti(s.holes[hero], callers, bd, 900) : eqAct;
       const eqcAll = allIn.length ? (callers.length ? equityMulti(s.holes[hero], [...allInW, ...callers], bd, 900) : eqAllIn) : eqc;
-      const addedIf = added / Math.max(1e-9, 1 - allFold);
-      ev = allFold * (eqAllIn * now.main + now.side)
-        + (1 - allFold) * (eqcAll * now.main + eqc * (now.side + x + addedIf) - x);
+      const pCalled = Math.max(0, 1 - allFold - pRe);
+      const addedIf = added / Math.max(1e-9, pCalled);
+      ev = allFold * (eqAllIn * now.main + now.side) + evRe
+        + pCalled * (eqcAll * now.main + eqc * (now.side + x + addedIf) - x);
       info.fold = allFold;
+      if (pRe > 0.01) info.reraise = pRe;
       info.eqCalled = eqc;
       info.breakEven = x / Math.max(1e-9, now.side + x);
     }
@@ -250,11 +273,11 @@ export function ringCoach(s, hero, table, stats, extra = null, cache = null) {
   let solid = null;
   if (bd.length) {
     // the last street's bettor checking to you is not in the plan library (see gaveUpTo): the EV model grades it
-    const sp = !L.facing && gaveUpTo(s, hero) ? null : solidPlan({ board: bd, hole: s.holes[hero], facing: L.facing, role: L.facing ? facingRole(s) : streetRole(s, hero), level, villain: level === 2 ? tableVillain(table, opps) : null, opponents: opps.length });
+    const sp = !L.facing && gaveUpTo(s, hero) ? null : solidPlan({ board: bd, hole: s.holes[hero], facing: L.facing, role: coachRole(s, hero, L.facing), level, villain: level === 2 ? tableVillain(table, opps) : null, opponents: opps.length });
     const g = sp && gradeWithPlan(options, sp, { myBet, pot: P, facing: L.facing, natural: (i) => options[i].type !== 'allin' || options[i].to - myBet <= 2.5 * P + 1e-9, nominal: Math.max(0.25, 0.05 * P) });
     if (g) {
       best = g.best; fine = g.fine; losses = g.losses;
-      solid = { source: sp.source, role: sp.role, level, kind: sp.kind, bucket: sp.bucket, share: g.share, chart: g.chart, cats: g.cats, modelBest: bestNatural(options, myBet, P), split: g.split, rule: g.rule, text: planSentence(sp, g.share, g), detail: planDetail(sp, g.share) };
+      solid = { source: sp.source, role: sp.role, level, kind: sp.kind, bucket: sp.bucket, share: g.share, chart: g.chart, cats: g.cats, because: g.because, modelBest: bestNatural(options, myBet, P), split: g.split, rule: g.rule, text: planSentence(sp, g.share, g), detail: planDetail(sp, g.share) };
     }
   }
   if (s.street === 0) {
@@ -373,7 +396,17 @@ export function preflopChart(s, hero) {
     }
     return { action: a, note: `${pos} vs a ${opener} open: ${key} is a ${a === 'raise' ? '3-bet' : a}.` };
   }
-  return null; // 3-bets and beyond: graded by EV
+  if (raises.length === 2 && raises[0].seat === hero && raises[1].type !== 'allin') {
+    // your open was 3-bet: the 3-bet chart, with set-mining for small pairs when the stacks pay for it
+    const callAmt = L.callAmount;
+    const behind = Math.min(s.stacks[hero] - callAmt, s.stacks[raises[1].seat]);
+    let a = FACING_3BET.raise.has(key) ? 'raise' : FACING_3BET.call.has(key) ? 'call' : 'fold';
+    if (a === 'fold' && SET_MINE_PAIRS.has(key) && callAmt * SET_MINE <= behind) {
+      return { action: 'call', note: `Your open was 3-bet. ${key} is a set-mining call: ${callAmt}bb to call with ${round2(behind)}bb behind, and a set (about 1 flop in 8.5) can win his stack. Never a 4-bet: he only continues with hands that crush it.` };
+    }
+    return { action: a, note: `Your open was 3-bet: ${key} is a ${a === 'raise' ? '4-bet' : a}${a === 'fold' && SET_MINE_PAIRS.has(key) ? ` (too little behind to set-mine: ${callAmt}bb to call, ${round2(behind)}bb behind)` : ''}.` };
+  }
+  return null; // 4-bets and beyond: graded by EV
 }
 
 export { keyedMenu };

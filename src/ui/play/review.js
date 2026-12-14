@@ -20,7 +20,7 @@ import { coachCard, actionBar, reviewTabs, evNoteFor, handName } from './views.j
 import { settings, saveSettings, loadRaw, KEYS } from '../../store.js';
 import { pct } from '../../engine/potmath.js';
 import { navigate } from '../../router.js';
-import { ratingFromLoss } from '../../engine/hu/session.js';
+import { ratingFromLoss, MIN_RATED } from '../../engine/hu/session.js';
 
 const STREET = ['Preflop', 'Flop', 'Turn', 'River'];
 const byRank = (h) => [...h].sort((a, b) => (b >> 2) - (a >> 2));
@@ -217,8 +217,8 @@ function home(container, page = '') {
 /**
  * "Played like": the rating a session was played at, like chess.com's game rating. Heads-up
  * with 20+ hands: the Play rating for that session (your result against the bot on the same
- * cards, blended with your decisions). A shorter heads-up session: from the EV your decisions
- * gave up per 100 hands, on the bot ladder. Not for logged live hands (you pick which ones to
+ * cards, blended with your decisions); without it, from the EV your decisions gave up per 100
+ * hands, on the bot ladder. Under MIN_RATED hands, none (as in Play). Not for logged live hands (you pick which ones to
  * log) and not for table sessions: the ladder is calibrated heads-up, where you decide every
  * hand against one strong player, so EV lost per 100 table hands is not the same currency.
  */
@@ -226,8 +226,8 @@ function playedLike(x) {
   if (x.kind !== 'hu' || x.level === 'live' || x.hands[0]?.live) return null;
   const row = x.kind === 'hu' ? (loadRaw(KEYS.play, { sessions: [] }).sessions || []).find(r => r.at === x.sid) : null;
   if (row?.rating) return { rating: row.rating, how: `Your result against ${esc(AGENTS[x.opp]?.name ?? 'the bot')} on the same cards, with your decisions, over ${row.hands} hands.` };
-  const decisions = x.hands.reduce((a, h) => a + h.decisions.length, 0);
-  if (decisions < 5) return null;
+  // the same bar as Play's rating: no number before MIN_RATED hands
+  if (x.hands.length < MIN_RATED) return null;
   const lost = x.hands.reduce((a, h) => a + h.evLost, 0);
   return { rating: ratingFromLoss((100 * lost) / x.hands.length), how: `From the EV your decisions gave up (${((100 * lost) / x.hands.length).toFixed(1)}bb per 100 hands), on the bot ladder.${x.hands.length < 50 ? ' A rough read over this few hands.' : ''}` };
 }

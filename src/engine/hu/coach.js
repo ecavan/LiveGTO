@@ -14,7 +14,7 @@
 import { ALL_COMBOS, classify, handType, CLASSES } from './hand.js';
 import { menu, legal, act, board, pot, replay, BTN, BB } from './game.js';
 import { villainRange, equities, rangeByClass } from './range.js';
-import { preflopProbs, gaveUpTo } from './bots.js';
+import { preflopProbs, gaveUpTo, coachRole } from './bots.js';
 import { policyAll, actionProb } from './agents.js';
 import { probOf } from './policy.js';
 import { equityVsRange } from './equity.js';
@@ -25,7 +25,7 @@ import { alpha, requiredEquity } from '../potmath.js';
 import { solidPlan, gradeWithPlan, planSentence, planDetail } from '../solid.js';
 import { HU_BTN_OPEN, RFI_RANGES, FACING_OPEN, comboShare } from '../ranges.js';
 const RANK_CUM = new Map();
-import { BOT_TYPES, streetRole, facingRole } from './bots.js';
+import { BOT_TYPES } from './bots.js';
 
 const round2 = (x) => Math.round(x * 100) / 100;
 
@@ -119,11 +119,11 @@ export function coach(s, hero, agentOrId, opts = {}) {
   let solid = null;
   // graded against the solver's plan for this bucket (solid.js); the model's EVs size the mistakes
   // the last street's bettor checking to you is not in the plan library (see gaveUpTo): the EV model grades it
-  const sp = !L.facing && gaveUpTo(s, hero) ? null : solidPlan({ board: bd, hole: s.holes[hero], facing: L.facing, role: L.facing ? facingRole(s) : streetRole(s, hero), level, villain: level === 2 ? (opts.villain ?? planVillain(agent)) : null });
+  const sp = !L.facing && gaveUpTo(s, hero) ? null : solidPlan({ board: bd, hole: s.holes[hero], facing: L.facing, role: coachRole(s, hero, L.facing), level, villain: level === 2 ? (opts.villain ?? planVillain(agent)) : null });
   const g = sp && gradeWithPlan(options, sp, { myBet, pot: P, facing: L.facing, natural: (i) => options[i].type !== 'allin' || options[i].to - myBet <= 2.5 * P + 1e-9, nominal: Math.max(0.25, 0.05 * P) });
   if (g) {
     best = g.best; fine = g.fine; losses = g.losses;
-    solid = { source: sp.source, role: sp.role, level, kind: sp.kind, bucket: sp.bucket, share: g.share, chart: g.chart, cats: g.cats, modelBest: bestNatural(options, myBet, P), split: g.split, rule: g.rule, text: planSentence(sp, g.share, g), detail: planDetail(sp, g.share) };
+    solid = { source: sp.source, role: sp.role, level, kind: sp.kind, bucket: sp.bucket, share: g.share, chart: g.chart, cats: g.cats, because: g.because, modelBest: bestNatural(options, myBet, P), split: g.split, rule: g.rule, text: planSentence(sp, g.share, g), detail: planDetail(sp, g.share) };
   }
   return {
     street: s.street,
@@ -200,7 +200,7 @@ function preflopCoach(s, hero, agent) {
     // the same preflop ranking the bots open by (so the coach and the Pro in Watch agree), and
     // never tighter than the written button range.
     chart = HU_BTN_OPEN.has(key) || (RANK_CUM.get(key) ?? 1) <= 0.7 ? 'raise' : 'fold';
-    chartName = 'the heads-up button chart (about 70% of hands)';
+    chartName = 'the button-vs-big-blind chart, small blind folded (about 70% of hands)';
     notes.push(`The button opens about 70% of hands against the big blind alone: ${key} is ${chart === 'raise' ? 'in' : 'out'}.`);
   } else if (btnLimped) {
     chart = RFI_RANGES.CO.has(key) ? 'raise' : 'check';
@@ -428,7 +428,7 @@ export function bucketView(s, hero, agentOrId, { level = 2 } = {}) {
   const agent = typeof agentOrId === 'string' ? { id: agentOrId, kind: 'profile' } : agentOrId;
   const L = legal(s);
   const P = pot(s);
-  const role = L.facing ? facingRole(s) : streetRole(s, hero);
+  const role = coachRole(s, hero, L.facing);
   const villain = level === 2 ? planVillain(agent) : null;
   const b = bucketsOn(bd);
   const full = menu(s);

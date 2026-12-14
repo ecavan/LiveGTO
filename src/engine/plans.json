@@ -215,6 +215,58 @@
       }
      }
     },
+    "probe": {
+     "nuts": {
+      "act": "bet big",
+      "p": 0.46,
+      "dist": {
+       "check": 0.37,
+       "bet small": 0.17,
+       "bet big": 0.46
+      }
+     },
+     "value": {
+      "act": "bet big",
+      "p": 0.44,
+      "dist": {
+       "bet big": 0.44,
+       "bet small": 0.4,
+       "check": 0.16
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.72,
+      "dist": {
+       "check": 0.72,
+       "bet big": 0.1,
+       "bet small": 0.18
+      }
+     },
+     "draw": {
+      "act": "check",
+      "p": 0.62,
+      "dist": {
+       "check": 0.62,
+       "bet big": 0.37
+      }
+     },
+     "eqair": {
+      "act": "bet big",
+      "p": 0.2,
+      "dist": {
+       "bet big": 0.2,
+       "check": 0.8
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.8,
+      "dist": {
+       "check": 0.8
+      }
+     }
+    },
     "vs_cbet": {
      "nuts": {
       "act": "raise",
@@ -574,6 +626,59 @@
       "p": 0.67,
       "dist": {
        "check": 0.67
+      }
+     }
+    },
+    "probe": {
+     "nuts": {
+      "act": "bet small",
+      "p": 0.39,
+      "dist": {
+       "check": 0.31,
+       "bet small": 0.39,
+       "bet big": 0.3
+      }
+     },
+     "value": {
+      "act": "bet big",
+      "p": 0.38,
+      "dist": {
+       "check": 0.29,
+       "bet small": 0.33,
+       "bet big": 0.38
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.63,
+      "dist": {
+       "bet small": 0.26,
+       "check": 0.63,
+       "bet big": 0.11
+      }
+     },
+     "draw": {
+      "act": "bet big",
+      "p": 0.51,
+      "dist": {
+       "bet small": 0.26,
+       "bet big": 0.51,
+       "check": 0.24
+      }
+     },
+     "eqair": {
+      "act": "bet big",
+      "p": 0.26,
+      "dist": {
+       "bet big": 0.26,
+       "check": 0.74
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.74,
+      "dist": {
+       "check": 0.74
       }
      }
     },
@@ -941,6 +1046,56 @@
       }
      }
     },
+    "probe": {
+     "nuts": {
+      "act": "bet big",
+      "p": 0.8,
+      "dist": {
+       "check": 0.13,
+       "bet big": 0.8,
+       "bet small": 0.07
+      }
+     },
+     "value": {
+      "act": "check",
+      "p": 0.49,
+      "dist": {
+       "check": 0.49,
+       "bet big": 0.49
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.39,
+      "dist": {
+       "bet big": 0.24,
+       "check": 0.39,
+       "bet small": 0.37
+      }
+     },
+     "draw": {
+      "act": "bet big",
+      "p": 0.97,
+      "dist": {
+       "bet big": 0.97
+      }
+     },
+     "eqair": {
+      "act": "bet big",
+      "p": 0.3,
+      "dist": {
+       "bet big": 0.3,
+       "check": 0.7
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.7,
+      "dist": {
+       "check": 0.7
+      }
+     }
+    },
     "vs_cbet": {
      "nuts": {
       "act": "call",
@@ -1294,6 +1449,59 @@
       "p": 0.68,
       "dist": {
        "check": 0.68
+      }
+     }
+    },
+    "probe": {
+     "nuts": {
+      "act": "bet small",
+      "p": 0.43,
+      "dist": {
+       "check": 0.4,
+       "bet big": 0.17,
+       "bet small": 0.43
+      }
+     },
+     "value": {
+      "act": "check",
+      "p": 0.44,
+      "dist": {
+       "check": 0.44,
+       "bet small": 0.41,
+       "bet big": 0.14
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.56,
+      "dist": {
+       "check": 0.56,
+       "bet small": 0.36,
+       "bet big": 0.08
+      }
+     },
+     "draw": {
+      "act": "bet small",
+      "p": 0.56,
+      "dist": {
+       "bet small": 0.56,
+       "check": 0.16,
+       "bet big": 0.28
+      }
+     },
+     "eqair": {
+      "act": "check",
+      "p": 0.81,
+      "dist": {
+       "check": 0.81,
+       "bet big": 0.19
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.81,
+      "dist": {
+       "check": 0.81
       }
      }
     },
@@ -1661,6 +1869,59 @@
       }
      }
     },
+    "probe": {
+     "nuts": {
+      "act": "bet small",
+      "p": 0.63,
+      "dist": {
+       "bet small": 0.63,
+       "check": 0.17,
+       "bet big": 0.2
+      }
+     },
+     "value": {
+      "act": "bet small",
+      "p": 0.42,
+      "dist": {
+       "bet small": 0.42,
+       "bet big": 0.3,
+       "check": 0.28
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.69,
+      "dist": {
+       "check": 0.69,
+       "bet big": 0.2,
+       "bet small": 0.11
+      }
+     },
+     "draw": {
+      "act": "check",
+      "p": 0.48,
+      "dist": {
+       "check": 0.48,
+       "bet small": 0.23,
+       "bet big": 0.3
+      }
+     },
+     "eqair": {
+      "act": "bet big",
+      "p": 0.2,
+      "dist": {
+       "bet big": 0.2,
+       "check": 0.8
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.8,
+      "dist": {
+       "check": 0.8
+      }
+     }
+    },
     "vs_cbet": {
      "nuts": {
       "act": "raise",
@@ -2020,6 +2281,59 @@
       "p": 0.68,
       "dist": {
        "check": 0.68
+      }
+     }
+    },
+    "probe": {
+     "nuts": {
+      "act": "bet small",
+      "p": 0.44,
+      "dist": {
+       "bet small": 0.44,
+       "check": 0.31,
+       "bet big": 0.25
+      }
+     },
+     "value": {
+      "act": "bet big",
+      "p": 0.39,
+      "dist": {
+       "bet small": 0.33,
+       "check": 0.28,
+       "bet big": 0.39
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.6,
+      "dist": {
+       "check": 0.6,
+       "bet small": 0.18,
+       "bet big": 0.23
+      }
+     },
+     "draw": {
+      "act": "bet big",
+      "p": 0.38,
+      "dist": {
+       "check": 0.34,
+       "bet small": 0.27,
+       "bet big": 0.38
+      }
+     },
+     "eqair": {
+      "act": "bet big",
+      "p": 0.23,
+      "dist": {
+       "bet big": 0.23,
+       "check": 0.77
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.77,
+      "dist": {
+       "check": 0.77
       }
      }
     },
@@ -2388,6 +2702,59 @@
       }
      }
     },
+    "probe": {
+     "nuts": {
+      "act": "check",
+      "p": 0.45,
+      "dist": {
+       "bet big": 0.36,
+       "check": 0.45,
+       "bet small": 0.19
+      }
+     },
+     "value": {
+      "act": "check",
+      "p": 0.46,
+      "dist": {
+       "check": 0.46,
+       "bet big": 0.4,
+       "bet small": 0.14
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.49,
+      "dist": {
+       "check": 0.49,
+       "bet big": 0.27,
+       "bet small": 0.24
+      }
+     },
+     "draw": {
+      "act": "check",
+      "p": 0.49,
+      "dist": {
+       "check": 0.49,
+       "bet big": 0.39,
+       "bet small": 0.12
+      }
+     },
+     "eqair": {
+      "act": "bet big",
+      "p": 0.27,
+      "dist": {
+       "bet big": 0.27,
+       "check": 0.73
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.73,
+      "dist": {
+       "check": 0.73
+      }
+     }
+    },
     "vs_cbet": {
      "nuts": {
       "act": "raise",
@@ -2742,6 +3109,59 @@
       "p": 0.69,
       "dist": {
        "check": 0.69
+      }
+     }
+    },
+    "probe": {
+     "nuts": {
+      "act": "bet small",
+      "p": 0.45,
+      "dist": {
+       "check": 0.32,
+       "bet big": 0.22,
+       "bet small": 0.45
+      }
+     },
+     "value": {
+      "act": "bet big",
+      "p": 0.34,
+      "dist": {
+       "bet big": 0.34,
+       "check": 0.32,
+       "bet small": 0.34
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.53,
+      "dist": {
+       "bet big": 0.22,
+       "check": 0.53,
+       "bet small": 0.24
+      }
+     },
+     "draw": {
+      "act": "check",
+      "p": 0.47,
+      "dist": {
+       "check": 0.47,
+       "bet small": 0.22,
+       "bet big": 0.3
+      }
+     },
+     "eqair": {
+      "act": "check",
+      "p": 0.84,
+      "dist": {
+       "check": 0.84,
+       "bet big": 0.16
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.84,
+      "dist": {
+       "check": 0.84
       }
      }
     },
@@ -3100,6 +3520,59 @@
       "p": 0.66,
       "dist": {
        "check": 0.66
+      }
+     }
+    },
+    "probe": {
+     "nuts": {
+      "act": "bet small",
+      "p": 0.65,
+      "dist": {
+       "bet small": 0.65,
+       "check": 0.16,
+       "bet big": 0.19
+      }
+     },
+     "value": {
+      "act": "bet small",
+      "p": 0.43,
+      "dist": {
+       "check": 0.36,
+       "bet small": 0.43,
+       "bet big": 0.21
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.68,
+      "dist": {
+       "check": 0.68,
+       "bet big": 0.15,
+       "bet small": 0.17
+      }
+     },
+     "draw": {
+      "act": "check",
+      "p": 0.47,
+      "dist": {
+       "check": 0.47,
+       "bet small": 0.37,
+       "bet big": 0.16
+      }
+     },
+     "eqair": {
+      "act": "bet big",
+      "p": 0.2,
+      "dist": {
+       "bet big": 0.2,
+       "check": 0.8
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.8,
+      "dist": {
+       "check": 0.8
       }
      }
     },
@@ -3464,6 +3937,59 @@
       "p": 0.69,
       "dist": {
        "check": 0.69
+      }
+     }
+    },
+    "probe": {
+     "nuts": {
+      "act": "bet small",
+      "p": 0.42,
+      "dist": {
+       "bet small": 0.42,
+       "check": 0.35,
+       "bet big": 0.23
+      }
+     },
+     "value": {
+      "act": "check",
+      "p": 0.41,
+      "dist": {
+       "bet small": 0.36,
+       "check": 0.41,
+       "bet big": 0.23
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.62,
+      "dist": {
+       "check": 0.62,
+       "bet small": 0.2,
+       "bet big": 0.18
+      }
+     },
+     "draw": {
+      "act": "bet small",
+      "p": 0.43,
+      "dist": {
+       "check": 0.24,
+       "bet small": 0.43,
+       "bet big": 0.33
+      }
+     },
+     "eqair": {
+      "act": "bet big",
+      "p": 0.23,
+      "dist": {
+       "bet big": 0.23,
+       "check": 0.77
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.77,
+      "dist": {
+       "check": 0.77
       }
      }
     },
@@ -3834,6 +4360,59 @@
       }
      }
     },
+    "probe": {
+     "nuts": {
+      "act": "bet big",
+      "p": 0.71,
+      "dist": {
+       "bet big": 0.71,
+       "check": 0.1,
+       "bet small": 0.19
+      }
+     },
+     "value": {
+      "act": "check",
+      "p": 0.47,
+      "dist": {
+       "check": 0.47,
+       "bet big": 0.26,
+       "bet small": 0.27
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.42,
+      "dist": {
+       "check": 0.42,
+       "bet small": 0.32,
+       "bet big": 0.25
+      }
+     },
+     "draw": {
+      "act": "bet big",
+      "p": 0.71,
+      "dist": {
+       "bet small": 0.16,
+       "bet big": 0.71,
+       "check": 0.13
+      }
+     },
+     "eqair": {
+      "act": "bet big",
+      "p": 0.26,
+      "dist": {
+       "bet big": 0.26,
+       "check": 0.74
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.74,
+      "dist": {
+       "check": 0.74
+      }
+     }
+    },
     "vs_cbet": {
      "nuts": {
       "act": "raise",
@@ -4194,6 +4773,59 @@
       }
      }
     },
+    "probe": {
+     "nuts": {
+      "act": "bet small",
+      "p": 0.48,
+      "dist": {
+       "check": 0.42,
+       "bet big": 0.11,
+       "bet small": 0.48
+      }
+     },
+     "value": {
+      "act": "check",
+      "p": 0.5,
+      "dist": {
+       "check": 0.5,
+       "bet small": 0.3,
+       "bet big": 0.2
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.67,
+      "dist": {
+       "check": 0.67,
+       "bet small": 0.23,
+       "bet big": 0.1
+      }
+     },
+     "draw": {
+      "act": "bet small",
+      "p": 0.81,
+      "dist": {
+       "bet small": 0.81,
+       "bet big": 0.12,
+       "check": 0.06
+      }
+     },
+     "eqair": {
+      "act": "check",
+      "p": 0.81,
+      "dist": {
+       "check": 0.81,
+       "bet big": 0.19
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.81,
+      "dist": {
+       "check": 0.81
+      }
+     }
+    },
     "vs_cbet": {
      "nuts": {
       "act": "raise",
@@ -4548,6 +5180,58 @@
       "p": 0.66,
       "dist": {
        "check": 0.66
+      }
+     }
+    },
+    "probe": {
+     "nuts": {
+      "act": "bet small",
+      "p": 0.4,
+      "dist": {
+       "check": 0.3,
+       "bet small": 0.4,
+       "bet big": 0.3
+      }
+     },
+     "value": {
+      "act": "bet small",
+      "p": 0.35,
+      "dist": {
+       "bet small": 0.35,
+       "bet big": 0.31,
+       "check": 0.34
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.7,
+      "dist": {
+       "check": 0.7,
+       "bet big": 0.13,
+       "bet small": 0.17
+      }
+     },
+     "draw": {
+      "act": "check",
+      "p": 0.8,
+      "dist": {
+       "check": 0.8,
+       "bet big": 0.18
+      }
+     },
+     "eqair": {
+      "act": "check",
+      "p": 0.8,
+      "dist": {
+       "check": 0.8,
+       "bet big": 0.2
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.8,
+      "dist": {
+       "check": 0.8
       }
      }
     },
@@ -4910,6 +5594,59 @@
       "p": 0.69,
       "dist": {
        "check": 0.69
+      }
+     }
+    },
+    "probe": {
+     "nuts": {
+      "act": "bet small",
+      "p": 0.44,
+      "dist": {
+       "check": 0.3,
+       "bet small": 0.44,
+       "bet big": 0.26
+      }
+     },
+     "value": {
+      "act": "bet small",
+      "p": 0.39,
+      "dist": {
+       "bet small": 0.39,
+       "check": 0.37,
+       "bet big": 0.24
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.6,
+      "dist": {
+       "bet small": 0.27,
+       "check": 0.6,
+       "bet big": 0.13
+      }
+     },
+     "draw": {
+      "act": "check",
+      "p": 0.56,
+      "dist": {
+       "check": 0.56,
+       "bet small": 0.19,
+       "bet big": 0.24
+      }
+     },
+     "eqair": {
+      "act": "bet big",
+      "p": 0.23,
+      "dist": {
+       "bet big": 0.23,
+       "check": 0.77
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.77,
+      "dist": {
+       "check": 0.77
       }
      }
     },
@@ -5278,6 +6015,58 @@
       }
      }
     },
+    "probe": {
+     "nuts": {
+      "act": "check",
+      "p": 0.44,
+      "dist": {
+       "bet big": 0.39,
+       "check": 0.44,
+       "bet small": 0.17
+      }
+     },
+     "value": {
+      "act": "check",
+      "p": 0.61,
+      "dist": {
+       "check": 0.61,
+       "bet big": 0.27,
+       "bet small": 0.11
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.52,
+      "dist": {
+       "bet small": 0.38,
+       "bet big": 0.1,
+       "check": 0.52
+      }
+     },
+     "draw": {
+      "act": "check",
+      "p": 0.57,
+      "dist": {
+       "check": 0.57,
+       "bet big": 0.39
+      }
+     },
+     "eqair": {
+      "act": "bet big",
+      "p": 0.23,
+      "dist": {
+       "bet big": 0.23,
+       "check": 0.77
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.77,
+      "dist": {
+       "check": 0.77
+      }
+     }
+    },
     "vs_cbet": {
      "nuts": {
       "act": "raise",
@@ -5632,6 +6421,59 @@
       "p": 0.7,
       "dist": {
        "check": 0.7
+      }
+     }
+    },
+    "probe": {
+     "nuts": {
+      "act": "bet small",
+      "p": 0.42,
+      "dist": {
+       "check": 0.31,
+       "bet small": 0.42,
+       "bet big": 0.27
+      }
+     },
+     "value": {
+      "act": "check",
+      "p": 0.44,
+      "dist": {
+       "check": 0.44,
+       "bet small": 0.34,
+       "bet big": 0.21
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.56,
+      "dist": {
+       "check": 0.56,
+       "bet small": 0.3,
+       "bet big": 0.14
+      }
+     },
+     "draw": {
+      "act": "check",
+      "p": 0.59,
+      "dist": {
+       "check": 0.59,
+       "bet small": 0.26,
+       "bet big": 0.15
+      }
+     },
+     "eqair": {
+      "act": "check",
+      "p": 0.84,
+      "dist": {
+       "check": 0.84,
+       "bet big": 0.16
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.84,
+      "dist": {
+       "check": 0.84
       }
      }
     },
@@ -5990,6 +6832,58 @@
       "p": 0.67,
       "dist": {
        "check": 0.67
+      }
+     }
+    },
+    "probe": {
+     "nuts": {
+      "act": "bet big",
+      "p": 0.69,
+      "dist": {
+       "bet big": 0.69,
+       "check": 0.24,
+       "bet small": 0.07
+      }
+     },
+     "value": {
+      "act": "bet big",
+      "p": 0.48,
+      "dist": {
+       "check": 0.31,
+       "bet big": 0.48,
+       "bet small": 0.21
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.72,
+      "dist": {
+       "check": 0.72,
+       "bet big": 0.13,
+       "bet small": 0.15
+      }
+     },
+     "draw": {
+      "act": "check",
+      "p": 0.76,
+      "dist": {
+       "check": 0.76,
+       "bet big": 0.24
+      }
+     },
+     "eqair": {
+      "act": "check",
+      "p": 0.85,
+      "dist": {
+       "check": 0.85,
+       "bet small": 0.15
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.85,
+      "dist": {
+       "check": 0.85
       }
      }
     },
@@ -6357,6 +7251,59 @@
       }
      }
     },
+    "probe": {
+     "nuts": {
+      "act": "bet big",
+      "p": 0.5,
+      "dist": {
+       "bet small": 0.27,
+       "bet big": 0.5,
+       "check": 0.23
+      }
+     },
+     "value": {
+      "act": "bet big",
+      "p": 0.51,
+      "dist": {
+       "bet big": 0.51,
+       "check": 0.34,
+       "bet small": 0.15
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.67,
+      "dist": {
+       "bet big": 0.15,
+       "bet small": 0.18,
+       "check": 0.67
+      }
+     },
+     "draw": {
+      "act": "check",
+      "p": 0.42,
+      "dist": {
+       "check": 0.42,
+       "bet small": 0.17,
+       "bet big": 0.41
+      }
+     },
+     "eqair": {
+      "act": "check",
+      "p": 0.82,
+      "dist": {
+       "check": 0.82,
+       "bet big": 0.18
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.82,
+      "dist": {
+       "check": 0.82
+      }
+     }
+    },
     "vs_cbet": {
      "nuts": {
       "act": "raise",
@@ -6720,6 +7667,56 @@
       }
      }
     },
+    "probe": {
+     "nuts": {
+      "act": "bet big",
+      "p": 0.51,
+      "dist": {
+       "bet big": 0.51,
+       "check": 0.46
+      }
+     },
+     "value": {
+      "act": "check",
+      "p": 0.6,
+      "dist": {
+       "check": 0.6,
+       "bet big": 0.38
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.56,
+      "dist": {
+       "check": 0.56,
+       "bet big": 0.15,
+       "bet small": 0.29
+      }
+     },
+     "draw": {
+      "act": "check",
+      "p": 0.61,
+      "dist": {
+       "check": 0.61,
+       "bet big": 0.39
+      }
+     },
+     "eqair": {
+      "act": "check",
+      "p": 0.81,
+      "dist": {
+       "check": 0.81,
+       "bet big": 0.19
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.81,
+      "dist": {
+       "check": 0.81
+      }
+     }
+    },
     "vs_cbet": {
      "nuts": {
       "act": "raise",
@@ -7077,6 +8074,59 @@
       }
      }
     },
+    "probe": {
+     "nuts": {
+      "act": "bet big",
+      "p": 0.45,
+      "dist": {
+       "check": 0.36,
+       "bet big": 0.45,
+       "bet small": 0.18
+      }
+     },
+     "value": {
+      "act": "check",
+      "p": 0.61,
+      "dist": {
+       "check": 0.61,
+       "bet small": 0.2,
+       "bet big": 0.19
+      }
+     },
+     "catcher": {
+      "act": "check",
+      "p": 0.64,
+      "dist": {
+       "check": 0.64,
+       "bet small": 0.19,
+       "bet big": 0.17
+      }
+     },
+     "draw": {
+      "act": "check",
+      "p": 0.49,
+      "dist": {
+       "check": 0.49,
+       "bet small": 0.22,
+       "bet big": 0.28
+      }
+     },
+     "eqair": {
+      "act": "check",
+      "p": 0.91,
+      "dist": {
+       "check": 0.91,
+       "bet small": 0.09
+      }
+     },
+     "air": {
+      "act": "check",
+      "p": 0.91,
+      "dist": {
+       "check": 0.91
+      }
+     }
+    },
     "vs_cbet": {
      "nuts": {
       "act": "fold",
@@ -7408,6 +8458,7 @@
        }
       }
      },
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "raise",
@@ -7754,6 +8805,7 @@
        }
       }
      },
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "call",
@@ -8074,6 +9126,7 @@
        }
       }
      },
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "call",
@@ -8355,6 +9408,7 @@
       }
      },
      "free": null,
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "call",
@@ -8664,6 +9718,58 @@
        "p": 0.69,
        "dist": {
         "check": 0.69
+       }
+      }
+     },
+     "probe": {
+      "nuts": {
+       "act": "bet big",
+       "p": 0.46,
+       "dist": {
+        "check": 0.37,
+        "bet small": 0.17,
+        "bet big": 0.46
+       }
+      },
+      "value": {
+       "act": "bet big",
+       "p": 0.44,
+       "dist": {
+        "bet big": 0.44,
+        "bet small": 0.4,
+        "check": 0.16
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.72,
+       "dist": {
+        "check": 0.72,
+        "bet big": 0.1,
+        "bet small": 0.18
+       }
+      },
+      "draw": {
+       "act": "check",
+       "p": 0.62,
+       "dist": {
+        "check": 0.62,
+        "bet big": 0.37
+       }
+      },
+      "eqair": {
+       "act": "bet big",
+       "p": 0.2,
+       "dist": {
+        "bet big": 0.2,
+        "check": 0.8
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.8,
+       "dist": {
+        "check": 0.8
        }
       }
      },
@@ -8984,6 +10090,59 @@
        }
       }
      },
+     "probe": {
+      "nuts": {
+       "act": "bet small",
+       "p": 0.39,
+       "dist": {
+        "check": 0.31,
+        "bet small": 0.39,
+        "bet big": 0.3
+       }
+      },
+      "value": {
+       "act": "bet big",
+       "p": 0.38,
+       "dist": {
+        "check": 0.29,
+        "bet small": 0.33,
+        "bet big": 0.38
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.63,
+       "dist": {
+        "bet small": 0.26,
+        "check": 0.63,
+        "bet big": 0.11
+       }
+      },
+      "draw": {
+       "act": "bet big",
+       "p": 0.51,
+       "dist": {
+        "bet small": 0.26,
+        "bet big": 0.51,
+        "check": 0.24
+       }
+      },
+      "eqair": {
+       "act": "bet big",
+       "p": 0.26,
+       "dist": {
+        "bet big": 0.26,
+        "check": 0.74
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.74,
+       "dist": {
+        "check": 0.74
+       }
+      }
+     },
      "vs_cbet": {
       "nuts": {
        "act": "call",
@@ -9284,6 +10443,56 @@
         "check": 0.1,
         "bet big": 0.47,
         "bet small": 0.44
+       }
+      },
+      "eqair": {
+       "act": "bet big",
+       "p": 0.3,
+       "dist": {
+        "bet big": 0.3,
+        "check": 0.7
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.7,
+       "dist": {
+        "check": 0.7
+       }
+      }
+     },
+     "probe": {
+      "nuts": {
+       "act": "bet big",
+       "p": 0.8,
+       "dist": {
+        "check": 0.13,
+        "bet big": 0.8,
+        "bet small": 0.07
+       }
+      },
+      "value": {
+       "act": "check",
+       "p": 0.49,
+       "dist": {
+        "check": 0.49,
+        "bet big": 0.49
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.39,
+       "dist": {
+        "bet big": 0.24,
+        "check": 0.39,
+        "bet small": 0.37
+       }
+      },
+      "draw": {
+       "act": "bet big",
+       "p": 0.97,
+       "dist": {
+        "bet big": 0.97
        }
       },
       "eqair": {
@@ -9619,6 +10828,59 @@
        }
       }
      },
+     "probe": {
+      "nuts": {
+       "act": "bet small",
+       "p": 0.43,
+       "dist": {
+        "check": 0.4,
+        "bet big": 0.17,
+        "bet small": 0.43
+       }
+      },
+      "value": {
+       "act": "check",
+       "p": 0.44,
+       "dist": {
+        "check": 0.44,
+        "bet small": 0.41,
+        "bet big": 0.14
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.56,
+       "dist": {
+        "check": 0.56,
+        "bet small": 0.36,
+        "bet big": 0.08
+       }
+      },
+      "draw": {
+       "act": "bet small",
+       "p": 0.56,
+       "dist": {
+        "bet small": 0.56,
+        "check": 0.16,
+        "bet big": 0.28
+       }
+      },
+      "eqair": {
+       "act": "check",
+       "p": 0.81,
+       "dist": {
+        "check": 0.81,
+        "bet big": 0.19
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.81,
+       "dist": {
+        "check": 0.81
+       }
+      }
+     },
      "vs_cbet": {
       "nuts": {
        "act": "call",
@@ -9927,6 +11189,7 @@
        }
       }
      },
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "raise",
@@ -10271,6 +11534,7 @@
        }
       }
      },
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "raise",
@@ -10589,6 +11853,7 @@
        }
       }
      },
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "raise",
@@ -10869,6 +12134,7 @@
       }
      },
      "free": null,
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "raise",
@@ -11169,6 +12435,59 @@
        "p": 0.69,
        "dist": {
         "check": 0.69
+       }
+      }
+     },
+     "probe": {
+      "nuts": {
+       "act": "bet small",
+       "p": 0.63,
+       "dist": {
+        "bet small": 0.63,
+        "check": 0.17,
+        "bet big": 0.2
+       }
+      },
+      "value": {
+       "act": "bet small",
+       "p": 0.42,
+       "dist": {
+        "bet small": 0.42,
+        "bet big": 0.3,
+        "check": 0.28
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.69,
+       "dist": {
+        "check": 0.69,
+        "bet big": 0.2,
+        "bet small": 0.11
+       }
+      },
+      "draw": {
+       "act": "check",
+       "p": 0.48,
+       "dist": {
+        "check": 0.48,
+        "bet small": 0.23,
+        "bet big": 0.3
+       }
+      },
+      "eqair": {
+       "act": "bet big",
+       "p": 0.2,
+       "dist": {
+        "bet big": 0.2,
+        "check": 0.8
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.8,
+       "dist": {
+        "check": 0.8
        }
       }
      },
@@ -11486,6 +12805,59 @@
        "p": 0.7,
        "dist": {
         "check": 0.7
+       }
+      }
+     },
+     "probe": {
+      "nuts": {
+       "act": "bet small",
+       "p": 0.44,
+       "dist": {
+        "bet small": 0.44,
+        "check": 0.31,
+        "bet big": 0.25
+       }
+      },
+      "value": {
+       "act": "bet big",
+       "p": 0.39,
+       "dist": {
+        "bet small": 0.33,
+        "check": 0.28,
+        "bet big": 0.39
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.6,
+       "dist": {
+        "check": 0.6,
+        "bet small": 0.18,
+        "bet big": 0.23
+       }
+      },
+      "draw": {
+       "act": "bet big",
+       "p": 0.38,
+       "dist": {
+        "check": 0.34,
+        "bet small": 0.27,
+        "bet big": 0.38
+       }
+      },
+      "eqair": {
+       "act": "bet big",
+       "p": 0.23,
+       "dist": {
+        "bet big": 0.23,
+        "check": 0.77
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.77,
+       "dist": {
+        "check": 0.77
        }
       }
      },
@@ -11810,6 +13182,59 @@
        }
       }
      },
+     "probe": {
+      "nuts": {
+       "act": "check",
+       "p": 0.45,
+       "dist": {
+        "bet big": 0.36,
+        "check": 0.45,
+        "bet small": 0.19
+       }
+      },
+      "value": {
+       "act": "check",
+       "p": 0.46,
+       "dist": {
+        "check": 0.46,
+        "bet big": 0.4,
+        "bet small": 0.14
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.49,
+       "dist": {
+        "check": 0.49,
+        "bet big": 0.27,
+        "bet small": 0.24
+       }
+      },
+      "draw": {
+       "act": "check",
+       "p": 0.49,
+       "dist": {
+        "check": 0.49,
+        "bet big": 0.39,
+        "bet small": 0.12
+       }
+      },
+      "eqair": {
+       "act": "bet big",
+       "p": 0.27,
+       "dist": {
+        "bet big": 0.27,
+        "check": 0.73
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.73,
+       "dist": {
+        "check": 0.73
+       }
+      }
+     },
      "vs_cbet": {
       "nuts": {
        "act": "raise",
@@ -12129,6 +13554,59 @@
        }
       }
      },
+     "probe": {
+      "nuts": {
+       "act": "bet small",
+       "p": 0.45,
+       "dist": {
+        "check": 0.32,
+        "bet big": 0.22,
+        "bet small": 0.45
+       }
+      },
+      "value": {
+       "act": "bet big",
+       "p": 0.34,
+       "dist": {
+        "bet big": 0.34,
+        "check": 0.32,
+        "bet small": 0.34
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.53,
+       "dist": {
+        "bet big": 0.22,
+        "check": 0.53,
+        "bet small": 0.24
+       }
+      },
+      "draw": {
+       "act": "check",
+       "p": 0.47,
+       "dist": {
+        "check": 0.47,
+        "bet small": 0.22,
+        "bet big": 0.3
+       }
+      },
+      "eqair": {
+       "act": "check",
+       "p": 0.84,
+       "dist": {
+        "check": 0.84,
+        "bet big": 0.16
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.84,
+       "dist": {
+        "check": 0.84
+       }
+      }
+     },
      "vs_cbet": {
       "nuts": {
        "act": "raise",
@@ -12436,6 +13914,7 @@
        }
       }
      },
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "raise",
@@ -12781,6 +14260,7 @@
        }
       }
      },
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "raise",
@@ -13098,6 +14578,7 @@
        }
       }
      },
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "call",
@@ -13380,6 +14861,7 @@
       }
      },
      "free": null,
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "raise",
@@ -13681,6 +15163,59 @@
        "p": 0.69,
        "dist": {
         "check": 0.69
+       }
+      }
+     },
+     "probe": {
+      "nuts": {
+       "act": "bet small",
+       "p": 0.65,
+       "dist": {
+        "bet small": 0.65,
+        "check": 0.16,
+        "bet big": 0.19
+       }
+      },
+      "value": {
+       "act": "bet small",
+       "p": 0.43,
+       "dist": {
+        "check": 0.36,
+        "bet small": 0.43,
+        "bet big": 0.21
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.68,
+       "dist": {
+        "check": 0.68,
+        "bet big": 0.15,
+        "bet small": 0.17
+       }
+      },
+      "draw": {
+       "act": "check",
+       "p": 0.47,
+       "dist": {
+        "check": 0.47,
+        "bet small": 0.37,
+        "bet big": 0.16
+       }
+      },
+      "eqair": {
+       "act": "bet big",
+       "p": 0.2,
+       "dist": {
+        "bet big": 0.2,
+        "check": 0.8
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.8,
+       "dist": {
+        "check": 0.8
        }
       }
      },
@@ -13999,6 +15534,59 @@
        "p": 0.7,
        "dist": {
         "check": 0.7
+       }
+      }
+     },
+     "probe": {
+      "nuts": {
+       "act": "bet small",
+       "p": 0.42,
+       "dist": {
+        "bet small": 0.42,
+        "check": 0.35,
+        "bet big": 0.23
+       }
+      },
+      "value": {
+       "act": "check",
+       "p": 0.41,
+       "dist": {
+        "bet small": 0.36,
+        "check": 0.41,
+        "bet big": 0.23
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.62,
+       "dist": {
+        "check": 0.62,
+        "bet small": 0.2,
+        "bet big": 0.18
+       }
+      },
+      "draw": {
+       "act": "bet small",
+       "p": 0.43,
+       "dist": {
+        "check": 0.24,
+        "bet small": 0.43,
+        "bet big": 0.33
+       }
+      },
+      "eqair": {
+       "act": "bet big",
+       "p": 0.23,
+       "dist": {
+        "bet big": 0.23,
+        "check": 0.77
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.77,
+       "dist": {
+        "check": 0.77
        }
       }
      },
@@ -14323,6 +15911,59 @@
        }
       }
      },
+     "probe": {
+      "nuts": {
+       "act": "bet big",
+       "p": 0.71,
+       "dist": {
+        "bet big": 0.71,
+        "check": 0.1,
+        "bet small": 0.19
+       }
+      },
+      "value": {
+       "act": "check",
+       "p": 0.47,
+       "dist": {
+        "check": 0.47,
+        "bet big": 0.26,
+        "bet small": 0.27
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.42,
+       "dist": {
+        "check": 0.42,
+        "bet small": 0.32,
+        "bet big": 0.25
+       }
+      },
+      "draw": {
+       "act": "bet big",
+       "p": 0.71,
+       "dist": {
+        "bet small": 0.16,
+        "bet big": 0.71,
+        "check": 0.13
+       }
+      },
+      "eqair": {
+       "act": "bet big",
+       "p": 0.26,
+       "dist": {
+        "bet big": 0.26,
+        "check": 0.74
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.74,
+       "dist": {
+        "check": 0.74
+       }
+      }
+     },
      "vs_cbet": {
       "nuts": {
        "act": "raise",
@@ -14642,6 +16283,59 @@
        }
       }
      },
+     "probe": {
+      "nuts": {
+       "act": "bet small",
+       "p": 0.48,
+       "dist": {
+        "check": 0.42,
+        "bet big": 0.11,
+        "bet small": 0.48
+       }
+      },
+      "value": {
+       "act": "check",
+       "p": 0.5,
+       "dist": {
+        "check": 0.5,
+        "bet small": 0.3,
+        "bet big": 0.2
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.67,
+       "dist": {
+        "check": 0.67,
+        "bet small": 0.23,
+        "bet big": 0.1
+       }
+      },
+      "draw": {
+       "act": "bet small",
+       "p": 0.81,
+       "dist": {
+        "bet small": 0.81,
+        "bet big": 0.12,
+        "check": 0.06
+       }
+      },
+      "eqair": {
+       "act": "check",
+       "p": 0.81,
+       "dist": {
+        "check": 0.81,
+        "bet big": 0.19
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.81,
+       "dist": {
+        "check": 0.81
+       }
+      }
+     },
      "vs_cbet": {
       "nuts": {
        "act": "raise",
@@ -14950,6 +16644,7 @@
        }
       }
      },
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "raise",
@@ -15294,6 +16989,7 @@
        }
       }
      },
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "call",
@@ -15612,6 +17308,7 @@
        }
       }
      },
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "call",
@@ -15892,6 +17589,7 @@
       }
      },
      "free": null,
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "call",
@@ -16193,6 +17891,58 @@
        "p": 0.69,
        "dist": {
         "check": 0.69
+       }
+      }
+     },
+     "probe": {
+      "nuts": {
+       "act": "bet small",
+       "p": 0.4,
+       "dist": {
+        "check": 0.3,
+        "bet small": 0.4,
+        "bet big": 0.3
+       }
+      },
+      "value": {
+       "act": "bet small",
+       "p": 0.35,
+       "dist": {
+        "bet small": 0.35,
+        "bet big": 0.31,
+        "check": 0.34
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.7,
+       "dist": {
+        "check": 0.7,
+        "bet big": 0.13,
+        "bet small": 0.17
+       }
+      },
+      "draw": {
+       "act": "check",
+       "p": 0.8,
+       "dist": {
+        "check": 0.8,
+        "bet big": 0.18
+       }
+      },
+      "eqair": {
+       "act": "check",
+       "p": 0.8,
+       "dist": {
+        "check": 0.8,
+        "bet big": 0.2
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.8,
+       "dist": {
+        "check": 0.8
        }
       }
      },
@@ -16511,6 +18261,59 @@
        "p": 0.7,
        "dist": {
         "check": 0.7
+       }
+      }
+     },
+     "probe": {
+      "nuts": {
+       "act": "bet small",
+       "p": 0.44,
+       "dist": {
+        "check": 0.3,
+        "bet small": 0.44,
+        "bet big": 0.26
+       }
+      },
+      "value": {
+       "act": "bet small",
+       "p": 0.39,
+       "dist": {
+        "bet small": 0.39,
+        "check": 0.37,
+        "bet big": 0.24
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.6,
+       "dist": {
+        "bet small": 0.27,
+        "check": 0.6,
+        "bet big": 0.13
+       }
+      },
+      "draw": {
+       "act": "check",
+       "p": 0.56,
+       "dist": {
+        "check": 0.56,
+        "bet small": 0.19,
+        "bet big": 0.24
+       }
+      },
+      "eqair": {
+       "act": "bet big",
+       "p": 0.23,
+       "dist": {
+        "bet big": 0.23,
+        "check": 0.77
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.77,
+       "dist": {
+        "check": 0.77
        }
       }
      },
@@ -16834,6 +18637,58 @@
        }
       }
      },
+     "probe": {
+      "nuts": {
+       "act": "check",
+       "p": 0.44,
+       "dist": {
+        "bet big": 0.39,
+        "check": 0.44,
+        "bet small": 0.17
+       }
+      },
+      "value": {
+       "act": "check",
+       "p": 0.61,
+       "dist": {
+        "check": 0.61,
+        "bet big": 0.27,
+        "bet small": 0.11
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.52,
+       "dist": {
+        "bet small": 0.38,
+        "bet big": 0.1,
+        "check": 0.52
+       }
+      },
+      "draw": {
+       "act": "check",
+       "p": 0.57,
+       "dist": {
+        "check": 0.57,
+        "bet big": 0.39
+       }
+      },
+      "eqair": {
+       "act": "bet big",
+       "p": 0.23,
+       "dist": {
+        "bet big": 0.23,
+        "check": 0.77
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.77,
+       "dist": {
+        "check": 0.77
+       }
+      }
+     },
      "vs_cbet": {
       "nuts": {
        "act": "raise",
@@ -17153,6 +19008,59 @@
        }
       }
      },
+     "probe": {
+      "nuts": {
+       "act": "bet small",
+       "p": 0.42,
+       "dist": {
+        "check": 0.31,
+        "bet small": 0.42,
+        "bet big": 0.27
+       }
+      },
+      "value": {
+       "act": "check",
+       "p": 0.44,
+       "dist": {
+        "check": 0.44,
+        "bet small": 0.34,
+        "bet big": 0.21
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.56,
+       "dist": {
+        "check": 0.56,
+        "bet small": 0.3,
+        "bet big": 0.14
+       }
+      },
+      "draw": {
+       "act": "check",
+       "p": 0.59,
+       "dist": {
+        "check": 0.59,
+        "bet small": 0.26,
+        "bet big": 0.15
+       }
+      },
+      "eqair": {
+       "act": "check",
+       "p": 0.84,
+       "dist": {
+        "check": 0.84,
+        "bet big": 0.16
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.84,
+       "dist": {
+        "check": 0.84
+       }
+      }
+     },
      "vs_cbet": {
       "nuts": {
        "act": "call",
@@ -17462,6 +19370,7 @@
        }
       }
      },
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "raise",
@@ -17810,6 +19719,7 @@
        }
       }
      },
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "call",
@@ -18130,6 +20040,7 @@
        }
       }
      },
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "raise",
@@ -18416,6 +20327,7 @@
       }
      },
      "free": null,
+     "probe": null,
      "vs_cbet": {
       "nuts": {
        "act": "call",
@@ -18705,6 +20617,58 @@
        "p": 0.7,
        "dist": {
         "check": 0.7
+       }
+      }
+     },
+     "probe": {
+      "nuts": {
+       "act": "bet big",
+       "p": 0.69,
+       "dist": {
+        "bet big": 0.69,
+        "check": 0.24,
+        "bet small": 0.07
+       }
+      },
+      "value": {
+       "act": "bet big",
+       "p": 0.48,
+       "dist": {
+        "check": 0.31,
+        "bet big": 0.48,
+        "bet small": 0.21
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.72,
+       "dist": {
+        "check": 0.72,
+        "bet big": 0.13,
+        "bet small": 0.15
+       }
+      },
+      "draw": {
+       "act": "check",
+       "p": 0.76,
+       "dist": {
+        "check": 0.76,
+        "bet big": 0.24
+       }
+      },
+      "eqair": {
+       "act": "check",
+       "p": 0.85,
+       "dist": {
+        "check": 0.85,
+        "bet small": 0.15
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.85,
+       "dist": {
+        "check": 0.85
        }
       }
      },
@@ -19021,6 +20985,59 @@
        "p": 0.72,
        "dist": {
         "check": 0.72
+       }
+      }
+     },
+     "probe": {
+      "nuts": {
+       "act": "bet big",
+       "p": 0.5,
+       "dist": {
+        "bet small": 0.27,
+        "bet big": 0.5,
+        "check": 0.23
+       }
+      },
+      "value": {
+       "act": "bet big",
+       "p": 0.51,
+       "dist": {
+        "bet big": 0.51,
+        "check": 0.34,
+        "bet small": 0.15
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.67,
+       "dist": {
+        "bet big": 0.15,
+        "bet small": 0.18,
+        "check": 0.67
+       }
+      },
+      "draw": {
+       "act": "check",
+       "p": 0.42,
+       "dist": {
+        "check": 0.42,
+        "bet small": 0.17,
+        "bet big": 0.41
+       }
+      },
+      "eqair": {
+       "act": "check",
+       "p": 0.82,
+       "dist": {
+        "check": 0.82,
+        "bet big": 0.18
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.82,
+       "dist": {
+        "check": 0.82
        }
       }
      },
@@ -19342,6 +21359,56 @@
        }
       }
      },
+     "probe": {
+      "nuts": {
+       "act": "bet big",
+       "p": 0.51,
+       "dist": {
+        "bet big": 0.51,
+        "check": 0.46
+       }
+      },
+      "value": {
+       "act": "check",
+       "p": 0.6,
+       "dist": {
+        "check": 0.6,
+        "bet big": 0.38
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.56,
+       "dist": {
+        "check": 0.56,
+        "bet big": 0.15,
+        "bet small": 0.29
+       }
+      },
+      "draw": {
+       "act": "check",
+       "p": 0.61,
+       "dist": {
+        "check": 0.61,
+        "bet big": 0.39
+       }
+      },
+      "eqair": {
+       "act": "check",
+       "p": 0.81,
+       "dist": {
+        "check": 0.81,
+        "bet big": 0.19
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.81,
+       "dist": {
+        "check": 0.81
+       }
+      }
+     },
      "vs_cbet": {
       "nuts": {
        "act": "raise",
@@ -19655,6 +21722,59 @@
        "p": 0.74,
        "dist": {
         "check": 0.74
+       }
+      }
+     },
+     "probe": {
+      "nuts": {
+       "act": "bet big",
+       "p": 0.45,
+       "dist": {
+        "check": 0.36,
+        "bet big": 0.45,
+        "bet small": 0.18
+       }
+      },
+      "value": {
+       "act": "check",
+       "p": 0.61,
+       "dist": {
+        "check": 0.61,
+        "bet small": 0.2,
+        "bet big": 0.19
+       }
+      },
+      "catcher": {
+       "act": "check",
+       "p": 0.64,
+       "dist": {
+        "check": 0.64,
+        "bet small": 0.19,
+        "bet big": 0.17
+       }
+      },
+      "draw": {
+       "act": "check",
+       "p": 0.49,
+       "dist": {
+        "check": 0.49,
+        "bet small": 0.22,
+        "bet big": 0.28
+       }
+      },
+      "eqair": {
+       "act": "check",
+       "p": 0.91,
+       "dist": {
+        "check": 0.91,
+        "bet small": 0.09
+       }
+      },
+      "air": {
+       "act": "check",
+       "p": 0.91,
+       "dist": {
+        "check": 0.91
        }
       }
      },

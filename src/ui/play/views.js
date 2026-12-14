@@ -203,6 +203,35 @@ const TYPE_RE = /\b(a|an|the) (Station|Nit|Maniac|Whale)\b/g;
 /** With player styles hidden at the live table, the coach keeps the read to itself. */
 const maskType = (t, hide) => (hide && t ? String(t).replace(/the play against (a|an) (Station|Nit|Maniac|Whale)/g, 'the play against this player').replace(/the solver against (a|an) (Station|Nit|Maniac|Whale)/g, 'the solver against a player like him').replace(TYPE_RE, 'this kind of player') : t);
 
+/**
+ * The solver's share by option. A share belongs to a category (bet big), not a size: it is shown
+ * once, on that category's cheapest option, so the tags add up to 100%; the other sizes of a
+ * category the plan uses are "right play, wrong size" when they cost, else "same class".
+ */
+function shareTags(sol, d) {
+  const home = {};
+  sol.cats.forEach((c, i) => { const l = d.losses?.[i] ?? 0; if (home[c] == null || l < (d.losses?.[home[c]] ?? 0)) home[c] = i; });
+  // the same word as the plan's text (solid.js planDetail): the solver, or the rule where the library has no solve
+  const who = sol.source === 'donk' || sol.source === 'vs_raise' ? 'rule' : sol.source === 'multiway' ? 'plan' : 'solver';
+  return sol.cats.map((c, i) => {
+    const sh = sol.share[c] || 0;
+    if (home[c] === i) return `${who} ${pct(sh)}`;
+    return sh >= 0.25 && d.losses?.[i] > 0 ? 'right play, wrong size' : 'same class';
+  });
+}
+
+/** Why a play off the plan's first choice is still fine: on the plan, a play the solver mixes in, or worth as much by the model. */
+function fineWhy(d, sol, best, planLine) {
+  const why = sol.because?.[d.chosen];
+  if (why === 'mix') return `Also fine: the solver makes this play ${pct(sol.share[sol.cats[d.chosen]] || 0)} of the time here. The plan's usual play is ${esc(best.label)}. ${planLine}`;
+  if (why === 'ev') {
+    const f = d.options[d.chosen].info;
+    const fold = f?.fold != null && f?.breakEven != null && f.fold > f.breakEven ? ` He folds ${pct(f.fold)} and a pure bluff needs ${pct(f.breakEven)}.` : '';
+    return `Also fine: by the coach's numbers this is worth at least as much as the plan's ${esc(best.label)}.${fold} ${planLine}`;
+  }
+  return `On the plan too; the first play there is ${esc(best.label)}. ${planLine}`;
+}
+
 export function coachCard(d, { weights = null, botName = null, live = false, evNote = null, fmt = null, titled = false, hideType = false, whyOpen = false } = {}) {
   LABEL_FMT = fmt;
   const chosen = { ...d.options[d.chosen], label: labelText(d.options[d.chosen].label) };
@@ -213,14 +242,14 @@ export function coachCard(d, { weights = null, botName = null, live = false, evN
   const sol = d.solid;
   const planLine = sol ? esc(maskType(sol.text, hideType)) : '';
   if (d.verdict === 'best') head += verdict('best', `Best move: ${esc(chosen.label)}`, planLine);
-  else if (d.verdict === 'fine') head += verdict('fine', `Good: ${esc(chosen.label)}`, d.preflop ? `On the chart too. The coach's pick: ${esc(best.label)}.` : sol ? `On the plan too; the first play there is ${esc(best.label)}. ${planLine}` : d.loss >= 0.05 ? `Best was ${esc(best.label)}, within ${fmtBB(d.loss)}.` : `Best was ${esc(best.label)}; the difference is tiny.`);
+  else if (d.verdict === 'fine') head += verdict('fine', `Good: ${esc(chosen.label)}`, d.preflop ? `On the chart too. The coach's pick: ${esc(best.label)}.` : sol ? fineWhy(d, sol, best, planLine) : d.loss >= 0.05 ? `Best was ${esc(best.label)}, within ${fmtBB(d.loss)}.` : `Best was ${esc(best.label)}; the difference is tiny.`);
   else {
     // the same word and the same number as Review gives this decision (history.js grade)
     const word = GRADES[grade(d)].label;
     const mine = sol?.share && sol.cats ? sol.share[sol.cats[d.chosen]] || 0 : 0;
     // a play the solver also makes, just not often: say so, it is why the cost is small
     const mixed = mine >= 0.1 ? ` The solver does make your play here, ${pct(mine)} of the time, so it is a small one.` : '';
-    if (d.preflop) head += verdict(d.verdict, `Off the chart: ${esc(chosen.label)}`, `Chart: <b>${d.chart}</b>. Chart penalty: ${fmtBB(d.loss)}.${d.chartName ? ` Graded against ${esc(d.chartName)}.` : ''}`);
+    if (d.preflop) head += verdict(d.verdict, `${word}: ${esc(chosen.label)}, off the chart`, `Chart: <b>${d.chart}</b>. Chart penalty: ${fmtBB(d.loss)}.${d.chartName ? ` Graded against ${esc(d.chartName)}.` : ''}`);
     else if (sol) head += verdict(d.verdict, `${word}: ${esc(chosen.label)}, off the plan`, `Plan: <b>${esc(best.label)}</b>. ${planLine} Plan penalty: ${fmtBB(d.loss)}.${mixed}`);
     else head += verdict(d.verdict, `${word}: ${esc(chosen.label)} costs ${fmtBB(d.loss)}`, `Best: <b>${esc(best.label)}</b>.`);
   }
@@ -247,7 +276,7 @@ export function coachCard(d, { weights = null, botName = null, live = false, evN
   // one verdict, then the walkthrough; the numbers and the ranges open on request
   const spot = spotOfDecision(d, { botName });
   const numbers = `${d.heroBucket ? `<div class="text-sm text-ink-300">Your hand: <b class="text-amber-200">${esc(bucketName(d.heroBucket))}</b>${d.board?.length ? ` on ${handText(d.board.map(cardStr))}` : ''}</div>` : ''}
-    ${evBars(graded, { best: d.best, fine: d.fine, chosen: d.chosen, tags: sol?.share && sol.cats ? sol.cats.map((c, i) => ((sol.share[c] || 0) >= 0.25 && d.losses?.[i] > 0 ? 'right play, wrong size' : `solver ${pct(sol.share[c] || 0)}`)) : null })}
+    ${evBars(graded, { best: d.best, fine: d.fine, chosen: d.chosen, tags: sol?.share && sol.cats ? shareTags(sol, d) : null })}
     <div class="text-xs text-ink-400">${sol ? `Plan penalties in bb, not EVs. A play on the plan for your kind of hand costs 0. A play off it costs what the EV model says it gives up against the plan's play, and never less than ${fmtBB(Math.max(0.25, 0.05 * (d.pot || 0)))} here (5% of the pot), so an off-plan play the model happens to like still counts a little. The verdict, the penalty above and Review all read these same numbers.` : (evNote ?? evNoteFor(d, { botName }))}</div>
     ${modelNote}
     ${why ? `<div class="space-y-1.5 pt-1 border-t border-ink-700/60">${why}</div>` : ''}`;

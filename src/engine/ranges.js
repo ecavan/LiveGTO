@@ -102,6 +102,17 @@ export const FACING_OPEN = {
   'BB|SB': mk(BB_VS_STEAL),
 };
 
+/**
+ * The opener facing a 3-bet, 100bb deep: 4-bet the top, call the strong hands that play well, fold
+ * the rest. Pairs under the call range are set-mining calls when the price is small next to the
+ * stacks (see SET_MINE), else folds. One range for every seat.
+ * ponytail: one chart for all positions; split by opener/3-bettor seat if the grading needs it.
+ */
+export const FACING_3BET = mk({ raise: 'QQ+, AKs, AKo', call: 'JJ-77, AQs, AJs, KQs, QJs, JTs, T9s' });
+export const SET_MINE_PAIRS = expand('66-22');
+/** A set comes in about 1 time in 8.5: call to set-mine when the call is at most 1/SET_MINE of the smaller stack behind. */
+export const SET_MINE = 12;
+
 // List of FACING_OPEN matchups as [hero, opener] pairs
 export const FACING_OPEN_KEYS = Object.keys(FACING_OPEN).map(k => k.split('|'));
 

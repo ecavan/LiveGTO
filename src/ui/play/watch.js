@@ -51,13 +51,13 @@ function setup(container) {
   container.querySelector('#w-b').addEventListener('change', e => { st.b = e.target.value; });
   container.querySelectorAll('[data-pair]').forEach(b => b.addEventListener('click', () => {
     [st.a, st.b] = b.dataset.pair.split(',');
-    begin(container);
+    begin(container, { read: true });
   }));
   container.querySelector('#w-start').addEventListener('click', () => begin(container));
 }
 
-function begin(container) {
-  m = createMatch(st.a, st.b);
+function begin(container, { read = false } = {}) {
+  m = createMatch(st.a, st.b, { read });
   startHand(m);
   st.running = true;
   draw(container);
