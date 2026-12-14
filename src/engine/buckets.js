@@ -55,30 +55,35 @@ export const CLASS_AS_BUCKET = {
 // ------------------------------------------------------------------ board kinds
 
 /**
- * Five kinds of board, decided on the flop (the way players talk about boards; what the turn and
- * river change shows up in your bucket instead: a set becomes Value when the flush comes in):
- *   monotone  three of a suit: a flush is already possible
+ * Five kinds of board, read from the board as it is now, flop, turn or river (K♠7♥2♦ is dry; a 6♠
+ * turn makes it two-tone; an 8♠ after that makes it connected):
+ *   monotone  three of a suit on the board: a flush is possible
  *   paired    a pair on the board: full houses are possible, few strong hands around
  *   wet       connected cards, two of a suit or not (J♥T♥8♣, 9-8-4): straight draws everywhere
  *   twotone   two of a suit but the ranks far apart (K♥7♦2♥): a flush draw, few straight draws.
  *             Still a wet board (isWet), the less connected end of it
  *   dry       none of that (K♠7♥2♦, A-8-3 rainbow): few draws
+ * On the river nothing is to come: two of a suit is no draw, and only a possible straight counts
+ * as connected.
  */
 export const BOARD_KINDS = {
   dry: { name: 'Dry', desc: 'rainbow, unpaired, cards far apart: few draws' },
   twotone: { name: 'Wet, two-tone', desc: 'two of a suit, cards far apart: a flush draw but few straight draws' },
   wet: { name: 'Wet, connected', desc: 'connected cards, two of a suit or not: straight draws everywhere' },
-  paired: { name: 'Paired', desc: 'a pair on the flop' },
-  monotone: { name: 'Monotone', desc: 'three of one suit on the flop' },
+  paired: { name: 'Paired', desc: 'a pair on the board' },
+  monotone: { name: 'Monotone', desc: 'three of one suit on the board: a flush is possible' },
 };
 /** Both kinds of wet board: connected (wet) and two-tone with the ranks apart (twotone). */
 export const isWet = (kind) => kind === 'wet' || kind === 'twotone';
 export function boardKind(board) {
-  const flop = board.slice(0, 3);
-  if (maxSuitCount(flop) >= 3) return 'monotone';
-  if (new Set(flop.map(rank)).size < 3) return 'paired';
-  if (maxInWindow(flop) >= 3 || closeRanks(flop)) return 'wet';
-  if (maxSuitCount(flop) === 2) return 'twotone';
+  const b = board.slice(0, 5);
+  const river = b.length === 5;
+  if (maxSuitCount(b) >= 3) return 'monotone';
+  if (new Set(b.map(rank)).size < b.length) return 'paired';
+  // connected: a straight possible, or (flop and turn, while cards are to come) an easy open-ender
+  if (maxInWindow(b) >= 3 || (!river && closeRanks(b))) return 'wet';
+  // two of a suit is a flush draw only while a card is to come
+  if (!river && maxSuitCount(b) === 2) return 'twotone';
   return 'dry';
 }
 /**
@@ -202,7 +207,12 @@ export function airEquity(hole, board) {
 }
 
 /** The bucket of one hand on a board (3–5 cards). */
+/** The river board makes a straight or better on its own and your cards add nothing to it. */
+const playsBoard = (hole, board) => board.length === 5 && category(evaluate(board)) >= CAT.STRAIGHT && evaluate([...hole, ...board]) === evaluate(board);
+
 export function bucketOf(hole, board) {
+  // playing a straight (or better) on the board is no "air": it splits with most of his hands
+  if (playsBoard(hole, board)) return 'catcher';
   const cls = classify(hole, board);
   if (cls === 'monster') return vulnerability(hole, board).length ? 'value' : 'nuts';
   if (cls === 'strong') return 'value';
@@ -215,6 +225,7 @@ export function bucketOf(hole, board) {
 /** Why a hand is in its bucket, in a few words ("set, but flush possible", "backdoor flush draw · two overcards"). */
 export function bucketWhy(hole, board) {
   const b = bucketOf(hole, board);
+  if (playsBoard(hole, board)) return `you play the board (${{ [CAT.STRAIGHT]: 'a straight', [CAT.FLUSH]: 'a flush', [CAT.FULL_HOUSE]: 'a full house', [CAT.QUADS]: 'quads', [CAT.STRAIGHT_FLUSH]: 'a straight flush' }[category(evaluate(board))]}): a split with most of his hands`;
   const cls = classify(hole, board);
   const made = { [CAT.HIGH]: 'no pair', [CAT.PAIR]: 'a pair', [CAT.TWO_PAIR]: 'two pair', [CAT.TRIPS]: rank(hole[0]) === rank(hole[1]) ? 'a set' : 'trips', [CAT.STRAIGHT]: 'a straight', [CAT.FLUSH]: 'a flush', [CAT.FULL_HOUSE]: 'a full house', [CAT.QUADS]: 'quads', [CAT.STRAIGHT_FLUSH]: 'a straight flush' }[category(evaluate([...hole, ...board]))];
   if (cls === 'monster') {

@@ -98,7 +98,8 @@ export function boardTags(board) {
   else if (maxSuit === 3) tags.push('flush possible');
   else if (maxSuit === 2 && board.length < 5) tags.push('flush draw');
   const w = maxInWindow(board);
-  if (w >= 4) tags.push('4 to a straight');
+  if (w >= 5) tags.push('a straight on the board');
+  else if (w >= 4) tags.push('4 to a straight');
   else if (w === 3) tags.push('straight possible');
   if (maxRank >= 3) tags.push('trips on board');
   else if (Object.values(rankCounts).filter(n => n >= 2).length >= 2) tags.push('double-paired');
