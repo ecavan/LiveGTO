@@ -26,7 +26,7 @@ const GUIDE = {
   },
   station: {
     name: 'Station', spot: 'Plays a third of his hands, rarely raises, and goes to showdown more than anyone with second pair and worse.',
-    beat: 'On the flop, bet your value big (even some bluff-catchers on dry boards) and raise his bets with it. Later he folds more than his name says, so play close to the baseline there. When he finally bets or raises the river, believe him. (The Live Station in Play is the stickier kind: value-bet him thin on every street and never bluff.)',
+    beat: 'On the flop, bet your value big (even some bluff-catchers on dry boards) and raise his bets with it. Later he folds more than his name says, so play close to the baseline there. When he finally bets or raises the river, believe him. (The Live Station in Play is the stickier kind: bet your value big on every street and stop bluffing him after the flop.)',
   },
   passive: {
     name: 'Passive', spot: 'Plays a normal number of hands but almost never raises: limps, calls, and folds when he misses. The quiet regular at the end of the table.',

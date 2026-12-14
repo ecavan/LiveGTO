@@ -5,8 +5,9 @@
  *
  *   node scripts/build-playbook.mjs [libraryDir]
  */
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { libraryFiles } from './lib/extra-records.mjs';
 import { flopTexture } from '../src/engine/texture.js';
 import { actionCategory } from '../src/engine/playbook.js';
 import { guardPure } from './lib/exploit-guard.mjs';
@@ -27,8 +28,8 @@ function cats(pure, labels) {
 }
 
 const entries = [];
-for (const f of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'index.json' && f !== 'playbook.json').sort()) {
-  const { records } = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+for (const path of libraryFiles(dir)) {
+  const { records } = JSON.parse(readFileSync(path, 'utf8'));
   for (const r of records) {
     const t = flopTexture(r.board);
     const c = {};

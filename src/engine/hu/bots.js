@@ -18,7 +18,7 @@ export const BOT_TYPES = {
   station: { name: 'Station', profile: 'station' },
   // the live caricature beside the fitted Station; no exploit plans of his own are solved, so
   // Level 2 grades him against the Station's (the closest villain the library knows)
-  livestation: { name: 'Live Station', profile: 'livestation', plans: 'station' },
+  livestation: { name: 'Live Station', profile: 'livestation' },
   nit: { name: 'Nit', profile: 'nit' },
   maniac: { name: 'Maniac', profile: 'maniac' },
   whale: { name: 'Whale', profile: 'whale' },

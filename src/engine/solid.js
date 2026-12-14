@@ -198,7 +198,7 @@ export function gradeWithPlan(options, plan, { myBet, pot, facing, natural = () 
   return { best, fine, because, losses, cats, chart: [lead, ...chart.filter(k => k !== lead)], share, planBest: lead, split, rule };
 }
 
-const SOURCE_NAME = { gto: 'the solid play', multiway: 'the multiway plan', donk: 'the solid play', vs_raise: 'the solid play', station: 'the play against a Station', nit: 'the play against a Nit', maniac: 'the play against a Maniac', whale: 'the play against a Whale' };
+const SOURCE_NAME = { gto: 'the solid play', multiway: 'the multiway plan', donk: 'the solid play', vs_raise: 'the solid play', station: 'the play against a Station', livestation: 'the play against a Live Station', nit: 'the play against a Nit', maniac: 'the play against a Maniac', whale: 'the play against a Whale' };
 const ROLE_NAME = { aggr: 'checked to you after your bet', free: 'after a checked street', probe: 'first to act after he checked back', vs_cbet: 'facing his barrel', vs_bet: 'facing his lead', donk: 'first to act against the raiser', vs_raise: 'facing a raise' };
 // on the flop the last bet was the preflop raise
 const ROLE_NAME_FLOP = { aggr: 'checked to you as the raiser', free: 'after a limped pot', vs_cbet: 'facing his c-bet', vs_bet: 'facing his lead', donk: 'first to act against the raiser', vs_raise: 'facing a raise' };

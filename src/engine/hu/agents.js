@@ -30,7 +30,7 @@ export const AGENTS = {
   },
   livestation: {
     name: 'Live Station', kind: 'profile', learn: { rate: 0.15, max: 0.15, ramp: 300 },
-    blurb: 'The live-poker station: calls almost every bet to the river with any pair and rarely raises. Bet your value big; never bluff him.',
+    blurb: 'The live-poker station: calls almost every bet to the river with any pair and rarely raises. Bet your value big on every street and stop bluffing him after the flop.',
   },
   nit: {
     name: 'Nit', kind: 'profile', learn: { rate: 0.25, max: 0.35, ramp: 150 },

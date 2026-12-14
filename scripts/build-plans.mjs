@@ -20,8 +20,8 @@
  *
  *   node scripts/build-plans.mjs [libraryDir]
  */
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { libraryFiles } from './lib/extra-records.mjs';
 import { boardKind } from '../src/engine/buckets.js';
 import { ids } from '../src/engine/hu/hand.js';
 import { category, guard } from './lib/exploit-guard.mjs';
@@ -54,8 +54,8 @@ const add = (level, street, kind, dec, cls, w, cats) => {
   }
 };
 let spots = 0;
-for (const f of readdirSync(dir).filter(f => f.endsWith('.json') && !['index.json', 'playbook.json'].includes(f)).sort()) {
-  const { records } = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+for (const path of libraryFiles(dir)) {
+  const { records } = JSON.parse(readFileSync(path, 'utf8'));
   for (const r of records) {
     const facing = FACING.has(r.decision);
     const dec = facing ? 'facing' : 'bet';
