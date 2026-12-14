@@ -145,7 +145,7 @@ export function render(container) {
   const tools = `<a href="#puzzles/buckets" class="card-link panel panel-pad block">
       <div class="h-sec"><span class="text-sky-300">Your range, by bucket</span></div>
       <div class="text-white font-semibold mt-1">One play for each kind of hand</div>
-      <div class="text-sm text-ink-300 mt-1">A real spot with your whole range split into the six buckets (nuts, value, bluff-catchers, draws, air). Pick the play for each: the plan you take to the table. Works offline.</div></a>`;
+      <div class="text-sm text-ink-300 mt-1">A real spot with your whole range split into the six buckets (nuts, value, bluff-catchers, draws, air with equity, air). Pick the play for each: the plan you take to the table. Works offline.</div></a>`;
 
   container.innerHTML = `<div class="page space-y-5 fade-up">
     <div class="flex items-end justify-between gap-3 flex-wrap">
