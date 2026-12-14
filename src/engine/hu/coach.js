@@ -22,7 +22,7 @@ import { readOpponent } from './thinker.js';
 import { PREFLOP_RANK } from './preflopRank.js';
 import { plan, bucketOf, composition, bucketsOn, BUCKET_KEYS } from '../buckets.js';
 import { alpha, requiredEquity, defendAtMdf } from '../potmath.js';
-import { solidPlan, gradeWithPlan, planSentence, planDetail } from '../solid.js';
+import { solidPlan, gradeWithPlan, planSentence, planDetail, nominalLoss } from '../solid.js';
 import { HU_BTN_OPEN, RFI_RANGES, FACING_OPEN, comboShare } from '../ranges.js';
 const RANK_CUM = new Map();
 import { BOT_TYPES } from './bots.js';
@@ -125,7 +125,7 @@ export function coach(s, hero, agentOrId, opts = {}) {
   // graded against the solver's plan for this bucket (solid.js); the model's EVs size the mistakes
   // the last street's bettor checking to you is not in the plan library (see gaveUpTo): the EV model grades it
   const sp = !L.facing && gaveUpTo(s, hero) ? null : solidPlan({ board: bd, hole: s.holes[hero], facing: L.facing, role: coachRole(s, hero, L.facing), level, villain: level === 2 ? (opts.villain ?? planVillain(agent)) : null });
-  const g = sp && gradeWithPlan(options, sp, { myBet, pot: P, facing: L.facing, natural: (i) => options[i].type !== 'allin' || options[i].to - myBet <= 2.5 * P + 1e-9, nominal: Math.max(0.25, 0.05 * P) });
+  const g = sp && gradeWithPlan(options, sp, { myBet, pot: P, facing: L.facing, natural: (i) => options[i].type !== 'allin' || options[i].to - myBet <= 2.5 * P + 1e-9, nominal: nominalLoss(P) });
   if (g) {
     best = g.best; fine = g.fine; losses = g.losses;
     solid = { source: sp.source, role: sp.role, level, kind: sp.kind, bucket: sp.bucket, share: g.share, chart: g.chart, cats: g.cats, because: g.because, modelBest: bestNatural(options, myBet, P), split: g.split, rule: g.rule, text: planSentence(sp, g.share, g), detail: planDetail(sp, g.share) };
@@ -315,7 +315,7 @@ function preflopCoach(s, hero, agent) {
     notes,
     facing: L.facing,
     // an off-chart choice costs what the EV model says the chart play was worth over it, at least this
-    nominal: round2(Math.max(0.25, 0.15 * P)),
+    nominal: nominalLoss(P),
   };
 }
 

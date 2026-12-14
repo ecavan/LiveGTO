@@ -185,3 +185,17 @@ describe('a fold the price beats is a mistake (QA Dec 14 deeper pass #7)', () =>
     expect(close.fine).toContain(0);
   });
 });
+
+describe('one penalty scale preflop and postflop (#8)', () => {
+  it('the least an off-chart or off-plan play costs is the same function of the pot', async () => {
+    const { nominalLoss } = await import('../src/engine/solid.js');
+    expect(nominalLoss(1.5)).toBe(0.25);
+    expect(nominalLoss(20)).toBe(1);
+    const src = (await import('node:fs')).readFileSync;
+    for (const f of ['src/engine/hu/coach.js', 'src/engine/ring/coach.js']) {
+      const s = src(f, 'utf8');
+      expect(s).not.toMatch(/nominal: (round2\()?Math\.max/);
+      expect((s.match(/nominal: nominalLoss\(P\)/g) || []).length).toBe(2);
+    }
+  });
+});

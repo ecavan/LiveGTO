@@ -42,6 +42,11 @@ export const CLEAR_POT = 0.2;
  * calling a 1bb bet into 4.5bb with 31% equity (it needs 15%) gains about 1bb, a real mistake.
  */
 export const PRICE_BB = 0.5;
+/**
+ * The least a play off the plan or off the chart costs, preflop and postflop alike (one scale):
+ * a quarter of a blind, or 5% of the pot when that is more. Above it, what the EV model says.
+ */
+export const nominalLoss = (pot) => Math.round(100 * Math.max(0.25, 0.05 * pot)) / 100;
 export const PRICE_POT = 0.1;
 
 
