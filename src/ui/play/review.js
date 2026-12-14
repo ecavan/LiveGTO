@@ -21,6 +21,9 @@ import { settings, saveSettings, loadRaw, KEYS } from '../../store.js';
 import { pct } from '../../engine/potmath.js';
 import { navigate } from '../../router.js';
 import { ratingFromLoss, MIN_RATED } from '../../engine/hu/session.js';
+/** Fewer stored hands than this: Insights shows EV lost in total, not per 100 hands. */
+const RATE_MIN = 100;
+
 
 const STREET = ['Preflop', 'Flop', 'Turn', 'River'];
 const byRank = (h) => [...h].sort((a, b) => (b >> 2) - (a >> 2));
@@ -101,7 +104,7 @@ function insights(hands, sessions) {
       <span class="ml-auto text-rose-300 text-xs font-semibold num">−${fmtBB(d.loss).replace('bb', '')}</span></a>`).join('')
     : '<p class="text-sm text-ink-400">No real mistakes yet.</p>';
 
-  const summary = ws ? `You lose the most EV on the <b class="text-white">${ws.n.toLowerCase()}</b> (${fmtBB(lost(ws.list))} over ${ws.list.length} decisions).`
+  const summary = ws ? `You lose the most EV on the <b class="text-white">${ws.n.toLowerCase()}</b> (${fmtBB(lost(ws.list))} over ${ws.list.length} decision${ws.list.length === 1 ? "" : "s"}).`
     : 'No street stands out yet.';
   return `<section class="space-y-3">
     <div class="flex items-baseline justify-between gap-3 flex-wrap"><div class="h-sec">Where your accuracy comes from</div><span class="text-xs text-ink-400">100 = the coach's play every time</span></div>
@@ -132,9 +135,11 @@ function home(container, page = '') {
     <p class="text-sm text-ink-300 max-w-md mx-auto">Every hand you play heads-up or at the live table lands here. Replay it move by move, guess your move before the coach shows the grade, and see which leaks cost you the most.</p>
     <div class="flex gap-2 justify-center flex-wrap"><a class="btn btn-primary" href="#play">Play heads-up</a><a class="btn" href="#play/table">Live table</a><a class="btn" href="#review/log">${icon('pen', 'w-4 h-4')} Log a hand from the casino</a></div></div>`;
 
+  // per-100-hand rates mean little over a few hands: under RATE_MIN hands, totals instead
+  const few = hands.length < RATE_MIN;
   const leaks = rep.leaks.length ? rep.leaks.slice(0, 8).map(l => disc(`<span class="flex-1 min-w-0">
       <span class="flex items-center gap-2"><span class="font-semibold text-white truncate">${esc(l.name)}</span>
-        <span class="ml-auto text-rose-300 text-xs font-semibold num whitespace-nowrap pr-2">−${l.per100.toFixed(1)}bb/100</span></span>
+        <span class="ml-auto text-rose-300 text-xs font-semibold num whitespace-nowrap pr-2">${few ? fmtBB(l.lost) : `${l.per100.toFixed(1)}bb/100`}</span></span>
       <span class="evbar mt-1.5 block"><i style="width:${Math.max(3, (100 * l.lost) / maxLost)}%;background:#f43f5e"></i></span></span>`,
     `<p class="text-ink-200">${esc(l.fix)}</p>
      <p class="text-xs text-ink-400">${l.count} time${l.count === 1 ? '' : 's'} · ${fmtBB(l.lost)} of EV in total.</p>
@@ -157,13 +162,14 @@ function home(container, page = '') {
     ${!hands.length ? empty : `
     <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
       ${stat('Accuracy', `<span class="${accTone(acc)}">${acc ?? '—'}</span>`, `last ${hands.length} hands`)}
-      ${stat('EV lost', `−${rep.per100.toFixed(1)}`, 'bb per 100 hands', 'text-rose-200')}
+      ${few ? stat('EV lost', (rep.per100 * hands.length / 100).toFixed(1), `bb over ${hands.length} hand${hands.length === 1 ? '' : 's'}`, 'text-rose-200')
+        : stat('EV lost', rep.per100.toFixed(1), 'bb per 100 hands', 'text-rose-200')}
       ${stat('Decisions', rep.spots, `${sessions.length} session${sessions.length === 1 ? '' : 's'}`)}
       ${stat('Result', `<span class="${tone(hands.reduce((a, h) => a + (h.net ?? 0), 0))}">${fmtBB(hands.reduce((a, h) => a + (h.net ?? 0), 0), { sign: true })}</span>`, 'all stored hands')}
     </div>
     ${insights(hands, sessions)}
     <div class="space-y-2">
-      <div class="flex items-baseline justify-between"><div class="h-sec">Your leaks</div><span class="text-xs text-ink-400">cost per 100 hands</span></div>
+      <div class="flex items-baseline justify-between"><div class="h-sec">Your leaks</div><span class="text-xs text-ink-400">${few ? `EV lost so far; per 100 hands from ${RATE_MIN} hands on` : 'cost per 100 hands'}</span></div>
       ${leaks}
     </div>
     <button id="clear" class="btn btn-quiet text-xs !px-0 text-ink-400">Clear hand history</button>`}
