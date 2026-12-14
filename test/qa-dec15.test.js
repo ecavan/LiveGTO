@@ -88,3 +88,16 @@ describe('EV bars agree with the verdict (browser QA)', () => {
     expect(html).toContain('−4.00');
   });
 });
+
+describe('"also fine" bluff line (browser QA)', () => {
+  it('does not claim "folds 29%, needs 29%" when the two round the same', async () => {
+    const { coachCard } = await import('../src/ui/play/views.js');
+    const mk = (fold) => ({
+      street: 1, board: [], chosen: 0, best: 1, verdict: 'fine', loss: 0, fine: [0, 1], losses: [0, 0], pot: 3,
+      options: [{ type: 'bet', label: 'Bet 1bb (33%)', ev: 0.5, info: { fold, breakEven: 0.2899 } }, { type: 'bet', label: 'Bet 2bb (75%)', ev: 0.5 }],
+      solid: { text: 'Air: bet big.', because: ['ev', 'plan'], cats: ['bet_s', 'bet_l'], share: { bet_l: 1 } },
+    });
+    expect(coachCard(mk(0.2903))).not.toContain('and a pure bluff needs');
+    expect(coachCard(mk(0.40))).toContain('He folds 40% and a pure bluff needs 29%');
+  });
+});

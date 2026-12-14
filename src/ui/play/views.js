@@ -226,7 +226,7 @@ function fineWhy(d, sol, best, planLine) {
   if (why === 'mix') return `Also fine: the solver makes this play ${pct(sol.share[sol.cats[d.chosen]] || 0)} of the time here. The plan's usual play is ${esc(best.label)}. ${planLine}`;
   if (why === 'ev') {
     const f = d.options[d.chosen].info;
-    const fold = f?.fold != null && f?.breakEven != null && f.fold > f.breakEven ? ` He folds ${pct(f.fold)} and a pure bluff needs ${pct(f.breakEven)}.` : '';
+    const fold = f?.fold != null && f?.breakEven != null && pct(f.fold) !== pct(f.breakEven) && f.fold > f.breakEven ? ` He folds ${pct(f.fold)} and a pure bluff needs ${pct(f.breakEven)}.` : '';
     return `Also fine: by the coach's numbers this is worth at least as much as the plan's ${esc(best.label)}.${fold} ${planLine}`;
   }
   return `On the plan too; the first play there is ${esc(best.label)}. ${planLine}`;
