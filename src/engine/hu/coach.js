@@ -21,7 +21,7 @@ import { equityVsRange } from './equity.js';
 import { readOpponent } from './thinker.js';
 import { PREFLOP_RANK } from './preflopRank.js';
 import { plan, bucketOf, composition, bucketsOn, BUCKET_KEYS } from '../buckets.js';
-import { alpha, requiredEquity } from '../potmath.js';
+import { alpha, requiredEquity, defendAtMdf } from '../potmath.js';
 import { solidPlan, gradeWithPlan, planSentence, planDetail } from '../solid.js';
 import { HU_BTN_OPEN, RFI_RANGES, FACING_OPEN, comboShare } from '../ranges.js';
 const RANK_CUM = new Map();
@@ -99,7 +99,12 @@ export function coach(s, hero, agentOrId, opts = {}) {
         ev = avg(i => e(i) * (P + A) - A);
       } else {
         const add = round2(Math.min(s2.stacks[villain], m.to - s2.streetBet[villain]));
-        const pf = probOf(policyAll(agent, s2), { type: 'fold' });
+        const pf0 = probOf(policyAll(agent, s2), { type: 'fold' });
+        // an all-in of more than 2.5x the pot: the bot models fold too much to any overbet, so he
+        // defends at least the minimum defence frequency, with his best hands (QA Dec 14 #7)
+        const over = m.type === 'allin' && A > 2.5 * P + 1e-9;
+        const pf = over ? defendAtMdf(pf0, w, e, A / (P + A)) : pf0;
+        if (over) info.mdf = true;
         ev = avg(i => pf[i] * P + (1 - pf[i]) * (e(i) * (P + A + add) - A));
         info.fold = avg(i => pf[i]);
         const cw = avg(i => 1 - pf[i]);

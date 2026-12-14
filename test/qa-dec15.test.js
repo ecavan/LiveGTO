@@ -1,0 +1,34 @@
+// QA follow-ups (Dec 15): overbet shoves priced with a minimum defence, and the rest of the open items.
+import { describe, it, expect } from 'vitest';
+import { defendAtMdf } from '../src/engine/potmath.js';
+import { newHand, act, menu, BB } from '../src/engine/hu/game.js';
+import { ids } from '../src/engine/hu/hand.js';
+import { coach } from '../src/engine/hu/coach.js';
+import { createAgent } from '../src/engine/hu/agents.js';
+
+const pick = (s, type, to = null) => { const o = menu(s).find(m => m.type === type && (to == null || Math.abs(m.to - to) < 0.02)); if (!o) throw new Error(`no ${type} ${to}`); return act(s, o); };
+
+describe('defendAtMdf', () => {
+  it('caps his fold rate at alpha by turning his strongest folders into callers', () => {
+    const w = [1, 1, 1, 1];
+    const pf = [1, 1, 1, 0]; // folds 75%
+    const heroEq = [0.9, 0.1, 0.5, 0.2]; // combo 1 is his strongest folder
+    const f = defendAtMdf(pf, w, heroEq, 0.5);
+    expect(Array.from(f)).toEqual([1, 0, 1, 0]);
+    expect(Array.from(defendAtMdf(pf, w, heroEq, 0.8))).toEqual(pf); // already defends enough
+  });
+});
+
+describe('an overbet shove is priced on every street (QA Dec 14 #7)', () => {
+  it('9-high jamming many pots into a turn pot costs real money, not the floor', () => {
+    let s = newHand({ holes: [ids(['Qh', 'Jh']), ids(['9c', '3d'])], board: ids(['Kc', '5c', '2d', '7s', '4h']) });
+    s = pick(s, 'raise', 2.5); s = pick(s, 'call');
+    s = pick(s, 'check'); s = pick(s, 'check');
+    expect(s.toAct).toBe(BB);
+    const k = coach(s, BB, createAgent('reg'), { level: 1 });
+    const shove = k.options.findIndex(o => o.type === 'allin');
+    expect(k.options[shove].info.mdf).toBe(true);
+    expect(k.options[shove].info.fold).toBeLessThanOrEqual(k.options[shove].info.breakEven + 1e-6);
+    expect(k.losses[shove]).toBeGreaterThan(5); // a 97bb bluff into 5.5bb: he calls often enough to make it a big loss
+  });
+});
