@@ -38,7 +38,7 @@ const GUIDE = {
   },
   maniac: {
     name: 'Maniac', spot: 'Raises and re-raises constantly, bets every street, and shows down air.',
-    beat: 'Call him down lighter, let him bluff, and trap with your strong hands. Don\'t bluff into him.',
+    beat: 'Raise his flop bets with your value and draws, and don\'t bluff into him. By the river only about a quarter of his called bets are bluffs (a balanced player\'s is a third): fold bare bluff-catchers there.',
   },
   reg: {
     name: 'Reg', spot: 'Tight and aggressive: raises first in, c-bets, and folds when he meets resistance. Often wears headphones and stacks his chips neatly.',

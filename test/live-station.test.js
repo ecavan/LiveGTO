@@ -65,3 +65,13 @@ describe('Live Station has plans of its own that bluff less (QA Dec 14 deeper pa
     expect(PLANS.streets.livestation.flop.dry.bet.air.act).toBe('check'); // the baseline c-bets it
   });
 });
+
+describe('Maniac advice matches his plans and his numbers (QA Dec 14 deeper pass #9)', () => {
+  it('folds bluff-catchers to his later bets more than the baseline; the card says so, not "call him down"', async () => {
+    const PLANS = (await import('../src/engine/plans.json')).default;
+    const fold = (lv) => PLANS.streets[lv].later.dry.facing.catcher.dist.fold || 0;
+    expect(fold('maniac')).toBeGreaterThan(fold('gto'));
+    expect(AGENTS.maniac.blurb).not.toMatch(/call him down/i);
+    expect(AGENTS.maniac.blurb).toMatch(/fold bare bluff-catchers/);
+  });
+});

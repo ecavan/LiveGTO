@@ -130,7 +130,7 @@
  },
  "maniac": {
   "name": "Maniac",
-  "description": "Loose-aggressive to a fault. Bets and raises far too often, especially with air and draws,\nand folds too little. Call him down lighter; let him bluff.",
+  "description": "Loose-aggressive to a fault. Bets and raises far too often, especially with air and draws,\nand folds too little early. By the river his bets are mostly value: raise him early with strength, fold bare bluff-catchers late.",
   "rules": [
    {
     "note": "bluffs big with nothing",
