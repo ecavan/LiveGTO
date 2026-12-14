@@ -13,7 +13,7 @@ import { LEAKS } from '../engine/history.js';
 import { getIndex, getRecord, getFile } from '../engine/library.js';
 import { getLevel } from '../engine/level.js';
 import { pct } from '../engine/potmath.js';
-import { flopTexture, textureLabel, boardTags, randomSuitMap, remapCard, isCard } from '../engine/texture.js';
+import { flopTexture, textureLabel, boardTags, randomSuitMap, remapDeep } from '../engine/texture.js';
 import { pokerTable, icon, esc, verdict, disc, rangeGrid, fmtBB, lossKind, optionLabel, levelSwitch, wireLevel, fitTable, showVerdict, handText } from './kit.js';
 import { ids } from '../engine/hu/hand.js';
 import { spotOfLibrary, playoutHtml } from './playout.js';
@@ -129,19 +129,18 @@ function loadError(container, e) {
 let reviewItem = null;
 
 async function load(cand, rand = Math.random) {
-  const record = await getRecord(cand);
-  const puzzle = record?.puzzles?.[cand.i];
-  if (!puzzle) throw new Error('missing');
+  const raw = await getRecord(cand);
+  if (!raw?.puzzles?.[cand.i]) throw new Error('missing');
+  // shown with random suits: remap the whole record once, so the table, the text and the
+  // walkthrough all read the same cards (remapping only the table showed 9♥8♥ beside "You have 9♦8♦")
   const m = randomSuitMap(rand);
-  const view = {
-    board: record.board.map(c => remapCard(c, m)),
-    cards: remapCard(puzzle.cards, m),
-    prior: record.history.prior.map(x => (isCard(x) ? remapCard(x, m) : x)),
-  };
+  const record = remapDeep(raw, m);
+  const puzzle = record.puzzles[cand.i];
+  const view = { board: record.board, cards: puzzle.cards, prior: record.history.prior };
   // the same spot solved against the villain types (Level 2), for the Level 1 feedback
   const file = await getFile(cand.file).catch(() => null);
   const base = record.id.replace(/\/[^/]+$/, '/');
-  const siblings = record.villain.profile === 'gto' && file ? file.records.filter(x => x.id.startsWith(base) && x.villain.profile !== 'gto') : [];
+  const siblings = record.villain.profile === 'gto' && file ? file.records.filter(x => x.id.startsWith(base) && x.villain.profile !== 'gto').map(x => remapDeep(x, m)) : [];
   return { cand, record, puzzle, view, answered: null, gridTab: 'villain', siblings };
 }
 

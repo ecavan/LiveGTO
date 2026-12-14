@@ -101,3 +101,19 @@ describe('"also fine" bluff line (browser QA)', () => {
     expect(coachCard(mk(0.40))).toContain('He folds 40% and a pure bluff needs 29%');
   });
 });
+
+describe('puzzle suits: one remap for the whole record (QA Dec 14 recheck)', () => {
+  it('remaps every card string, the board, the hand, the next-card lists and the history, but not ids', async () => {
+    const { remapDeep } = await import('../src/engine/texture.js');
+    const m = { h: 'd', d: 'h', s: 'c', c: 's' };
+    const rec = { id: 'srp/Kh9s4d/x', board: ['Kh', '9s', '4d'], history: { prior: ['check', 'Kh'] }, puzzles: [{ cards: '9h8h', next: { acts: [['bet', '5c5h']] } }], pot: 5.5, actions: ['check', 'bet 33%'] };
+    const r = remapDeep(rec, m);
+    expect(r.id).toBe(rec.id);
+    expect(r.board).toEqual(['Kd', '9c', '4h']);
+    expect(r.puzzles[0].cards).toBe('9d8d');
+    expect(r.puzzles[0].next.acts[0]).toEqual(['bet', '5s5d']);
+    expect(r.history.prior).toEqual(['check', 'Kd']);
+    expect(r.actions).toEqual(['check', 'bet 33%']);
+    expect(rec.board).toEqual(['Kh', '9s', '4d']); // the cached record is untouched
+  });
+});
