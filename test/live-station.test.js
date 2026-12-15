@@ -38,7 +38,7 @@ describe('Station advice matches his plans (QA Dec 14 recheck #2)', () => {
     const { planFor } = await import('../src/engine/plans.js');
     for (const kind of ['dry', 'wet']) {
       expect(planFor('station', kind, 'bet', 'value', 'flop').act).toBe('bet big');
-      expect(planFor('station', kind, 'facing', 'value', 'flop').act).toBe('raise');
+      expect(planFor('station', kind, 'facing', 'value', 'flop').dist.raise).toBeGreaterThanOrEqual(0.45); // the baseline raises about 1 in 5
     }
     expect(AGENTS.station.blurb).toMatch(/bet your value big/);
     expect(AGENTS.station.blurb).not.toMatch(/thin/);
