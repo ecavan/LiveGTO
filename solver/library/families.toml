@@ -10,16 +10,20 @@
 
 profiles_dir = "../profiles"
 
+# Live-sized since Dec 14 (QA: no online 2.5bb opens left): BTN opens 5bb ($10 at $1/$2), SB folds,
+# BB calls. Pot 10.5bb (5 + 5 + the 0.5 dead small blind), 95bb behind. BB's flat range is
+# narrower against the bigger open, about 24% (it was ~33% against 2.5bb): the 3-bet hands
+# (QQ+, AK, A5s-A4s) stay out, and the weakest offsuit and gapped hands go.
 [[family]]
 id = "srp_btn_bb"
 name = "Single-raised pot, BTN vs BB"
-preflop = "BTN opens 2.5bb, SB folds, BB calls"
+preflop = "BTN opens 5bb, SB folds, BB calls"
 oop_pos = "BB"
 ip_pos = "BTN"
 ip_range = "22+,A2s+,K2s+,Q5s+,J7s+,T9s,98s,87s,76s,65s,54s,43s,T8s,97s,86s,75s,64s,53s,T7s,96s,A7o+,K9o+,QTo+,JTo"
-oop_range = "JJ-22,AQs-A6s,A3s-A2s,KQs-K5s,QJs-Q6s,JTs-J7s,T9s-T7s,98s-96s,87s-85s,76s-74s,65s-63s,54s-53s,43s,AQo-A8o,KQo-K9o,QJo-Q9o,JTo-J9o,T9o,98o"
-pot = 5.5
-stack = 97.5
+oop_range = "JJ-22,AQs-A6s,A3s-A2s,KQs-K8s,QJs-Q9s,JTs-J8s,T9s-T8s,98s-97s,87s-86s,76s-75s,65s-64s,54s-53s,AQo-ATo,KQo-KTo,QJo-QTo,JTo"
+pot = 10.5
+stack = 95.0
 flops = ["Kh9s4d", "As7d2c", "QsJh8h", "Td9d6c", "8s5h2d", "7h7d3c", "AhKd5s", "9h8c7d", "Jc6c3c", "5d4c3h", "Kh7d2h", "Qd6d2s"]
 turns_per_line = 2
 rivers_per_line = 1

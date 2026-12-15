@@ -20,7 +20,7 @@ import { RFI_RANGES, FACING_OPEN, FACING_3BET, SET_MINE_PAIRS, SET_MINE } from '
 import { requiredEquity, defendAtMdf } from '../potmath.js';
 import { bestNatural, slimRows } from '../hu/coach.js';
 import { composition, bucketOf, plan, bucketsOn, BUCKET_KEYS } from '../buckets.js';
-import { solidPlan, gradeWithPlan, planSentence, planDetail } from '../solid.js';
+import { solidPlan, gradeWithPlan, planSentence, planDetail, nominalLoss } from '../solid.js';
 import { gaveUpTo, coachRole } from '../hu/bots.js';
 import { PLAN_VILLAINS } from '../plans.js';
 
@@ -279,7 +279,7 @@ export function ringCoach(s, hero, table, stats, extra = null, cache = null) {
   if (bd.length) {
     // the last street's bettor checking to you is not in the plan library (see gaveUpTo): the EV model grades it
     const sp = !L.facing && gaveUpTo(s, hero) ? null : solidPlan({ board: bd, hole: s.holes[hero], facing: L.facing, role: coachRole(s, hero, L.facing), level, villain: level === 2 ? tableVillain(table, opps) : null, opponents: opps.length });
-    const g = sp && gradeWithPlan(options, sp, { myBet, pot: P, facing: L.facing, natural: (i) => options[i].type !== 'allin' || options[i].to - myBet <= 2.5 * P + 1e-9, nominal: Math.max(0.25, 0.05 * P) });
+    const g = sp && gradeWithPlan(options, sp, { myBet, pot: P, facing: L.facing, natural: (i) => options[i].type !== 'allin' || options[i].to - myBet <= 2.5 * P + 1e-9, nominal: nominalLoss(P) });
     if (g) {
       best = g.best; fine = g.fine; losses = g.losses;
       solid = { source: sp.source, role: sp.role, level, kind: sp.kind, bucket: sp.bucket, share: g.share, chart: g.chart, cats: g.cats, because: g.because, modelBest: bestNatural(options, myBet, P), split: g.split, rule: g.rule, text: planSentence(sp, g.share, g), detail: planDetail(sp, g.share) };
@@ -311,7 +311,7 @@ export function ringCoach(s, hero, table, stats, extra = null, cache = null) {
     street: s.street, options, best, fine, tol, equity: eq, buckets, heroBucket: bd.length ? bucketOf(s.holes[hero], bd) : null,
     need: L.facing ? requiredEquity(P, L.callAmount) : null,
     range: bd.length ? byClass : null,
-    preflop, chart, chartName: preflop ? `the live charts (Ed Miller, The Course)${s.n <= 6 ? ', seats matched to a six-handed table' : ''}` : null, notes, nominal: round2(Math.max(0.25, 0.15 * P)),
+    preflop, chart, chartName: preflop ? `the live charts (Ed Miller, The Course)${s.n <= 6 ? ', seats matched to a six-handed table' : ''}` : null, notes, nominal: nominalLoss(P),
     opponents: opps.length,
     level, solid, losses: bd.length ? losses : null,
   };

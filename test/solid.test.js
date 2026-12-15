@@ -76,7 +76,8 @@ describe('solid grading', () => {
   });
 
   it('on the plan = any play the solver takes at least a quarter of the time; plays it mixes in are fine too', () => {
-    const options = [{ type: 'fold', ev: 0 }, { type: 'call', to: 5, ev: 1.2 }, { type: 'raise', to: 15, ev: -2.5 }];
+    // (call and fold 0.8bb apart in a 10bb pot: under the price bar, so the plan's shares decide)
+    const options = [{ type: 'fold', ev: 0 }, { type: 'call', to: 5, ev: 0.8 }, { type: 'raise', to: 15, ev: -2.5 }];
     const g = gradeWithPlan(options, { dist: { fold: 0.5, call: 0.35, raise: 0.15 } }, { myBet: 0, pot: 10, facing: true, nominal: 0.5 });
     expect(g.chart).toEqual(['fold', 'call']);
     expect(g.best).toBe(0); // a split between two cheap lines: the more common one

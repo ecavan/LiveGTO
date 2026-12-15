@@ -36,8 +36,18 @@ const PASSIVE = new Set(['check', 'call', 'fold']);
 /** In a split, the aggressive line must be worth this much more than the simple one to be the play. */
 export const CLEAR_BB = 5;
 export const CLEAR_POT = 0.2;
-/** Between calling and folding, the floor (bb) under the CLEAR_POT bar: a small pot still has a price. */
-export const PRICE_BB = 1;
+/**
+ * Between calling and folding, the price decides once the model's EVs differ by PRICE_BB or
+ * PRICE_POT of the pot, whichever is more: lower bars than a bet's (CLEAR_BB, CLEAR_POT), since
+ * calling a 1bb bet into 4.5bb with 31% equity (it needs 15%) gains about 1bb, a real mistake.
+ */
+export const PRICE_BB = 0.5;
+/**
+ * The least a play off the plan or off the chart costs, preflop and postflop alike (one scale):
+ * a quarter of a blind, or 5% of the pot when that is more. Above it, what the EV model says.
+ */
+export const nominalLoss = (pot) => Math.round(100 * Math.max(0.25, 0.05 * pot)) / 100;
+export const PRICE_POT = 0.1;
 
 
 /** Multiway (two or more opponents): the written plan in buckets.js, as shares. */
@@ -155,16 +165,19 @@ export function gradeWithPlan(options, plan, { myBet, pot, facing, natural = () 
   let rule = null;
   let priced = null; // the call or the fold the price took off the plan: it costs what the model says
   // Call or fold is a question of price: when the plan has both and the model's equity against
-  // the pot odds separates them clearly (CLEAR_POT of the pot, and at least PRICE_BB), the worse one is off the plan and costs what the model says. Without
+  // the pot odds separates them clearly (PRICE_POT of the pot, and at least PRICE_BB), the worse one is off the plan and costs what the model says. Without
   // this a bluff-catcher "called" a river bet with no equity because the plan calls half the time.
-  if (chart.includes('call') && chart.includes('fold')) {
+  // The same when the plan lists only one of the two and the other is on offer: a fold the plan
+  // makes with this bucket is still a mistake at a price the hand clearly beats.
+  if ((chart.includes('call') || chart.includes('fold')) && offered.has('call') && offered.has('fold')) {
     const evOf = (k) => options[bestIn(k)].ev;
     const [win, lose] = evOf('call') >= evOf('fold') ? ['call', 'fold'] : ['fold', 'call'];
-    if (evOf(win) - evOf(lose) > Math.max(PRICE_BB, CLEAR_POT * pot)) {
+    if (chart.includes(lose) && evOf(win) - evOf(lose) > Math.max(PRICE_BB, PRICE_POT * pot)) {
       chart.splice(chart.indexOf(lose), 1);
+      if (!chart.includes(win)) chart.unshift(win);
       priced = lose;
       rule = 'price';
-      if (lead === lose || PASSIVE.has(lead)) lead = win;
+      if (lead === lose || PASSIVE.has(lead) || !share[lead]) lead = win;
     }
   }
   const split = rule !== 'price' && share[lead] < SPLIT && chart.length > 1;

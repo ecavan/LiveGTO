@@ -35,7 +35,7 @@ const STREETS = ['flop', 'later']; // the flop has its own plans; turn and river
  * baseline to the solver's best response to the fitted profile. The node-locked best response
  * is pure and brittle (check-raise every c-bet with air against a Station who folds too many
  * rivers): right if the read and the fit are right, costly if not. Part-way keeps the clear
- * exploits (value-bet thin into a Station, bluff a Nit, call down a Maniac) and drops the ones
+ * exploits (value-bet thin into a Station, bluff a Nit, raise a Maniac with value) and drops the ones
  * that only work if the villain is exactly the model, which is what "don't be exploitable" asks.
  */
 const EXPLOIT_WEIGHT = 0.6;

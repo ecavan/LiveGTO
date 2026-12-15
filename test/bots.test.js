@@ -101,9 +101,11 @@ describe('coach', () => {
     const air = coach(mk('3c3d'), BB, 'nit', { level: 2 });
     expect(air.options[air.best].type).toBe('fold');
     expect(air.solid.source).toBe('nit');
-    // Level 1: the GTO plan calls or folds a bluff-catcher facing a river stab (both on the plan)
+    // Level 1: the GTO plan calls or folds a bluff-catcher facing a river stab; the price decides
+    // (against a Nit's value-heavy bets the model's fold is clearly better)
     const base = coach(mk('3c3d'), BB, 'nit', { level: 1 });
-    expect(base.fine.map(i => base.options[i].type).sort()).toEqual(['call', 'fold']);
+    expect(base.options[base.best].type).toBe('fold');
+    expect(base.fine.map(i => base.options[i].type)).toContain('fold');
     const nuts = coach(mk('AhAd'), BB, 'nit', { level: 2 }); // aces vs a nit's value range: still behind KKK? not the nuts
     expect(nuts.options.find(o => o.type === 'call').ev).toBeDefined();
   });

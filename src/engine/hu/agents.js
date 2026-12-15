@@ -38,7 +38,7 @@ export const AGENTS = {
   },
   maniac: {
     name: 'Maniac', kind: 'profile', learn: { rate: 0.2, max: 0.3, ramp: 200 },
-    blurb: 'Raises and bluffs relentlessly. Call him down lighter and let him hang himself.',
+    blurb: 'Raises and bets relentlessly, but by the river most of his bets are value. Raise him with your strong hands early; fold bare bluff-catchers to his river bets.',
   },
   reg: {
     name: 'Reg', kind: 'profile', learn: { rate: 0.35, max: 0.5, ramp: 100 },

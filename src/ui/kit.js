@@ -45,9 +45,11 @@ export const handText = (list) => list.map(cardText).join('');
  * Heads-up table. top/bottom: { name, sub, stack, cards: [ids] | 'back' | null, folded, dealer }
  * bets: { top, bottom } amounts (bb). acting: 'top' | 'bottom' | null.
  */
-/** The label in the middle counts the chips already pulled in; the coach's "pot" counts the bets in
- * front of the players too. While there are bets out, the label gives both, so the two never disagree. */
-const withBets = (pot, out, fmt) => (out > 0.005 ? ` <span class="font-normal opacity-75">· ${fmt(Math.round((pot + out) * 100) / 100)} with bets</span>` : '');
+/** The pot label, as the coach counts it: the chips pulled in plus the bets in front of the players,
+ * and while bets are out, how much of it they are ("Pot 1.5bb · 1bb in bets"). */
+const potLabel = (pot, out, fmt) => (out > 0.005
+  ? `Pot ${fmt(Math.round((pot + out) * 100) / 100)} <span class="font-normal opacity-75">· ${fmt(Math.round(out * 100) / 100)} in bets</span>`
+  : `Pot ${fmt(pot)}`);
 
 export function pokerTable({ top, bottom, board = [], pot = null, note = '', bets = {}, acting = null, dim = [], spr = null, won = null }) {
   const pod = (p, where) => {
@@ -67,7 +69,7 @@ export function pokerTable({ top, bottom, board = [], pot = null, note = '', bet
   return `<div class="tbl">
     <div class="tbl-rail"></div><div class="tbl-felt"></div>
     <div class="tbl-center">
-      ${pot != null ? `<div class="tbl-pot">Pot ${fmtBB(pot)}${withBets(pot, (bets.top || 0) + (bets.bottom || 0), fmtBB)}${sprTag(spr)}</div>` : ''}
+      ${pot != null ? `<div class="tbl-pot">${potLabel(pot, (bets.top || 0) + (bets.bottom || 0), fmtBB)}${sprTag(spr)}</div>` : ''}
       <div class="tbl-board">${slots.join('')}</div>
       ${note ? `<div class="tbl-note">${note}</div>` : ''}
     </div>
@@ -251,7 +253,7 @@ export function ringTable({ seats, board = [], pot = null, note = '', spr = null
   return `<div class="rtable">
     <div class="tbl-rail"></div><div class="tbl-felt"></div>
     <div class="tbl-center" style="top:46%">
-      ${pot ? `<div class="tbl-pot">Pot ${fmt(pot)}${withBets(pot, seats.reduce((x, p) => x + (p?.bet > 0 ? p.bet : 0), 0), fmt)}${sprTag(spr)}</div>` : ''}
+      ${pot ? `<div class="tbl-pot">${potLabel(pot, seats.reduce((x, p) => x + (p?.bet > 0 ? p.bet : 0), 0), fmt)}${sprTag(spr)}</div>` : ''}
       <div class="tbl-board">${slots.join('')}</div>
       ${note ? `<div class="tbl-note">${note}</div>` : ''}
     </div>
